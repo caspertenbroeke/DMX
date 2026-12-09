@@ -189,7 +189,7 @@ def commandos():
                 toestand["pos"] = int(c[1]) // 50; e(t="gespoeld", verzoek=v, pos=toestand["pos"] * 50)
             elif c[0] == "volume":
                 e(t="volume", v=int(c[1]))
-    os._exit(0)          # stdin dicht: DMXDesk is weg
+    os._exit(0)          # stdin dicht: LumiBeat is weg
 
 e(t="klaar", naam="x", volume=100)
 e(t="verbonden", gebruiker="casper")

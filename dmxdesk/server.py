@@ -153,7 +153,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def vreemde_herkomst(self):
         """Verzoek van een andere website (in de browser van iemand op het netwerk) of via een vreemde
-        domeinnaam (DNS-rebinding)? Dan weigeren: alleen DMXDesk zelf, telefoons via het IP-adres, en .local."""
+        domeinnaam (DNS-rebinding)? Dan weigeren: alleen LumiBeat zelf, telefoons via het IP-adres, en .local."""
         host = (self.headers.get("Host") or "").strip()
         origin = self.headers.get("Origin")
         if origin and urlparse(origin).netloc.lower() != host.lower():
@@ -474,7 +474,7 @@ def systeem_actie(engine, actie):
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
-    allow_reuse_address = sys.platform != "win32"   # op Windows zou een tweede DMXDesk dezelfde poort kunnen pakken
+    allow_reuse_address = sys.platform != "win32"   # op Windows zou een tweede LumiBeat dezelfde poort kunnen pakken
 
     def server_bind(self):
         # HTTPServer zoekt hier de computernaam op in DNS (socket.getfqdn); dat kan op een Mac lang duren

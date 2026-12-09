@@ -1,6 +1,6 @@
 """MIDI-controllers (APC mini, Launchpad, nanoKONTROL, …): knoppen en faders koppelen aan acties.
 
-Werkt met mido + python-rtmidi. Zonder die pakketten doet de rest van DMXDesk het gewoon.
+Werkt met mido + python-rtmidi. Zonder die pakketten doet de rest van LumiBeat het gewoon.
 Koppelen gaat door 'leren': kies in de app een actie en druk dan op de knop of beweeg de fader.
 """
 import threading

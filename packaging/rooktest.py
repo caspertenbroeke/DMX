@@ -20,10 +20,10 @@ from dmxdesk import paden  # noqa: E402
 
 def programma():
     if sys.platform == "win32":
-        return os.path.join(ROOT, "dist", "DMXDesk", "DMXDesk.exe")
+        return os.path.join(ROOT, "dist", "LumiBeat", "LumiBeat.exe")
     if sys.platform == "darwin":
-        return os.path.join(ROOT, "dist", "DMXDesk.app", "Contents", "MacOS", "DMXDesk")
-    return os.path.join(ROOT, "dist", "DMXDesk", "DMXDesk")
+        return os.path.join(ROOT, "dist", "LumiBeat.app", "Contents", "MacOS", "LumiBeat")
+    return os.path.join(ROOT, "dist", "LumiBeat", "LumiBeat")
 
 
 def vraag(url, body=None):
@@ -36,7 +36,7 @@ def vraag(url, body=None):
 def spotify_speaker(poort):
     """De ingebouwde Spotify-speaker aanzetten en kijken of hij zich meldt zoals Spotify dat vraagt (getInfo)."""
     zc = 5859
-    vraag(f"http://127.0.0.1:{poort}/api/spotify", {"aan": True, "naam": "DMXDesk Rooktest", "zeroconf_poort": zc})
+    vraag(f"http://127.0.0.1:{poort}/api/spotify", {"aan": True, "naam": "LumiBeat Rooktest", "zeroconf_poort": zc})
     eind, info = time.time() + 30, None
     while time.time() < eind:
         try:
@@ -46,13 +46,13 @@ def spotify_speaker(poort):
             time.sleep(1)
     st = json.loads(vraag(f"http://127.0.0.1:{poort}/api/status")[1]).get("spotify")
     assert info is not None, f"Spotify-speaker antwoordt niet: {st}"
-    assert info.get("remoteName") == "DMXDesk Rooktest", info
+    assert info.get("remoteName") == "LumiBeat Rooktest", info
     print("Spotify-speaker OK:", info.get("remoteName"), "-", info.get("libraryVersion") or info.get("version"),
           "- status:", st)
 
 
 def speaker_over():
-    """Draait de Spotify-speaker (dmxdesk-spotify) nog nadat DMXDesk gestopt is? Dat mag niet (na ~5 s)."""
+    """Draait de Spotify-speaker (dmxdesk-spotify) nog nadat LumiBeat gestopt is? Dat mag niet (na ~5 s)."""
     for _ in range(8):
         time.sleep(1)
         try:
@@ -75,7 +75,7 @@ def wacht_op(poort, proc, seconden=90):
         if proc.poll() is not None:
             return False
         try:
-            if json.loads(vraag(f"http://127.0.0.1:{poort}/api/info")[1]).get("naam") == "DMXDesk":
+            if json.loads(vraag(f"http://127.0.0.1:{poort}/api/info")[1]).get("naam") == "LumiBeat":
                 return True
         except Exception:
             time.sleep(1)
@@ -111,7 +111,7 @@ def zonder_venster():
     if not ok:
         sys.exit("De app startte niet of antwoordde niet (zie hierboven).")
     if speaker_over():
-        sys.exit("De Spotify-speaker (dmxdesk-spotify) draait nog nadat DMXDesk stopte.")
+        sys.exit("De Spotify-speaker (dmxdesk-spotify) draait nog nadat LumiBeat stopte.")
 
 
 def met_venster():
@@ -135,7 +135,7 @@ def met_venster():
     if not ok:
         sys.exit("De app startte niet of antwoordde niet (zie het logbestand hierboven).")
     if speaker_over():
-        sys.exit("De Spotify-speaker (dmxdesk-spotify) draait nog nadat DMXDesk stopte.")
+        sys.exit("De Spotify-speaker (dmxdesk-spotify) draait nog nadat LumiBeat stopte.")
     if "App-venster wordt geopend" in log and "mislukt" not in log and nog_bezig:
         print("Venstertest OK: de app draait met een eigen venster.")
     else:

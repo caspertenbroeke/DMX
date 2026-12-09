@@ -1,4 +1,4 @@
-// Geluid: DMXDesk als Spotify-speaker, waar de beat vandaan komt (geluidskaart of de beat-luisteraar op de Pi)
+// Geluid: LumiBeat als Spotify-speaker, waar de beat vandaan komt (geluidskaart of de beat-luisteraar op de Pi)
 // en het gelijkzetten van licht en muziek.
 import { K, api, doe, esc, $, afremmen, zetShow } from '../kern.js';
 
@@ -41,7 +41,7 @@ function spotify() {
        <div class="rij"><label>Licht vooruit</label><input type="range" min="0" max="20" step="0.5" value="${cfg.voorsprong}" id="glSpVoor">
          <span class="waarde">${cfg.voorsprong} s</span></div>
        <p class="hint">Open Spotify op je telefoon of computer (zelfde wifi), tik op het speaker-icoon en kies <b>${esc(cfg.naam)}</b>,
-         net als bij Sonos. DMXDesk hoort de muziek eerst en speelt hem <b>${cfg.voorsprong} seconden later</b> af (na het kiezen van
+         net als bij Sonos. LumiBeat hoort de muziek eerst en speelt hem <b>${cfg.voorsprong} seconden later</b> af (na het kiezen van
          een nummer duurt het dus even voor je iets hoort): zo weet de lichtshow vooraf
          waar elke beat en drop valt en bouwt hij op naar de drop. Pauze, volgende nummer en volume werken toch meteen,
          in Spotify én met de speler onderin (of op je telefoon: tabblad Muziek). Spotify Premium is nodig (geldt voor elke Spotify-speaker).
@@ -92,24 +92,24 @@ function vdjStatus(o) {
   const adres = `<div class="rij"><label>Adres</label><b>${esc(o.adres)}</b></div>`;
   if (o.beat) return `<i class="dot ok"></i> Verbonden · beat van Virtual DJ: <b>${o.bpm} BPM</b>${adres}`;
   if (o.verbonden) return `<i class="dot half"></i> Verbonden met Virtual DJ, wacht op muziek${adres}`;
-  return `<i class="dot"></i> Wacht op Virtual DJ${o.gevonden ? ' (DMXDesk is op het netwerk te vinden)' : ''}${adres}`;
+  return `<i class="dot"></i> Wacht op Virtual DJ${o.gevonden ? ' (LumiBeat is op het netwerk te vinden)' : ''}${adres}`;
 }
 
 function teken(el) {
   const s = K.S.show, b = s.beat;
-  el.innerHTML = `<div class="paginakop"><h1>Geluid</h1><span class="hint">DMXDesk luistert mee en zet het licht op de beat.</span></div>
+  el.innerHTML = `<div class="paginakop"><h1>Geluid</h1><span class="hint">LumiBeat luistert mee en zet het licht op de beat.</span></div>
   <div class="raster">
     <div class="blok"><h2>Spotify-speaker</h2><div id="glSpotify"></div></div>
     <div class="blok"><h2>Virtual DJ</h2><div id="glVdj">${vdjStatus((K.L.s || K.S.status).os2l)}</div>
-      <p class="hint">Virtual DJ stuurt elke beat en de BPM rechtstreeks naar DMXDesk (OS2L): het licht loopt precies in de
+      <p class="hint">Virtual DJ stuurt elke beat en de BPM rechtstreeks naar LumiBeat (OS2L): het licht loopt precies in de
         maat, ook als je mixt of het tempo verandert. Zet voor rustig/druk/drops óók de geluidskaart hieronder aan (Stereomix of
         line-in), dan hoort de lichtman de muziek erbij.</p>
-      <p class="hint"><b>In Virtual DJ:</b> Instellingen → Opties, zoek op <b>os2l</b>. Meestal vindt hij DMXDesk vanzelf
-        (computer en DMXDesk op hetzelfde netwerk of dezelfde laptop). Zo niet: vul bij <b>os2lDirectIp</b> het adres hierboven in.
+      <p class="hint"><b>In Virtual DJ:</b> Instellingen → Opties, zoek op <b>os2l</b>. Meestal vindt hij LumiBeat vanzelf
+        (computer en LumiBeat op hetzelfde netwerk of dezelfde laptop). Zo niet: vul bij <b>os2lDirectIp</b> het adres hierboven in.
         <br><b>Knoppen/pads</b> in Virtual DJ (actie <code>os2l_button "naam"</code>): <i>strobe</i>, <i>smoke</i>, <i>blinder</i>
         (zolang ingedrukt), <i>drop</i>, <i>opbouw</i>, <i>blackout</i>, <i>auto</i>, <i>loslaten</i>, of de naam van een scène of cuelijst.</p></div>
     <div class="blok"><h2>Geluidskaart van deze computer</h2><div id="glKaart"></div></div>
-    <div class="blok"><h2>Wat DMXDesk hoort</h2><div id="glLuister">${luisterTekst(K.L.s || K.S.status)}</div>
+    <div class="blok"><h2>Wat LumiBeat hoort</h2><div id="glLuister">${luisterTekst(K.L.s || K.S.status)}</div>
       <h3>BPM</h3>
       <div class="knoppen twee"><button data-set="beat.auto" data-val="true" class="${b.auto ? 'aan' : ''}">♪ AUTOMATISCH</button>
         <button data-set="beat.auto" data-val="false" class="${!b.auto ? 'aan' : ''}">HANDMATIG (TAP)</button></div>

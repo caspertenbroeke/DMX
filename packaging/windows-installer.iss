@@ -1,4 +1,4 @@
-; Inno Setup-script: maakt DMXDesk-Setup.exe van de map dist\DMXDesk (na packaging\bouw.py).
+; Inno Setup-script: maakt LumiBeat-Setup.exe van de map dist\LumiBeat (na packaging\bouw.py).
 ; Bouwen: iscc /DVersie=2.0.0 /DUitvoer=dist\uitvoer packaging\windows-installer.iss
 
 #ifndef Versie
@@ -10,16 +10,16 @@
 
 [Setup]
 AppId={{7B0E5B3C-2F7D-4C44-9C1E-2D0A6B3F9D11}
-AppName=DMXDesk
+AppName=LumiBeat
 AppVersion={#Versie}
-AppPublisher=DMXDesk
-DefaultDirName={autopf}\DMXDesk
-DefaultGroupName=DMXDesk
+AppPublisher=LumiBeat
+DefaultDirName={autopf}\LumiBeat
+DefaultGroupName=LumiBeat
 DisableProgramGroupPage=yes
 OutputDir={#Uitvoer}
-OutputBaseFilename=DMXDesk-{#Versie}-windows-installer
+OutputBaseFilename=LumiBeat-{#Versie}-windows-installer
 SetupIconFile=icoon.ico
-UninstallDisplayIcon={app}\DMXDesk.exe
+UninstallDisplayIcon={app}\LumiBeat.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -34,23 +34,29 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "bureaublad"; Description: "{cm:Bureaublad}"; GroupDescription: "{cm:Extra}"
 
 [Files]
-Source: "..\dist\DMXDesk\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\LumiBeat\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [CustomMessages]
 dutch.Bureaublad=Snelkoppeling op het bureaublad
 english.Bureaublad=Shortcut on the desktop
 dutch.Extra=Extra:
 english.Extra=Additional:
-dutch.Starten=DMXDesk starten
-english.Starten=Start DMXDesk
+dutch.Starten=LumiBeat starten
+english.Starten=Start LumiBeat
+
+[InstallDelete]
+; de app heette eerst DMXDesk: oude programma en snelkoppelingen opruimen (je show blijft bewaard)
+Type: files; Name: "{app}\DMXDesk.exe"
+Type: files; Name: "{group}\DMXDesk.lnk"
+Type: files; Name: "{autodesktop}\DMXDesk.lnk"
 
 [INI]
 ; welke taal er bij het installeren gekozen is: de app start dan in die taal (te wijzigen bij Instellingen)
 Filename: "{app}\taal.ini"; Section: "dmxdesk"; Key: "taal"; String: "{language}"
 
 [Icons]
-Name: "{group}\DMXDesk"; Filename: "{app}\DMXDesk.exe"
-Name: "{autodesktop}\DMXDesk"; Filename: "{app}\DMXDesk.exe"; Tasks: bureaublad
+Name: "{group}\LumiBeat"; Filename: "{app}\LumiBeat.exe"
+Name: "{autodesktop}\LumiBeat"; Filename: "{app}\LumiBeat.exe"; Tasks: bureaublad
 
 [Run]
-Filename: "{app}\DMXDesk.exe"; Description: "{cm:Starten}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\LumiBeat.exe"; Description: "{cm:Starten}"; Flags: nowait postinstall skipifsilent

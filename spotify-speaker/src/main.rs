@@ -1,7 +1,7 @@
-//! Spotify Connect-speaker voor DMXDesk, gebouwd op librespot.
+//! Spotify Connect-speaker voor LumiBeat, gebouwd op librespot.
 //!
 //! In de Spotify-app kies je deze speaker (zoals een Sonos). Het geluid gaat niet zelf naar de
-//! luidspreker maar naar DMXDesk, dat het eerst analyseert (beat, kick, drops) en daarna afspeelt.
+//! luidspreker maar naar LumiBeat, dat het eerst analyseert (beat, kick, drops) en daarna afspeelt.
 //!
 //! Stdout: een reeks berichten, elk `[soort: 1 byte][lengte: u32 little-endian][inhoud]`:
 //!   `A` audio (16 bit stereo, 44,1 kHz)     `S` audio begint      `P` audio stopt (pauze/stop)
@@ -10,9 +10,9 @@
 //! stukje geluid gaat eerst alles wat de speler daarvoor meldde (nieuw nummer, spoelen, einde).
 //!
 //! Stdin: één commando per regel: `play`, `pause`, `playpause`, `next`, `prev`, `volume <0-100>`,
-//! `seek <ms>`, `shuffle <0|1>`, `repeat <0|1>`. Gaat stdin dicht (DMXDesk is weg), dan stopt deze speaker ook.
+//! `seek <ms>`, `shuffle <0|1>`, `repeat <0|1>`. Gaat stdin dicht (LumiBeat is weg), dan stopt deze speaker ook.
 //!
-//! Het volume wordt hier níet op het geluid toegepast: DMXDesk doet dat pas bij het afspelen. Zo hoort de
+//! Het volume wordt hier níet op het geluid toegepast: LumiBeat doet dat pas bij het afspelen. Zo hoort de
 //! analyse altijd het volle signaal en werkt de volumeknop meteen (ook met seconden voorsprong).
 
 use std::io::{self, Write};
@@ -43,7 +43,7 @@ use serde_json::{Value, json};
 use sha1::{Digest, Sha1};
 use tokio::io::{AsyncBufReadExt, BufReader};
 
-// ---------------------------------------------------------------- berichten naar DMXDesk
+// ---------------------------------------------------------------- berichten naar LumiBeat
 
 fn bericht(soort: u8, inhoud: &[u8]) {
     let mut uit = io::stdout().lock();
@@ -52,7 +52,7 @@ fn bericht(soort: u8, inhoud: &[u8]) {
         && uit.write_all(inhoud).is_ok()
         && uit.flush().is_ok();
     if !ok {
-        std::process::exit(0); // DMXDesk luistert niet meer
+        std::process::exit(0); // LumiBeat luistert niet meer
     }
 }
 
@@ -79,7 +79,7 @@ fn in_volgorde(rij: &Gebeurtenissen, soort: Option<(u8, &[u8])>) {
     }
 }
 
-/// Audio-uitgang: alles gaat (in volgorde) naar DMXDesk.
+/// Audio-uitgang: alles gaat (in volgorde) naar LumiBeat.
 struct DmxSink(Gebeurtenissen);
 
 impl Sink for DmxSink {
@@ -106,7 +106,7 @@ impl Sink for DmxSink {
     }
 }
 
-/// Mixer die alleen het volume onthoudt (DMXDesk past het toe bij het afspelen).
+/// Mixer die alleen het volume onthoudt (LumiBeat past het toe bij het afspelen).
 struct DmxMixer(AtomicU16);
 
 impl Mixer for DmxMixer {
@@ -220,7 +220,7 @@ async fn main() {
 
     let args: Vec<String> = std::env::args().collect();
     let arg = |naam: &str| args.iter().position(|a| a == naam).and_then(|i| args.get(i + 1)).cloned();
-    let naam = arg("--name").unwrap_or_else(|| "DMXDesk".into());
+    let naam = arg("--name").unwrap_or_else(|| "LumiBeat".into());
     let cache_map = arg("--cache");
     let poort: u16 = arg("--zeroconf-port").and_then(|p| p.parse().ok()).unwrap_or(0);
     let start_volume = arg("--volume")
@@ -324,7 +324,7 @@ async fn main() {
             },
             regel = regels.next_line() => match regel {
                 Ok(Some(r)) => commando(r.trim(), &spirc).await,
-                _ => break,          // stdin dicht: DMXDesk is weg
+                _ => break,          // stdin dicht: LumiBeat is weg
             },
         }
     }

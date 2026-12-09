@@ -59,7 +59,7 @@ inhoud.addEventListener('pointerdown', e => { if (e.target.type === 'range') K.b
 // ------------------------------------------------------------------ kopbalk
 function kopState(S) {
   $('#showNaam').textContent = S.naam || '';
-  document.title = `DMXDesk – ${S.naam || ''}`;
+  document.title = `LumiBeat – ${S.naam || ''}`;
 }
 let beatInfo = { beat: 0, bpm: 120, t: 0 };
 function kopLive(L) {
@@ -143,7 +143,7 @@ function spelerLive(L) {
   const zien = !!(st && st.aan && (st.verbonden || (st.speler && st.speler.naam)));
   balk.hidden = !zien; document.body.classList.toggle('met-speler', zien);
   if (!zien) { sp = null; return; }
-  sp = st.speler; spKlok = L.s.tijd - Date.now() / 1000;   // verschil tussen de klok van DMXDesk en deze
+  sp = st.speler; spKlok = L.s.tijd - Date.now() / 1000;   // verschil tussen de klok van LumiBeat en deze
   $('#spNaam').textContent = sp.naam || (st.verbonden ? 'Kies een nummer in Spotify' : '–');
   $('#spArtiest').textContent = (sp.artiesten || []).join(', ') + (sp.bediening ? ` · via ${sp.bediening}` : '')
     + (st.vullen ? ` · licht klaarzetten… ${st.vooruit}/${st.voorsprong} s` : st.vooruit ? ` · licht ${st.vooruit} s vooruit` : '');
@@ -172,7 +172,7 @@ bouwMenu();
 (async () => {
   try { await api('/api/info'); } catch (e) { /* geen verbinding: live probeert het opnieuw */ }
   await laadState();
-  if (!K.S) { inhoud.innerHTML = '<div class="laden">Geen verbinding met DMXDesk.</div>'; }
+  if (!K.S) { inhoud.innerHTML = '<div class="laden">Geen verbinding met LumiBeat.</div>'; }
   gaNaar(location.hash.slice(1) || 'simpel');
   startLive();
   requestAnimationFrame(beatLamp);

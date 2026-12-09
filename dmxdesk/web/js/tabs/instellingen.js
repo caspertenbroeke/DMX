@@ -80,10 +80,10 @@ function teken(el) {
     <div class="blok"><h2>MIDI-controller</h2><div id="inMidi">${midiBlok()}</div></div>
     <div class="blok"><h2>Sneltoetsen</h2><table>${TOETSEN.map(([t, u]) => `<tr><td style="width:140px"><code>${t}</code></td><td>${u}</td></tr>`).join('')}</table></div>
     <div class="blok"><h2>Systeem</h2>
-      <p class="hint">DMXDesk ${esc(S.versie)} · ${esc(sys.platform)} · poort ${sys.poort}</p>
+      <p class="hint">LumiBeat ${esc(S.versie)} · ${esc(sys.platform)} · poort ${sys.poort}</p>
       ${sys.knoppen ? `<p class="hint">Zet de computer (Raspberry Pi) altijd hiermee uit voordat je de stroom eraf haalt, anders kan de SD-kaart beschadigen.</p>
         <div class="knoppen twee"><button id="inHerstart">Herstarten</button><button class="gevaar" id="inUit">⏻ Uitzetten</button></div>` : ''}
-      ${sys.lokaal ? '<div class="knoppen twee" style="margin-top:8px"><button class="gevaar" id="inAfsluiten">DMXDesk afsluiten</button></div>' : ''}
+      ${sys.lokaal ? '<div class="knoppen twee" style="margin-top:8px"><button class="gevaar" id="inAfsluiten">LumiBeat afsluiten</button></div>' : ''}
       <h3>Lampenbibliotheek</h3>
       <p class="hint">${S.bibliotheek.aantal} lampen van ${S.bibliotheek.fabrikanten} merken, uit de
         <a href="https://open-fixture-library.org" target="_blank" rel="noopener">Open Fixture Library</a> (MIT-licentie)${S.bibliotheek.datum ? ', bijgewerkt ' + esc(S.bibliotheek.datum) : ''}.</p>
@@ -158,9 +158,9 @@ export default {
       } else if (b.id === 'inUit') systeem('uitzetten');
       else if (b.id === 'inHerstart') systeem('herstarten');
       else if (b.id === 'inAfsluiten') {
-        if (await vraag('DMXDesk afsluiten? De lampen gaan uit.', 'Afsluiten', true)) {
+        if (await vraag('LumiBeat afsluiten? De lampen gaan uit.', 'Afsluiten', true)) {
           await doe('/api/afsluiten', {});
-          document.body.innerHTML = '<div class="laden">DMXDesk is afgesloten. Je kunt dit venster sluiten.</div>';
+          document.body.innerHTML = '<div class="laden">LumiBeat is afgesloten. Je kunt dit venster sluiten.</div>';
         }
       }
     };

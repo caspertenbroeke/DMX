@@ -1,4 +1,4 @@
-// Kern: verbinding met DMXDesk, gedeelde toestand en kleine hulpjes voor alle tabbladen.
+// Kern: verbinding met LumiBeat, gedeelde toestand en kleine hulpjes voor alle tabbladen.
 import { zetTaal } from './taal.js';
 
 export const K = {
@@ -187,7 +187,7 @@ export function toonPin() {
   pinOpen = true;
   const el = document.createElement('div');
   el.className = 'pinscherm';
-  el.innerHTML = `<form class="blok"><h2>Pincode</h2><p class="hint">Deze DMXDesk is beveiligd. Vul de pincode in.</p>
+  el.innerHTML = `<form class="blok"><h2>Pincode</h2><p class="hint">Deze LumiBeat is beveiligd. Vul de pincode in.</p>
     <input type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" id="pinVeld">
     <button class="primair" style="width:100%">Openen</button><p class="hint fout" id="pinFout"></p></form>`;
   document.body.appendChild(el);

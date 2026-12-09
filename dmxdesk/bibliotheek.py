@@ -221,7 +221,7 @@ def _volgorde(pixels, groepen, herhaal):
 
 
 def ofl_naar_profielen(d, fabrikant=""):
-    """Alle modi van een OFL-fixture als DMXDesk-profielen: [(modusnaam, profiel)]."""
+    """Alle modi van een OFL-fixture als LumiBeat-profielen: [(modusnaam, profiel)]."""
     beschikbaar = dict(d.get("availableChannels") or {})
     templates = dict(d.get("templateChannels") or {})
     wielen = d.get("wheels") or {}
@@ -419,7 +419,7 @@ def qxf_naar_profielen(tekst):
 
 
 def importeer_bestand(bestandsnaam, inhoud):
-    """Een geüpload profielbestand (.qxf van QLC+, .json van de Open Fixture Library of DMXDesk)."""
+    """Een geüpload profielbestand (.qxf van QLC+, .json van de Open Fixture Library of LumiBeat)."""
     naam = (bestandsnaam or "").lower()
     tekst = inhoud.decode("utf-8-sig", errors="replace") if isinstance(inhoud, bytes) else inhoud
     if naam.endswith(".qxf") or tekst.lstrip().startswith("<"):

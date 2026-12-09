@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/static/icoon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icoon.svg">
-<title>DMXDesk</title>
+<title>LumiBeat</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: system-ui, -apple-system, sans-serif;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
@@ -107,7 +107,7 @@
     <a href="/desk">alles →</a>
   </div>
 <script>
-  // Knoppen werken alleen zolang ze ingedrukt zijn. DMXDesk laat na 0,7 s zonder bericht vanzelf los.
+  // Knoppen werken alleen zolang ze ingedrukt zijn. LumiBeat laat na 0,7 s zonder bericht vanzelf los.
   const ingedrukt = new Map();   // vinger (pointerId) -> knop
   let herhaal = null, status = null, scenes = null, wijziging = -1, masterBezig = false;
 
@@ -203,7 +203,7 @@
       tekenMuziek();
     } catch (e) {
       dot.classList.remove('ok');
-      tekst.textContent = 'geen verbinding met DMXDesk';
+      tekst.textContent = 'geen verbinding met LumiBeat';
     }
   }
   ververs(); setInterval(() => { if (!document.hidden) ververs(); }, 1000);

@@ -108,7 +108,7 @@ export default {
           <p class="hint">Werkt zolang je vasthoudt. Toetsen: <code>S</code> strobe, <code>R</code> rook, <code>W</code> blinder.</p>
           <div class="houders twee" style="margin-top:10px"><button class="houd opbouw" data-lm="opbouw">OPBOUW</button><button class="houd dropknop" data-lm="drop">DROP!</button></div>
           <p class="hint" id="lvLm">OPBOUW blijft aan tot je DROP drukt (toetsen <code>O</code> en <code>D</code>).
-            Met de Spotify-speaker onthoudt DMXDesk per nummer waar je drukte en doet het de volgende keer zelf.</p></div>
+            Met de Spotify-speaker onthoudt LumiBeat per nummer waar je drukte en doet het de volgende keer zelf.</p></div>
         <div class="blok"><h2>Snel</h2><div id="lvSnel"></div></div>
         <div class="blok"><h2>Laser &amp; looks</h2><div id="lvLooks"></div></div>
         <div class="blok"><h2>Faders</h2><div class="faders" id="lvFaders"></div></div>

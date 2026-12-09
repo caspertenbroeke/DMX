@@ -4,7 +4,7 @@ version = "1.0.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT"
-description = "Spotify Connect-speaker voor DMXDesk (op basis van librespot)"
+description = "Spotify Connect-speaker voor LumiBeat (op basis van librespot)"
 publish = false
 
 [dependencies]

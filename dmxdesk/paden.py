@@ -4,6 +4,8 @@ import sys
 
 from . import NAAM
 
+OUDE_NAAM = "DMXDesk"            # zo heette de app eerst
+
 
 def pakket_map():
     """Map van het dmxdesk-pakket, ook als de app met PyInstaller is ingepakt."""
@@ -23,14 +25,20 @@ def data_bestand(naam):
 
 def gebruikers_map():
     """Plek voor de show van deze gebruiker: %APPDATA%, ~/Library/Application Support of ~/.config."""
-    if sys.platform == "win32":
-        basis = os.environ.get("APPDATA") or os.path.expanduser("~")
-        map_ = os.path.join(basis, NAAM)
-    elif sys.platform == "darwin":
-        map_ = os.path.join(os.path.expanduser("~"), "Library", "Application Support", NAAM)
-    else:
+    def plek(naam):
+        if sys.platform == "win32":
+            return os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), naam)
+        if sys.platform == "darwin":
+            return os.path.join(os.path.expanduser("~"), "Library", "Application Support", naam)
         basis = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
-        map_ = os.path.join(basis, NAAM.lower())
+        return os.path.join(basis, naam.lower())
+    map_ = plek(NAAM)
+    oud = plek(OUDE_NAAM)
+    if not os.path.exists(map_) and os.path.isdir(oud):
+        try:                       # de app heette eerst DMXDesk: show, Spotify-login en geleerde drops verhuizen mee
+            os.rename(oud, map_)
+        except OSError:
+            map_ = oud
     os.makedirs(map_, exist_ok=True)
     return map_
 

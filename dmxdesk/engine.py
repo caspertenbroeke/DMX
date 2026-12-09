@@ -114,7 +114,7 @@ AUTO_PER_SECTIE["break"] = AUTO_PER_SECTIE["opbouw"] = AUTO_PER_SECTIE["rustig"]
 AUTO_PER_SECTIE["druk"] = AUTO_PER_SECTIE["groove"]
 AUTO_PER_SECTIE["extreem"] = AUTO_PER_SECTIE["drop"]
 # Spotify-speaker (desktop-app): aan = None betekent "nog niet gekozen" (de app zet hem bij de eerste start aan)
-STANDAARD_SPOTIFY = {"aan": None, "naam": "DMXDesk", "apparaat": None, "voorsprong": 8.0, "zeroconf_poort": 0}
+STANDAARD_SPOTIFY = {"aan": None, "naam": "LumiBeat", "apparaat": None, "voorsprong": 8.0, "zeroconf_poort": 0}
 
 
 def _past(oud, nieuw):
@@ -183,7 +183,7 @@ def _getal(v, standaard, laag, hoog, soort=float):
 
 def schone_spotify(cfg):
     cfg = cfg if isinstance(cfg, dict) else {}
-    naam = " ".join(str(cfg.get("naam") or "").split())[:40] or "DMXDesk"
+    naam = " ".join(str(cfg.get("naam") or "").split())[:40] or "LumiBeat"
     return {"aan": None if cfg.get("aan") is None else bool(cfg.get("aan")),
             "naam": naam,
             "apparaat": str(cfg["apparaat"])[:200] if cfg.get("apparaat") else None,
@@ -321,6 +321,8 @@ class Engine:
         samenvoegen(data["show"], geladen.get("show", {}))
         data["profielen"] = {str(pid)[:60]: schoon_profiel(p) for pid, p in data["profielen"].items()}
         data["fixtures"] = self.schone_fixtures(data["fixtures"], data["profielen"], streng=False)
+        if isinstance(data.get("spotify"), dict) and data["spotify"].get("naam") == "DMXDesk":
+            data["spotify"]["naam"] = "LumiBeat"        # (standaardnaam van vóór de nieuwe naam)
         data["scenes"] = self.schone_scenes(data["scenes"])
         data["cuelijsten"] = self.schone_cuelijsten(data["cuelijsten"])
         data["faders"] = self.schone_faders(data["faders"])
@@ -362,7 +364,7 @@ class Engine:
 
     @staticmethod
     def migreer_v1(oud):
-        """show.json van DMXDesk 1 (alleen de Pi, één USB-dongle) omzetten."""
+        """show.json van LumiBeat 1 (alleen de Pi, één USB-dongle) omzetten."""
         nieuw = dict(oud)
         poort = oud.get("dmx_poort", "auto") or "auto"
         nieuw["uitgangen"] = [{"id": 1, "naam": "USB-DMX", "soort": "usb", "universe": 1, "poort": poort, "aan": True}]
@@ -448,7 +450,7 @@ class Engine:
 
     def importeer(self, geladen, uitgangen_ook=False):
         if not isinstance(geladen, dict) or not ("fixtures" in geladen or "show" in geladen):
-            raise ValueError("Dit is geen DMXDesk-show")
+            raise ValueError("Dit is geen LumiBeat-show")
         with self.lock:
             bewaar = {k: copy.deepcopy(self.data[k]) for k in ("audio", "spotify", "midi", "instellingen", "uitgangen")}
             nieuw = self.normaliseer(geladen)

@@ -1,13 +1,13 @@
-"""DMXDesk als Spotify-speaker (Spotify Connect), net als Sonos of raspotify op de Pi, met een eigen speler.
+"""LumiBeat als Spotify-speaker (Spotify Connect), net als Sonos of raspotify op de Pi, met een eigen speler.
 
-In de Spotify-app kies je 'DMXDesk' (of de naam die je instelt) als speaker. Het meegeleverde programma
-dmxdesk-spotify (gebouwd op librespot, zie spotify-speaker/) levert het geluid aan DMXDesk; dat analyseert de
+In de Spotify-app kies je 'LumiBeat' (of de naam die je instelt) als speaker. Het meegeleverde programma
+dmxdesk-spotify (gebouwd op librespot, zie spotify-speaker/) levert het geluid aan LumiBeat; dat analyseert de
 muziek eerst en speelt hem een paar seconden later af op de geluidskaart. Zo weet de lichtshow vooraf waar de
 beats en drops vallen.
 
 Omdat dmxdesk-spotify meldt wat er gebeurt (pauze, ander nummer, spoelen, volume), werken die ondanks de
 voorsprong meteen: pauze = meteen stil, volgende = de wachtrij leeg en het nieuwe nummer meteen, volume wordt pas
-bij het afspelen toegepast. En in DMXDesk zelf zit een speler (vorige / pauze / volgende / volume).
+bij het afspelen toegepast. En in LumiBeat zelf zit een speler (vorige / pauze / volgende / volume).
 Spotify Premium is nodig (dat geldt voor elke Spotify Connect-speaker).
 """
 import json
@@ -291,7 +291,7 @@ class SpotifySpeaker:
             self._stop()
             self.status_bijwerken()
 
-    # ------------------------------------------------------------ bediening vanuit DMXDesk
+    # ------------------------------------------------------------ bediening vanuit LumiBeat
     def commando(self, actie, waarde=None):
         actie = str(actie)
         if actie not in COMMANDO_S:
@@ -539,7 +539,7 @@ class SpotifySpeaker:
                 return
             cache = os.path.join(paden.gebruikers_map(), "spotify")
             os.makedirs(cache, exist_ok=True)
-            args = [pad, "--name", naam or "DMXDesk", "--cache", cache, "--volume", str(self.speler["volume"])]
+            args = [pad, "--name", naam or "LumiBeat", "--cache", cache, "--volume", str(self.speler["volume"])]
             if zc_poort:
                 args += ["--zeroconf-port", str(zc_poort)]
             with self.lock:

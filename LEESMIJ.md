@@ -1,4 +1,4 @@
-# DMXDesk
+# LumiBeat
 
 Lichtsturing voor pars, moving heads, LED-bars, lasers en rook, op de beat van de muziek.
 Een echte app voor **Windows, macOS en Linux**, en hij draait ook als dienst op een **Raspberry Pi**.
@@ -20,7 +20,7 @@ Begonnen als lichtsturing van de carnavalswagen van CV de Zeutekauwn; nu voor ie
 | **Patch** | Lampen toevoegen uit de bibliotheek, universes en adressen, overlap-controle, DIP-schakelaar-hulp |
 | **Bibliotheek** | 660 lampen: generieke profielen + de complete [Open Fixture Library](https://open-fixture-library.org) (644 lampen van 134 merken, werkt offline). Zelf inlezen: QLC+ (`.qxf`) en OFL (`.json`) |
 | **Uitgangen** | USB-DMX (FTDI / Enttec Open DMX), Enttec DMX USB Pro, Art-Net, sACN (E1.31). Meerdere universes |
-| **Spotify-speaker** | DMXDesk verschijnt in Spotify als speaker (zoals Sonos). De muziek wordt eerst geanalyseerd en 8 s later afgespeeld, zodat het licht vooruit weet waar de beats en drops vallen. Met een eigen **speler** (vorige / pauze / volgende / volume) in de app en op je telefoon; die werken meteen |
+| **Spotify-speaker** | LumiBeat verschijnt in Spotify als speaker (zoals Sonos). De muziek wordt eerst geanalyseerd en 8 s later afgespeeld, zodat het licht vooruit weet waar de beats en drops vallen. Met een eigen **speler** (vorige / pauze / volgende / volume) in de app en op je telefoon; die werken meteen |
 | **Geluid** | Luistert mee via microfoon, line-in of het geluid van de computer zelf: BPM, beat, melodie (kleuren per toon), energie en drops. Op de Pi via Spotify/MPD |
 | **Monitor** | Alle 512 kanalen per universe, live |
 | **Bediening** | Telefoonpagina met grote knoppen, pincode, MIDI-controllers (leren), sneltoetsen, QR-code om je telefoon te koppelen |
@@ -30,15 +30,15 @@ Begonnen als lichtsturing van de carnavalswagen van CV de Zeutekauwn; nu voor ie
 De apps worden automatisch gebouwd door GitHub (zie *Nieuwe versie uitbrengen*). Download bij
 **Releases** (of bij een build onder *Actions → Artifacts*):
 
-- **Windows:** `DMXDesk-…-windows-installer.exe` (installeren, met snelkoppeling) of de `.zip` (uitpakken, `DMXDesk.exe` starten).
+- **Windows:** `LumiBeat-…-windows-installer.exe` (installeren, met snelkoppeling) of de `.zip` (uitpakken, `LumiBeat.exe` starten).
   Windows zegt de eerste keer misschien *"Windows heeft uw pc beschermd"*: klik **Meer info → Toch uitvoeren**
-  (de app is niet betaald-ondertekend). Sta netwerktoegang toe als Windows daarom vraagt (voor DMXDesk én voor
+  (de app is niet betaald-ondertekend). Sta netwerktoegang toe als Windows daarom vraagt (voor LumiBeat én voor
   **dmxdesk-spotify**, dat is de Spotify-speaker; kies *Privénetwerken*).
-- **macOS:** `DMXDesk-…-macos-apple-silicon.dmg` (M1/M2/M3/M4) of `…-macos-intel.dmg`. Sleep DMXDesk naar Programma's.
+- **macOS:** `LumiBeat-…-macos-apple-silicon.dmg` (M1/M2/M3/M4) of `…-macos-intel.dmg`. Sleep LumiBeat naar Programma's.
   De eerste keer: **rechtsklik → Open**, of *Systeeminstellingen → Privacy en beveiliging → Toch openen*.
-  Sta de microfoon toe als je DMXDesk naar de muziek wilt laten luisteren, en *apparaten in het lokale netwerk*
+  Sta de microfoon toe als je LumiBeat naar de muziek wilt laten luisteren, en *apparaten in het lokale netwerk*
   (nodig voor de Spotify-speaker, Art-Net/sACN en je telefoon).
-- **Linux:** `DMXDesk-…-linux-x64.tar.gz` uitpakken en `DMXDesk/DMXDesk` starten (opent in je browser).
+- **Linux:** `LumiBeat-…-linux-x64.tar.gz` uitpakken en `LumiBeat/LumiBeat` starten (opent in je browser).
   Voor de geluidskaart en de Spotify-speaker: `sudo apt install libportaudio2`.
 - **Zelf vanuit de broncode** (elk systeem met Python 3.9+):
   ```
@@ -46,7 +46,7 @@ De apps worden automatisch gebouwd door GitHub (zie *Nieuwe versie uitbrengen*).
   dmxdesk            # of: python -m dmxdesk
   ```
 
-De show wordt automatisch bewaard (Windows: `%APPDATA%\DMXDesk`, macOS: `~/Library/Application Support/DMXDesk`,
+De show wordt automatisch bewaard (Windows: `%APPDATA%\LumiBeat`, macOS: `~/Library/Application Support/LumiBeat`,
 Linux: `~/.config/dmxdesk`). Via *Instellingen → Show exporteren* maak je een bestand om te bewaren of te delen.
 
 ### Opties bij het starten
@@ -64,7 +64,7 @@ dmxdesk --show pad.json  ander showbestand
 1. **Uitgangen:** sluit je USB-DMX-kabel aan (staat al klaar op *Automatisch zoeken*), of voeg Art-Net/sACN toe.
    Het groene bolletje bovenin = DMX gaat de deur uit.
 2. **Patch → + Lamp toevoegen:** zoek je lamp op merk/model, kies de DMX-modus die op de lamp staat, het aantal
-   en de universe. DMXDesk zoekt zelf een vrij adres. Zet dat adres ook op de lamp (display of DIP-schakelaars).
+   en de universe. LumiBeat zoekt zelf een vrij adres. Zet dat adres ook op de lamp (display of DIP-schakelaars).
 3. **Podium:** sleep de lampen naar hun plek.
 4. **Geluid:** kies je microfoon of line-in en zet *Luisteren* aan. Of tik het tempo met de spatiebalk.
 5. **Effecten / Programmer:** maak een mooie look en sla hem op als **scène**. Scènes staan op *Live*.
@@ -75,7 +75,7 @@ dmxdesk --show pad.json  ander showbestand
    **Zoek** in Patch knippert de lamp op dat adres.
 2. **DMX-modus:** zet de lamp in de DMX-modus met precies zoveel kanalen als het profiel (niet in auto- of geluidsmodus).
 3. **Kabel:** bovenin moet **DMX ok** groen staan. Kies bij Uitgangen "USB-DMX-kabel (herkent zelf het type)":
-   DMXDesk vraagt de kabel dan zelf of hij een Enttec Pro(-kloon) of een simpele Open DMX-kabel is.
+   LumiBeat vraagt de kabel dan zelf of hij een Enttec Pro(-kloon) of een simpele Open DMX-kabel is.
 4. In de **Monitor** zie je welke waarden er echt naar buiten gaan; in de **Programmer** zet je elk kanaal met de hand.
 
 ### Een lamp uit de handleiding toevoegen
@@ -105,22 +105,22 @@ Spatie = tap · B = blackout · F = freeze · A = auto-show · S / R / W (vastho
 
 De app is meteen een Spotify-speaker, net als een Sonos of de Pi met raspotify:
 
-1. Start DMXDesk (computer en telefoon op hetzelfde wifi-netwerk).
-2. Open Spotify, tik op het speaker-icoon (*Apparaten*) en kies **DMXDesk**.
+1. Start LumiBeat (computer en telefoon op hetzelfde wifi-netwerk).
+2. Open Spotify, tik op het speaker-icoon (*Apparaten*) en kies **LumiBeat**.
 3. De muziek komt uit de luidsprekers van de computer, en het licht loopt mee.
 
-DMXDesk hoort elk stukje muziek eerst en speelt het pas **8 seconden later** af (instelbaar 0–20 s). Zo weet de
+LumiBeat hoort elk stukje muziek eerst en speelt het pas **8 seconden later** af (instelbaar 0–20 s). Zo weet de
 lichtman vooraf waar de beats, de melodie en de drops vallen. Na het kiezen van een nummer begint de muziek pas als
 die voorsprong er echt is (*licht klaarzetten*). Spotify levert de eerste seconden veel sneller dan ze duren, dus
 meestal hoor je het nummer toch vrijwel meteen: de muziek wacht niet 8 s, het licht kijkt 8 s vooruit. De tijd in de
 Spotify-app loopt gelijk met wat je hoort, ook als het volgende nummer vanzelf begint (Spotify laat het volgende
 nummer dan heel even te vroeg zien en springt terug naar 0:00 als het echt begint) en na een pauze. Pauze, spoelen en
-volume werken meteen: de speaker meldt ze direct, DMXDesk zet de muziek stil (het licht wacht netjes mee) of past
+volume werken meteen: de speaker meldt ze direct, LumiBeat zet de muziek stil (het licht wacht netjes mee) of past
 het volume pas bij het afspelen toe. De voorsprong verander je tijdens het spelen zonder dat de muziek stopt; in
 *Geluid* zie je hoeveel het licht nu echt vooruit hoort.
 
 **De speler** zit onderin de app (hoes, titel, vorige / pauze / volgende, voortgang, volume) en op de telefoonpagina
-(tabblad **Muziek**). Hij bedient dezelfde Spotify-sessie: wat je in de Spotify-app doet, zie je in DMXDesk en
+(tabblad **Muziek**). Hij bedient dezelfde Spotify-sessie: wat je in de Spotify-app doet, zie je in LumiBeat en
 andersom.
 
 In *Geluid → Spotify-speaker* stel je in: aan/uit, de naam in Spotify, via welke luidspreker/geluidskaart hij
@@ -137,30 +137,30 @@ speelt, en hoe ver het licht vooruit hoort. Loopt het licht nog net voor of acht
 
 ## Simpel: voor iedereen
 
-DMXDesk opent met het scherm **Simpel**: alles wat je nodig hebt, zonder verstand van licht.
+LumiBeat opent met het scherm **Simpel**: alles wat je nodig hebt, zonder verstand van licht.
 
 - **AUTO AAN/UIT**: de lampen volgen de muziek vanzelf (rustig bij rustige stukken, los bij een drop).
 - **Sfeer**: *Rustig*, *Normaal* of *Feest!* (hoe wild het licht wordt).
 - **Kleuren**: *Automatisch* of een vast palet (Rood, Warm, Koel, Feestelijk, Roze/paars, Regenboog, Wit);
   de automatische show houdt zich daaraan.
 - **Knoppen**: STROBE, ROOK, BLINDER (zolang je drukt), DROP! en BLACKOUT, en een schuif voor de helderheid.
-- **Lampen instellen (hulp)**: vul in hoeveel lampen je hebt van elke soort. DMXDesk geeft ze adressen achter
+- **Lampen instellen (hulp)**: vul in hoeveel lampen je hebt van elke soort. LumiBeat geeft ze adressen achter
   elkaar, zet ze op het podium en zet de automatische show aan; daarna zie je welk adres je op elke lamp instelt.
   Bij de eerste start gaat deze hulp vanzelf open. Kiezen tussen *opnieuw beginnen* en *erbij zetten*; scènes blijven bewaard.
 
 Wil je meer zelf bepalen, dan zijn er de andere tabbladen (Effecten, Scènes, Patch, ...).
 
-**Taal / Language:** DMXDesk is er in het Nederlands en het Engels. Kies je bij het installeren (Windows) Engels, dan
+**Taal / Language:** LumiBeat is er in het Nederlands en het Engels. Kies je bij het installeren (Windows) Engels, dan
 start de app in het Engels. Wisselen kan altijd bij *Instellingen → Taal / Language* (ook voor de telefoonpagina).
 
 ## Virtual DJ
 
-Draai je met Virtual DJ, dan stuurt Virtual DJ elke beat en de BPM rechtstreeks naar DMXDesk (**OS2L**). Het licht
+Draai je met Virtual DJ, dan stuurt Virtual DJ elke beat en de BPM rechtstreeks naar LumiBeat (**OS2L**). Het licht
 loopt dan precies in de maat, ook als je mixt of het tempo verandert, en de 1 van de maat valt goed.
 
-1. Start DMXDesk en Virtual DJ (op dezelfde laptop, of op hetzelfde netwerk).
-2. Virtual DJ vindt DMXDesk meestal vanzelf. Zo niet: in Virtual DJ bij *Instellingen → Opties* zoeken op **os2l** en
-   bij **os2lDirectIp** het adres invullen dat in DMXDesk bij *Geluid → Virtual DJ* staat (zelfde laptop:
+1. Start LumiBeat en Virtual DJ (op dezelfde laptop, of op hetzelfde netwerk).
+2. Virtual DJ vindt LumiBeat meestal vanzelf. Zo niet: in Virtual DJ bij *Instellingen → Opties* zoeken op **os2l** en
+   bij **os2lDirectIp** het adres invullen dat in LumiBeat bij *Geluid → Virtual DJ* staat (zelfde laptop:
    `127.0.0.1:7838`).
 3. Zet voor rustig/druk/drops ook *Geluid → Geluidskaart* aan met het geluid van de computer (Stereomix of line-in):
    de beat komt dan van Virtual DJ, het gevoel van de lichtman uit het geluid.
@@ -200,7 +200,7 @@ zitten bij *Effecten → Lichtman*, *Live*, op de telefoon (tabblad Muziek), ond
 een MIDI-knop te koppelen (*Instellingen*). Met de Spotify-speaker **leert** hij ervan: per nummer onthoudt hij waar
 je OPBOUW en DROP drukte, en de volgende keer dat dat nummer draait doet hij het precies daar vanzelf. Druk je DROP
 vlak na de vorige nog eens, dan verbetert hij het moment. *Vergeet* (bij *Effecten → Lichtman*) wist wat hij voor
-het huidige nummer geleerd heeft; alles staat in `geleerd.json` in de DMXDesk-map van je gebruiker.
+het huidige nummer geleerd heeft; alles staat in `geleerd.json` in de LumiBeat-map van je gebruiker.
 
 ## Bal door de zaal: lampen in een lijn
 
@@ -242,11 +242,11 @@ muziek afspeelt en de lichtshow stuurt.
 | Mp3-speler | MPD, crossfade 9 s, muziek in `/var/lib/mopidy/Music` | dienst `mpd` |
 | Mp3-webinterface | myMPD | `http://<pi>:8081`, dienst `mympd` |
 | Spotify | Raspotify, speakernaam **CV de Zeutekauwn** | dienst `raspotify` |
-| Lichtsturing | DMXDesk (`/home/casper/dmxdesk/`) | telefoon: `http://<pi>:8080`, paneel: `http://<pi>:8080/desk`, dienst `zeutekauwn-dmx` |
+| Lichtsturing | LumiBeat (`/home/casper/dmxdesk/`) | telefoon: `http://<pi>:8080`, paneel: `http://<pi>:8080/desk`, dienst `zeutekauwn-dmx` |
 | Beat-analyse Spotify | `beatluister.py spotify --voorsprong 4` (zit in de raspotify-dienst); de lichtman werkt ook op de Pi | – |
 | Beat-analyse mp3 | `beatluister.py mpd` | dienst `zeutekauwn-beat-mpd` |
 
-### Van DMXDesk 1 naar 2 (bijwerken)
+### Van LumiBeat 1 naar 2 (bijwerken)
 
 De show (`show.json`) wordt automatisch omgezet; de lampen doen precies hetzelfde als in versie 1 (dat wordt getest).
 
@@ -263,9 +263,9 @@ Later bijwerken: `cd /home/casper/dmxdesk && git pull && sh pi/installeren.sh`.
 
 ### Hoe het geluid loopt
 
-- **Mp3:** MPD → koptelefoonuitgang (`hw:1,0`) + een aftakking `/var/lib/mpd/beat.fifo` → beatluister → DMXDesk
+- **Mp3:** MPD → koptelefoonuitgang (`hw:1,0`) + een aftakking `/var/lib/mpd/beat.fifo` → beatluister → LumiBeat
 - **Spotify:** librespot (pipe) → beatluister (analyseert meteen) → 4 s later `aplay` → koptelefoonuitgang, en de
-  beats, noten, energie en drops → DMXDesk, met het moment waarop ze te horen zijn. Het licht weet dus 4 s vooruit
+  beats, noten, energie en drops → LumiBeat, met het moment waarop ze te horen zijn. Het licht weet dus 4 s vooruit
   wat er komt. `sh pi/installeren.sh` zet dit klaar (`/etc/systemd/system/raspotify.service.d/beat.conf`).
   Terug naar geen voorsprong: haal `--voorsprong 4` weg uit dat bestand en `sudo systemctl daemon-reload && sudo systemctl restart raspotify`.
 - **Mp3 met voorsprong (optioneel):** vervang in `/etc/mpd.conf` het blok `audio_output` "Headphones" én het
@@ -285,7 +285,7 @@ Later bijwerken: `cd /home/casper/dmxdesk && git pull && sh pi/installeren.sh`.
   schuif *Mp3/MPD (Pi)* op ongeveer 200 ms, net als Spotify.
 - Spotify en MPD spelen om de beurt. Start Spotify, dan stopt MPD vanzelf (`spotify-event.sh`).
   Terug naar mp3: Spotify op pauze, dan play in myMPD.
-- Beats gaan via UDP `127.0.0.1:8091` naar DMXDesk.
+- Beats gaan via UDP `127.0.0.1:8091` naar LumiBeat.
 
 ### Wat de Pi uit de muziek haalt (beatluister.py)
 
@@ -305,7 +305,7 @@ Later bijwerken: `cd /home/casper/dmxdesk && git pull && sh pi/installeren.sh`.
    dan `sudo apt install raspotify`. (Het officiële installatiescript kan struikelen over Debian 13.)
 4. myMPD: repo `https://download.opensuse.org/repositories/home:/jcorporation/Debian_13/`,
    dan `sudo apt install mympd`. Poort 8081 instellen in `/var/lib/mympd/config/http_port`.
-5. DMXDesk: `git clone … /home/casper/dmxdesk`, `cp dmxdesk/pi/show.json dmxdesk/show.json`, `sh pi/installeren.sh`.
+5. LumiBeat: `git clone … /home/casper/dmxdesk`, `cp dmxdesk/pi/show.json dmxdesk/show.json`, `sh pi/installeren.sh`.
 6. De rest van `pi/` terugzetten:
    - `mpd.conf` → `/etc/mpd.conf`
    - `raspotify-conf` → `/etc/raspotify/conf`
@@ -326,7 +326,7 @@ Weer aanzetten = stekker erin; alles start vanzelf.
 - **ALSA dmix werkt niet** op de koptelefoonuitgang van de Pi (het afspelen blijft hangen). Daarom spelen ze om de beurt.
 - **Spotify-geluid via de pijp:** alleen hele samples (4 bytes) doorgeven, anders krijg je harde ruis na een pauze. Dit zit al in `beatluister.py`.
 - **Spotify zachter dan mp3:** volume-normalisatie staat daarom uit, startvolume 100, volumeregeling lineair.
-- Poort 8080 = DMXDesk, 8081 = myMPD, 6600 = MPD, 8091 = beats (alleen intern).
+- Poort 8080 = LumiBeat, 8081 = myMPD, 6600 = MPD, 8091 = beats (alleen intern).
 
 ## Nieuwe versie uitbrengen
 
@@ -354,7 +354,7 @@ dmxdesk/
   server.py       webserver + JSON-API + live-stream (Server-Sent Events)
   web/            bedieningspaneel (index.html + js/) en telefoonpagina
   data/ofl.json.gz  de ingepakte Open Fixture Library
-spotify-speaker/  de Spotify-speaker (Rust, op librespot): audio + gebeurtenissen naar DMXDesk, commando's terug
+spotify-speaker/  de Spotify-speaker (Rust, op librespot): audio + gebeurtenissen naar LumiBeat, commando's terug
 packaging/        PyInstaller-recept, icoon, Windows-installer
 pi/               instellingen en diensten voor de Raspberry Pi
 tests/            python -m pytest

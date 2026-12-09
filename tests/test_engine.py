@@ -38,7 +38,7 @@ def test_standaardshow_rekent(e):
 
 
 def test_zelfde_uitvoer_als_versie_1():
-    """De show van de carnavalswagen moet precies hetzelfde licht geven als DMXDesk 1."""
+    """De show van de carnavalswagen moet precies hetzelfde licht geven als LumiBeat 1."""
     spec = importlib.util.spec_from_file_location("oud", os.path.join(ROOT, "oud", "dmxdesk_v1.py"))
     oud = importlib.util.module_from_spec(spec)
     os.environ["DMXDESK_SHOW"] = PI_SHOW

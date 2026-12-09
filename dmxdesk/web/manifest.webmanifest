@@ -1,6 +1,6 @@
 {
-  "name": "DMXDesk",
-  "short_name": "DMXDesk",
+  "name": "LumiBeat",
+  "short_name": "LumiBeat",
   "description": "Lichtsturing: scènes, effecten op de beat, SMOKE en STROBE",
   "start_url": "/",
   "display": "standalone",

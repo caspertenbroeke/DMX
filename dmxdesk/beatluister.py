@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Beat-luisteraar voor DMXDesk.
+"""Beat-luisteraar voor LumiBeat.
 
-Analyseert de muziek (beat, BPM, melodie, energie, drops) en stuurt alles naar DMXDesk (UDP 127.0.0.1:8091).
+Analyseert de muziek (beat, BPM, melodie, energie, drops) en stuurt alles naar LumiBeat (UDP 127.0.0.1:8091).
 Gebruikt aubio voor de beat als dat er is (Raspberry Pi), anders een eigen beat-zoeker met alleen numpy.
 De app zelf gebruikt de klasse Analyse ook rechtstreeks voor de geluidskaart (zie audio.py).
 
@@ -188,7 +188,7 @@ def nieuwe_tempo():
 
 class Analyse:
     def __init__(self, bron, zender=None):
-        """zender: functie die elk bericht (dict) krijgt. Zonder zender gaat het via UDP naar DMXDesk."""
+        """zender: functie die elk bericht (dict) krijgt. Zonder zender gaat het via UDP naar LumiBeat."""
         self.bron = bron
         self.zender = zender
         self.sock = None if zender else socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

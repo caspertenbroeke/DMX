@@ -1,8 +1,8 @@
-name: DMXDesk bouwen
+name: LumiBeat bouwen
 
 # Bij elke push: alleen testen (snel). De app bouwen voor Windows, macOS en Linux (te downloaden onder
 # "Artifacts") gebeurt alleen als je erom vraagt:
-#   - met de knop "Run workflow" op GitHub (Actions → DMXDesk bouwen), of
+#   - met de knop "Run workflow" op GitHub (Actions → LumiBeat bouwen), of
 #   - met [bouw] in het commitbericht, of
 #   - bij een versie-tag (bijv. v2.0.0): dan komt er ook een GitHub-release met de downloads.
 on:
@@ -37,10 +37,10 @@ jobs:
         include:
           - os: windows-latest
             naam: windows
-          - os: macos-14            # (macos-latest kreeg vaak geen computer toegewezen)
-            naam: macos-apple-silicon
+          # (één Mac-versie: die werkt op Intel-Macs en via Rosetta ook op Apple-chips; voor de Apple-chip-machines
+          #  kreeg de build bij GitHub steeds geen computer toegewezen, en dan werd de release overgeslagen)
           - os: macos-15-intel
-            naam: macos-intel
+            naam: macos
           - os: ubuntu-22.04
             naam: linux-x64
     runs-on: ${{ matrix.os }}
@@ -86,7 +86,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: DMXDesk-${{ matrix.naam }}
+          name: LumiBeat-${{ matrix.naam }}
           path: dist/uitvoer/*
           if-no-files-found: error
 

@@ -44,7 +44,7 @@ const paletNu = s => { const p = JSON.stringify(s.auto.palet || null); return (P
 function muziekTekst(st) {
   if (!st) return '';
   const sp = st.spotify, vdj = st.os2l, au = st.luister && st.luister.audio, lm = st.lichtman;
-  let bron = '<i class="dot"></i> Hoort nog geen muziek. Kies DMXDesk als speaker in Spotify, start Virtual DJ, of zet bij Geluid de microfoon aan.';
+  let bron = '<i class="dot"></i> Hoort nog geen muziek. Kies LumiBeat als speaker in Spotify, start Virtual DJ, of zet bij Geluid de microfoon aan.';
   if (sp && sp.speelt) bron = `<i class="dot ok"></i> Spotify: <b>${esc(sp.nummer || 'speelt')}</b>`;
   else if (vdj && vdj.beat) bron = `<i class="dot ok"></i> Virtual DJ: <b>${vdj.bpm} BPM</b>`;
   else if (au && au.muziek) bron = '<i class="dot ok"></i> Hoort muziek via de geluidskaart';

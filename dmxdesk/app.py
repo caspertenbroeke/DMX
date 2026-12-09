@@ -1,4 +1,4 @@
-"""DMXDesk starten.
+"""LumiBeat starten.
 
   dmxdesk                    app-venster (of de browser als er geen venster-onderdeel is)
   dmxdesk --browser          altijd in de gewone browser
@@ -70,7 +70,7 @@ def beat_lus(engine):
 
 
 def draait_al(poort):
-    """Draait er op deze poort al een DMXDesk? Dan openen we die in plaats van een tweede te starten."""
+    """Draait er op deze poort al een LumiBeat? Dan openen we die in plaats van een tweede te starten."""
     try:
         zonder_proxy = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # geen systeem-proxy nodig
         with zonder_proxy.open(f"http://127.0.0.1:{poort}/api/info", timeout=0.8) as r:
@@ -171,7 +171,7 @@ def main(argv=None):
     audio.bijwerken()
     midi.bijwerken()
     if engine.data["spotify"]["aan"] is None:
-        # eerste keer: in de desktop-app is DMXDesk meteen een Spotify-speaker; op de Pi (--server) doet raspotify dat
+        # eerste keer: in de desktop-app is LumiBeat meteen een Spotify-speaker; op de Pi (--server) doet raspotify dat
         with engine.lock:
             engine.data["spotify"]["aan"] = not args.server and spotify.beschikbaar()
             engine.gewijzigd()

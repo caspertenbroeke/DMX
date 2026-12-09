@@ -5,7 +5,7 @@ let U = null, poorten = [];
 const vuil = () => U !== null && JSON.stringify(U) !== JSON.stringify(K.S.uitgangen);
 const SERIEEL = new Set(['usb', 'opendmx', 'enttecpro']);
 const UITLEG = {
-  usb: 'Voor elke USB-DMX-kabel: DMXDesk vraagt de kabel eerst of hij een "Pro" is (met eigen processor), anders stuurt hij zelf het signaal (Open DMX). Kies dit als je niet zeker weet wat je hebt.',
+  usb: 'Voor elke USB-DMX-kabel: LumiBeat vraagt de kabel eerst of hij een "Pro" is (met eigen processor), anders stuurt hij zelf het signaal (Open DMX). Kies dit als je niet zeker weet wat je hebt.',
   opendmx: 'Goedkope USB-DMX-kabel met FTDI-chip (Enttec Open DMX en klonen). De computer maakt het DMX-signaal zelf.',
   enttecpro: 'Enttec DMX USB Pro, DMXking ultraDMX en andere "Pro"-compatibele dongles.',
   artnet: 'Via het netwerk naar een Art-Net-node. Leeg IP-adres = broadcast naar het hele netwerk. Art-Net-universes tellen vanaf 0.',
@@ -32,12 +32,12 @@ function teken() {
       <p class="hint" data-status="${u.id}">${esc(s.tekst || (u.aan ? '…' : 'uit'))}${s.fps ? ` · ${s.fps} frames/s` : ''}</p>
       <div class="velden">
         <label>Soort<select data-i="${i}" data-k="soort">${Object.entries(S.uitgang_soorten).map(([k, v]) => `<option value="${k}" ${k === u.soort ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
-        <label>DMXDesk-universe<input type="number" min="1" max="64" data-i="${i}" data-k="universe" value="${u.universe}"></label>
+        <label>LumiBeat-universe<input type="number" min="1" max="64" data-i="${i}" data-k="universe" value="${u.universe}"></label>
         ${SERIEEL.has(u.soort) ? `<label>Poort<select data-i="${i}" data-k="poort">${poortOpties.map(([p, t]) => `<option value="${esc(p)}" ${p === u.poort ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`
           : `<label>IP-adres (leeg = ${u.soort === 'artnet' ? 'broadcast' : 'multicast'})<input data-i="${i}" data-k="ip" value="${esc(u.ip)}" placeholder="${u.soort === 'artnet' ? '255.255.255.255' : 'multicast'}"></label>
              <label>${u.soort === 'artnet' ? 'Art-Net-universe (vanaf 0)' : 'sACN-universe (vanaf 1)'}<input type="number" min="0" max="63999" data-i="${i}" data-k="net_universe" value="${u.net_universe}"></label>`}
       </div><p class="hint">${UITLEG[u.soort]}</p></div>`; }).join('')
-    : '<div class="leeg">Geen uitgangen: DMXDesk rekent wel, maar stuurt niets naar buiten. Voeg er een toe.</div>';
+    : '<div class="leeg">Geen uitgangen: LumiBeat rekent wel, maar stuurt niets naar buiten. Voeg er een toe.</div>';
   $('#uiOpslaan').disabled = !vuil();
 }
 
@@ -51,7 +51,7 @@ export default {
         <button id="uiZoek">Poorten opnieuw zoeken</button><button id="uiOpslaan" class="primair" disabled>Opslaan</button></div>
       <div class="rij" style="margin-top:0">${Object.entries(K.S.uitgang_soorten).map(([k, v]) => `<button data-nieuw="${k}">+ ${esc(v)}</button>`).join('')}</div>
       <div id="uiLijst"></div>
-      <p class="hint">Tip: Windows vraagt bij de eerste start of DMXDesk het netwerk mag gebruiken: kies <b>Toestaan</b> (nodig voor Art-Net/sACN en je telefoon).
+      <p class="hint">Tip: Windows vraagt bij de eerste start of LumiBeat het netwerk mag gebruiken: kies <b>Toestaan</b> (nodig voor Art-Net/sACN en je telefoon).
         Een USB-dongle met FTDI-chip heeft op Windows soms de FTDI-driver nodig (ftdichip.com, "VCP drivers").</p>`;
     teken(); zoekPoorten();
     el.onclick = async e => {

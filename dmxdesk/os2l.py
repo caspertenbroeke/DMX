@@ -1,13 +1,13 @@
 """Virtual DJ (en andere DJ-software) via OS2L: de DJ-software stuurt elke beat, de BPM en knoppen.
 
-OS2L (Open Sound To Light): DMXDesk luistert op een TCP-poort en meldt zich op het netwerk als
+OS2L (Open Sound To Light): LumiBeat luistert op een TCP-poort en meldt zich op het netwerk als
 '_os2l._tcp' (DNS-SD/Bonjour). Virtual DJ vindt hem dan vanzelf en stuurt JSON-berichten, zonder
 scheidingsteken achter elkaar:
   {"evt":"beat","change":false,"pos":123,"bpm":128.0,"strength":0.8}    elke beat van de deck die speelt
   {"evt":"btn","name":"strobe","page":"","state":"on"}                  een knop/pad in Virtual DJ
   {"evt":"cmd","id":1,"param":0.5}                                      een schuif (0..1)
 Vindt Virtual DJ hem niet vanzelf, dan vul je in Virtual DJ bij de optie 'os2lDirectIp' het adres in
-(staat in DMXDesk bij Geluid → Virtual DJ).
+(staat in LumiBeat bij Geluid → Virtual DJ).
 
 Knoppen: de naam bepaalt wat er gebeurt (hoofdletters maken niet uit):
   strobe / smoke / rook / blinder   vasthouden zolang de knop aan staat
@@ -96,8 +96,8 @@ class OS2L:
             return
         try:
             ip = _lan_ip()
-            naam = socket.gethostname().split(".")[0] or "DMXDesk"
-            info = ServiceInfo("_os2l._tcp.local.", f"DMXDesk ({naam})._os2l._tcp.local.",
+            naam = socket.gethostname().split(".")[0] or "LumiBeat"
+            info = ServiceInfo("_os2l._tcp.local.", f"LumiBeat ({naam})._os2l._tcp.local.",
                                addresses=[socket.inet_aton(ip)], port=self.poort, server=f"{naam}.local.",
                                properties={})
             zc = Zeroconf()
