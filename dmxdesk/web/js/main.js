@@ -1,5 +1,6 @@
 // Hoofdscript: menu, kopbalk, sneltoetsen en het wisselen tussen tabbladen.
 import { K, op, api, doe, laadState, startLive, $, esc, houd, lasAlles, toast, vraag, afremmen } from './kern.js';
+import simpel from './tabs/simpel.js';
 import live from './tabs/live.js';
 import effecten from './tabs/effecten.js';
 import programmer from './tabs/programmer.js';
@@ -12,7 +13,7 @@ import geluid from './tabs/geluid.js';
 import monitor from './tabs/monitor.js';
 import instellingen from './tabs/instellingen.js';
 
-const TABS = [live, effecten, programmer, scenes, podium, null, patch, profielen, uitgangen, geluid, monitor, null, instellingen];
+const TABS = [simpel, live, effecten, programmer, scenes, podium, null, patch, profielen, uitgangen, geluid, monitor, null, instellingen];
 const inhoud = $('#inhoud');
 let huidig = null, uitgesteld = false;
 
@@ -25,7 +26,7 @@ function bouwMenu() {
 }
 
 export async function gaNaar(id) {
-  const t = TABS.find(x => x && x.id === id) || live;
+  const t = TABS.find(x => x && x.id === id) || simpel;
   if (huidig && huidig !== t && huidig.vuil && huidig.vuil() &&
       !(await vraag('Er zijn wijzigingen die nog niet zijn opgeslagen. Toch weggaan?', 'Weggaan', true))) {
     history.replaceState(null, '', '#' + huidig.id);
@@ -172,7 +173,7 @@ bouwMenu();
   try { await api('/api/info'); } catch (e) { /* geen verbinding: live probeert het opnieuw */ }
   await laadState();
   if (!K.S) { inhoud.innerHTML = '<div class="laden">Geen verbinding met DMXDesk.</div>'; }
-  gaNaar(location.hash.slice(1) || 'live');
+  gaNaar(location.hash.slice(1) || 'simpel');
   startLive();
   requestAnimationFrame(beatLamp);
 })();

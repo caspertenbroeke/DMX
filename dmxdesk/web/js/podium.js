@@ -113,6 +113,8 @@ export class Podium {
     ctx.globalCompositeOperation = 'lighter';
     for (const s of vormen) this.gloed(s, voorbeeld[s.f.id]);
     ctx.globalCompositeOperation = 'source-over';
+    // ruimte voor de naam: de afstand tot de buurlamp op dezelfde rij (te krap: alleen het nummer, of niets)
+    for (const s of vormen) s.ruimte = Math.min(Infinity, ...vormen.filter(t => t !== s && Math.abs(t.y - s.y) < 14).map(t => Math.abs(t.x - s.x)));
     for (const s of vormen) this.lamp(s, voorbeeld[s.f.id]);
     if (this.band) {
       const b = this.band;
@@ -194,7 +196,9 @@ export class Podium {
     if (this.o.labels) {
       ctx.fillStyle = gekozen ? '#ffc400' : 'rgba(255,255,255,.55)';
       ctx.font = `${gekozen ? 700 : 500} 11px system-ui`; ctx.textAlign = 'center';
-      ctx.fillText(f.naam, x, y + (s.soort === 'bar' ? r * 0.5 : r) + 13);
+      let tekst = f.naam;
+      if (ctx.measureText(tekst).width > (s.ruimte ?? Infinity) - 4) tekst = (f.naam.match(/\d+$/) || [''])[0];
+      if (tekst && ctx.measureText(tekst).width <= (s.ruimte ?? Infinity) - 2) ctx.fillText(tekst, x, y + (s.soort === 'bar' ? r * 0.5 : r) + 13);
     }
   }
 

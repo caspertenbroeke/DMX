@@ -135,6 +135,21 @@ speelt, en hoe ver het licht vooruit hoort. Loopt het licht nog net voor of acht
   `cd spotify-speaker && cargo build --release`, of wijs hem aan met `DMXDESK_SPEAKER=pad`.
 - Op de Pi (`--server`) staat hij standaard uit: daar doet raspotify dit (zie hieronder).
 
+## Simpel: voor iedereen
+
+DMXDesk opent met het scherm **Simpel**: alles wat je nodig hebt, zonder verstand van licht.
+
+- **AUTO AAN/UIT**: de lampen volgen de muziek vanzelf (rustig bij rustige stukken, los bij een drop).
+- **Sfeer**: *Rustig*, *Normaal* of *Feest!* (hoe wild het licht wordt).
+- **Kleuren**: *Automatisch* of een vast palet (Rood, Warm, Koel, Feestelijk, Roze/paars, Regenboog, Wit);
+  de automatische show houdt zich daaraan.
+- **Knoppen**: STROBE, ROOK, BLINDER (zolang je drukt), DROP! en BLACKOUT, en een schuif voor de helderheid.
+- **Lampen instellen (hulp)**: vul in hoeveel lampen je hebt van elke soort. DMXDesk geeft ze adressen achter
+  elkaar, zet ze op het podium en zet de automatische show aan; daarna zie je welk adres je op elke lamp instelt.
+  Bij de eerste start gaat deze hulp vanzelf open. Kiezen tussen *opnieuw beginnen* en *erbij zetten*; scènes blijven bewaard.
+
+Wil je meer zelf bepalen, dan zijn er de andere tabbladen (Effecten, Scènes, Patch, ...).
+
 ## Virtual DJ
 
 Draai je met Virtual DJ, dan stuurt Virtual DJ elke beat en de BPM rechtstreeks naar DMXDesk (**OS2L**). Het licht

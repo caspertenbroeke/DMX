@@ -114,3 +114,30 @@ def test_pincode_raden_wordt_geblokkeerd(server):
     basis, e, app = server
     app.pin_fouten[:] = [time.time()] * 5                                 # al 5 keer fout in de laatste minuut
     assert stuur(basis + "/api/login", b'{"pin": "0000"}') == 429
+
+
+def test_simpel_palet_en_lampen_klaarzetten():
+    import random
+    random.seed(2)
+    e = Engine(None)
+    e.data["show"]["auto"]["aan"] = True
+    e.kies_palet(["#ff0000", "#ff6600"])
+    for k in range(5):                                     # de auto-show houdt zich aan de gekozen kleuren
+        e.auto_stap(k * 40.0)
+        assert e.data["show"]["kleur"]["palet"] == ["#ff0000", "#ff6600"]
+    e.kies_palet(None)
+    assert e.data["show"]["auto"]["palet"] is None
+    e.data["scenes"]["Mijn"] = {"effecten": None, "vast": {}, "fade": 0, "kleur": ""}
+    lijst = e.maak_patch([{"profiel": "drgb_4", "aantal": 4, "groep": "Pars"},
+                          {"profiel": "drgb_4", "aantal": 20, "groep": "Lijn", "y": 45},
+                          {"profiel": "mh_11", "aantal": 2}, {"profiel": "rook_1", "aantal": 1},
+                          {"profiel": "bestaat_niet", "aantal": 3}])
+    assert [l["adres"] for l in lijst[:3]] == [1, 5, 9] and lijst[4]["adres"] == 17   # achter elkaar
+    assert len(e.data["fixtures"]) == 27 and "Mijn" in e.data["scenes"]                 # scènes blijven
+    rook = next(f for f in e.data["fixtures"] if f["groep"] == "Rook")
+    assert not rook["effecten"]["kleur"] and e.data["show"]["auto"]["aan"]
+    erbij = e.maak_patch([{"profiel": "drgb_4", "aantal": 2, "groep": "Extra"}], vervangen=False)
+    assert erbij[0]["adres"] == lijst[-1]["adres"] + 1 and len(e.data["fixtures"]) == 29    # na wat er al was
+    e.render(time.time())
+    with pytest.raises(ValueError):
+        e.maak_patch([{"profiel": "drgb_4", "aantal": 0}])

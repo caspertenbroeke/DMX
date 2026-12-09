@@ -87,7 +87,7 @@ STANDAARD_SHOW = {
     "intensiteit": {"modus": "aan", "snelheid": 1, "lengte": 3, "staart": 2, "helderheid": 100},
     "beweging": {"modus": "cirkel", "snelheid": 8, "grootte": 50, "spreiding": 50, "pan": 50, "tilt": 50},
     "looks": {"modus": "wissel", "elke": 16, "keuze": {}},
-    "auto": {"aan": False, "elke": 32},
+    "auto": {"aan": False, "elke": 32, "palet": None},   # palet: None = de auto-show kiest zelf de kleuren
     "beat": {"auto": True, "vertraging_spotify": 200, "vertraging_mpd": 400, "vertraging_audio": 0, "vertraging_connect": 40, "vertraging_os2l": 0,
              "bpm_min": 75, "bpm_max": 220, "snel_herkennen": True},
     # de lichtman (show volgt de muziek): contrast 0 = doet bijna niets, 100 = rustig heel rustig en drops heel wild
@@ -710,6 +710,79 @@ class Engine:
             if abs(fout) < 0.35:
                 self.bpm_t0 += fout * 60.0 / float(self.data["show"]["bpm"]) * 0.35
 
+    # ------------------------------------------------------------ simpel: in één keer klaarzetten
+    SOORT_GROEP = {"par": "Pars", "moving": "Moving heads", "bar": "LED-bars", "laser": "Lasers", "strobe": "Strobes",
+                   "rook": "Rook", "dimmer": "Dimmers", "overig": "Overig"}
+    SOORT_HOOGTE = {"laser": 10, "moving": 22, "strobe": 34, "par": 68, "dimmer": 68, "bar": 84, "rook": 94, "overig": 76}
+
+    def kies_palet(self, palet):
+        """Kleuren voor de hele show: None = de auto-show kiest zelf, anders deze kleuren (ook voor de auto-show)."""
+        palet = [str(c)[:7] for c in palet][:8] if isinstance(palet, list) and palet else None
+        with self.lock:
+            show = self.data["show"]
+            show["auto"]["palet"] = palet
+            if palet:
+                alles, van_scene = self.scene_bezit()
+                for n, lg in [(None, show)] + list((show.get("lagen") or {}).items()):
+                    if (n is None and not alles) or (n is not None and lg.get("eigen") and n not in van_scene):
+                        lg["kleur"]["palet"] = list(palet)
+                        if len(palet) == 1:
+                            lg["kleur"]["modus"] = "vast"
+                        elif lg["kleur"].get("modus") in ("vast", "regenboog", "regenboog_stap", "melodie"):
+                            lg["kleur"]["modus"] = "wissel"
+            self.auto_stap_nr = None           # de auto-show kiest meteen iets nieuws
+            self.gewijzigd()
+
+    def maak_patch(self, lampen, vervangen=True):
+        """Eerste-keer-hulp: lampen [{profiel, aantal, groep?}] op vrije adressen achter elkaar, elke soort een eigen
+        rij op het podium; daarna de automatische show aan. Geeft per lamp (naam, universe, adres) terug."""
+        with self.lock:
+            bestaand = [] if vervangen else list(self.data["fixtures"])
+            bezet = {}
+            for f in bestaand:
+                k = len(self.data["profielen"].get(f["profiel"], {"kanalen": [0]})["kanalen"])
+                bezet.setdefault(int(f.get("universe", 1)), []).append((int(f["adres"]), int(f["adres"]) + k - 1))
+            fid = max([f["id"] for f in bestaand] + [0]) + 1
+            universe, adres, nieuw, lijst = 1, 1, [], []
+            for regel in lampen if isinstance(lampen, list) else []:
+                if not isinstance(regel, dict):
+                    continue
+                pid, aantal = regel.get("profiel"), int(_getal(regel.get("aantal"), 0, 0, 64, int))
+                prof = self.data["profielen"].get(pid)
+                if not prof or not aantal:
+                    continue
+                n = len(prof["kanalen"])
+                soort = prof.get("soort", "overig")
+                groep = (str(regel.get("groep") or "").strip() or self.SOORT_GROEP.get(soort, "Overig"))[:30]
+                geen = soort in ("rook", "laser")
+                for k in range(aantal):
+                    while True:                       # volgende vrije plek (overslaan wat al bezet is)
+                        if adres + n - 1 > 512:
+                            universe, adres = universe + 1, 1
+                        botst = [b for a, b in bezet.get(universe, []) if a <= adres + n - 1 and adres <= b]
+                        if not botst:
+                            break
+                        adres = max(botst) + 1
+                    naam = f"{groep} {k + 1}" if aantal > 1 else groep
+                    nieuw.append(fixture(fid, naam, pid, adres, groep, round(10 + 80 * k / (aantal - 1)) if aantal > 1 else 50,
+                                         int(regel.get("y") or self.SOORT_HOOGTE.get(soort, 70)), universe=universe,
+                                         breedte=20 if soort == "bar" else (4 if aantal > 12 else 8),
+                                         strobe=soort != "rook",
+                                         effecten=dict(GEEN_EFFECTEN) if geen else {"kleur": True, "intensiteit": True, "beweging": True}))
+                    lijst.append({"naam": naam, "universe": universe, "adres": adres, "kanalen": n})
+                    bezet.setdefault(universe, []).append((adres, adres + n - 1))
+                    fid += 1
+                    adres += n
+            if not nieuw:
+                raise ValueError("Kies minstens één lamp")
+            show = self.data["show"]
+            show["auto"]["aan"] = True                # meteen automatisch: de lampen volgen de muziek
+            show["energie"]["aan"] = True
+            if vervangen:                             # (scènes blijven bewaard; lagen van oude groepen niet)
+                show["lagen"] = {}
+        self.zet_fixtures(bestaand + nieuw)
+        return lijst
+
     def os2l_beat(self, bpm, pos, change=False, nu=None):
         """Een beat van Virtual DJ (OS2L): de BPM en de maat precies overnemen. pos = de hoeveelste beat van
         het nummer; daarmee valt ook de 1 van de maat goed (zonder grote sprong in de telling)."""
@@ -804,13 +877,15 @@ class Engine:
         self.auto_stap_nr, self.auto_sectie = nr, grof
         show = self.data["show"]
         kleuren, intens, bewegingen = AUTO_PER_SECTIE.get(sectie) or (AUTO_KLEUR, AUTO_INTENSITEIT, AUTO_BEWEGING)
-        palet = random.choice(AUTO_PALETTEN)
+        vast_palet = auto.get("palet") if isinstance(auto.get("palet"), list) and auto.get("palet") else None
+        palet = list(vast_palet) if vast_palet else random.choice(AUTO_PALETTEN)
         # niet aankomen: wat de geladen scène gebruikt, en lagen waarbij 'auto-show blijft eraf' aan staat
         alles, van_scene = self.scene_bezit()
         doelen = ([] if alles else [show]) + [lg for n, lg in (show.get("lagen") or {}).items()
                                               if lg.get("eigen") and lg.get("auto", True) and n not in van_scene]
         for cfg in doelen:
-            cfg["kleur"].update(modus=random.choice(kleuren), palet=palet if cfg is show else random.choice(AUTO_PALETTEN),
+            cfg["kleur"].update(modus=random.choice(kleuren),
+                                palet=palet if (cfg is show or vast_palet) else random.choice(AUTO_PALETTEN),
                                 snelheid=random.choice([0.5, 1, 2]))
             cfg["intensiteit"].update(modus=random.choice(intens), snelheid=random.choice([0.5, 1, 1, 2]))
             cfg["beweging"].update(modus=random.choice(bewegingen), snelheid=random.choice([4, 8, 8, 16]))

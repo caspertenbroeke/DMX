@@ -334,6 +334,10 @@ class Handler(BaseHTTPRequestHandler):
         elif pad == "/api/profiel-import":
             inhoud = body.get("inhoud", "")
             return {"profielen": [{"modus": m, "profiel": p} for m, p in importeer_bestand(body.get("naam", ""), inhoud)]}
+        elif pad == "/api/palet":
+            e.kies_palet(body.get("palet"))
+        elif pad == "/api/patch-hulp":
+            return {"lampen": e.maak_patch(body.get("lampen"), bool(body.get("vervangen", True)))}
         elif pad == "/api/bal-cues":
             groep, namen = e.maak_bal_cues(body.get("groep") or None, body.get("beats", 16))
             return {"groep": groep, "scenes": namen, "cuelijst": "Bal"}
