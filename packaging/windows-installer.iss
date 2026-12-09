@@ -31,14 +31,26 @@ Name: "dutch"; MessagesFile: "compiler:Languages\Dutch.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "bureaublad"; Description: "Snelkoppeling op het bureaublad"; GroupDescription: "Extra:"
+Name: "bureaublad"; Description: "{cm:Bureaublad}"; GroupDescription: "{cm:Extra}"
 
 [Files]
 Source: "..\dist\DMXDesk\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[CustomMessages]
+dutch.Bureaublad=Snelkoppeling op het bureaublad
+english.Bureaublad=Shortcut on the desktop
+dutch.Extra=Extra:
+english.Extra=Additional:
+dutch.Starten=DMXDesk starten
+english.Starten=Start DMXDesk
+
+[INI]
+; welke taal er bij het installeren gekozen is: de app start dan in die taal (te wijzigen bij Instellingen)
+Filename: "{app}\taal.ini"; Section: "dmxdesk"; Key: "taal"; String: "{language}"
 
 [Icons]
 Name: "{group}\DMXDesk"; Filename: "{app}\DMXDesk.exe"
 Name: "{autodesktop}\DMXDesk"; Filename: "{app}\DMXDesk.exe"; Tasks: bureaublad
 
 [Run]
-Filename: "{app}\DMXDesk.exe"; Description: "DMXDesk starten"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\DMXDesk.exe"; Description: "{cm:Starten}"; Flags: nowait postinstall skipifsilent

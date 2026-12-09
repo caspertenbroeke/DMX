@@ -141,3 +141,21 @@ def test_simpel_palet_en_lampen_klaarzetten():
     e.render(time.time())
     with pytest.raises(ValueError):
         e.maak_patch([{"profiel": "drgb_4", "aantal": 0}])
+
+
+def test_taal_kiezen_en_van_de_installer(tmp_path, monkeypatch):
+    from dmxdesk import paden
+    e = Engine(None)
+    monkeypatch.setattr(paden, "installer_taal", lambda: None)
+    assert e.taal() == "nl"
+    monkeypatch.setattr(paden, "installer_taal", lambda: "en")      # in het Engels geïnstalleerd
+    assert e.taal() == "en"
+    e.zet_taal("nl")                                                # bij Instellingen gekozen: dat gaat vóór
+    assert e.taal() == "nl"
+    with pytest.raises(ValueError):
+        e.zet_taal("fr")
+    (tmp_path / "taal.ini").write_text("[dmxdesk]\ntaal=english\n")
+    monkeypatch.setattr(paden, "pakket_map", lambda: str(tmp_path / "dmxdesk"))
+    monkeypatch.undo()
+    monkeypatch.setattr(paden, "pakket_map", lambda: str(tmp_path / "dmxdesk"))
+    assert paden.installer_taal() == "en"

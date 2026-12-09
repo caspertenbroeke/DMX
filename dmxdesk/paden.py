@@ -35,5 +35,16 @@ def gebruikers_map():
     return map_
 
 
+def installer_taal():
+    """De taal die bij het installeren gekozen is (de Windows-installer schrijft taal.ini naast de app), of None."""
+    try:
+        map_ = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(pakket_map())
+        with open(os.path.join(map_, "taal.ini"), encoding="utf-8", errors="replace") as f:
+            tekst = f.read().lower()
+        return "en" if "english" in tekst else "nl" if "dutch" in tekst else None
+    except OSError:
+        return None
+
+
 def show_bestand():
     return os.environ.get("DMXDESK_SHOW") or os.path.join(gebruikers_map(), "show.json")

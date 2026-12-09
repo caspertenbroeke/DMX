@@ -258,5 +258,9 @@
     };
   }
 </script>
+<script type="module">
+  import { zetTaal } from '/static/js/taal.js';
+  fetch('/api/taal').then(r => r.ok ? r.json() : null).then(d => { if (d) zetTaal(d.taal); }).catch(() => {});
+</script>
 </body>
 </html>

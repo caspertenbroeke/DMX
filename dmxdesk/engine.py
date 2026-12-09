@@ -20,6 +20,7 @@ import threading
 import time
 from collections import deque
 
+from . import paden
 from .effecten import (ATTRIBUUT_MODI, BEWEGING_MODI, INTENSITEIT_MODI, KLEUR_MODI, attribuut_effect,
                        beweging_effect, bruikbare_opties, clamp, hex_rgb, intensiteit_effect, kleur_effect, rgb_hex)
 from .lichtman import SECTIES, Lichtman, profiel
@@ -782,6 +783,18 @@ class Engine:
                 show["lagen"] = {}
         self.zet_fixtures(bestaand + nieuw)
         return lijst
+
+    def taal(self):
+        """Taal van het scherm: wat bij Instellingen gekozen is, anders die van de installer, anders Nederlands."""
+        t = self.data["instellingen"].get("taal")
+        return t if t in ("nl", "en") else (paden.installer_taal() or "nl")
+
+    def zet_taal(self, taal):
+        if taal not in ("nl", "en"):
+            raise ValueError("onbekende taal")
+        with self.lock:
+            self.data["instellingen"]["taal"] = taal
+            self.gewijzigd()
 
     def os2l_beat(self, bpm, pos, change=False, nu=None):
         """Een beat van Virtual DJ (OS2L): de BPM en de maat precies overnemen. pos = de hoeveelste beat van

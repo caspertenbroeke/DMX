@@ -1,4 +1,5 @@
 // Kern: verbinding met DMXDesk, gedeelde toestand en kleine hulpjes voor alle tabbladen.
+import { zetTaal } from './taal.js';
 
 export const K = {
   S: null,               // volledige toestand (GET /api/state)
@@ -38,6 +39,7 @@ async function echtLaden() {
     if (!volledig) { nieuw.fixtures = K.S.fixtures; nieuw.profielen = K.S.profielen; nieuw.status.patch_versie = K.S.status.patch_versie; }
     K.S = nieuw;
     K.wijziging = K.S.status.wijziging;
+    if (K.S.taal && zetTaal(K.S.taal)) location.reload();     // terug naar Nederlands: opnieuw opbouwen
     meld('state', K.S);
   } catch (e) { /* verbinding weg: de live-verbinding meldt dat al */ }
   return K.S;

@@ -51,6 +51,9 @@ function teken(el) {
   const S = K.S, sys = S.systeem;
   el.innerHTML = `<div class="paginakop"><h1>Instellingen</h1></div>
   <div class="raster">
+    <div class="blok"><h2>Taal / Language</h2>
+      <div class="knoppen twee"><button data-taal="nl" class="${S.taal === 'en' ? '' : 'aan'}" data-geen-vertaling>Nederlands</button>
+        <button data-taal="en" class="${S.taal === 'en' ? 'aan' : ''}" data-geen-vertaling>English</button></div></div>
     <div class="blok"><h2>Show</h2>
       <div class="rij"><label>Naam</label><input id="inNaam" value="${esc(S.naam)}" style="flex:1"></div>
       <div class="knoppen twee"><button id="inExport">Show exporteren…</button><button id="inImport">Show importeren…</button>
@@ -126,6 +129,8 @@ export default {
     teken(el);
     if (!midiApparaten) laadMidi();
     el.onclick = async e => {
+      const tk = e.target.closest('[data-taal]');
+      if (tk) { await doe('/api/taal', { taal: tk.dataset.taal }); return laadState(true); }
       const b = e.target.closest('button'); if (!b) return;
       if (b.id === 'inExport') {
         try {

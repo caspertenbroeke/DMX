@@ -150,6 +150,9 @@ DMXDesk opent met het scherm **Simpel**: alles wat je nodig hebt, zonder verstan
 
 Wil je meer zelf bepalen, dan zijn er de andere tabbladen (Effecten, Scènes, Patch, ...).
 
+**Taal / Language:** DMXDesk is er in het Nederlands en het Engels. Kies je bij het installeren (Windows) Engels, dan
+start de app in het Engels. Wisselen kan altijd bij *Instellingen → Taal / Language* (ook voor de telefoonpagina).
+
 ## Virtual DJ
 
 Draai je met Virtual DJ, dan stuurt Virtual DJ elke beat en de BPM rechtstreeks naar DMXDesk (**OS2L**). Het licht

@@ -2,6 +2,7 @@
 // en helderheid. Plus de eerste-keer-hulp: kies je lampen, de app zet alles klaar en zegt welk adres op elke lamp moet.
 import { K, api, doe, esc, $, afremmen, houdKnop, op, dialoog, laadState, toast } from '../kern.js';
 import { Podium } from '../podium.js';
+import { huidigeTaal } from '../taal.js';
 
 let podium = null, houdAf = null;
 
@@ -30,6 +31,7 @@ const SOORTEN = [
   { soort: 'laser', titel: 'Lasers', groep: 'Lasers', std: 'laser_20' },
   { soort: 'rook', titel: 'Rookmachine / hazer', groep: 'Rook', std: 'rook_1' },
 ];
+const GROEP_EN = { 'Lijn': 'Line', 'Rook': 'Smoke' };
 const DEMO = ['Par 1', 'Par 2', 'Par 3', 'Par 4', 'Moving head 1', 'Moving head 2', 'LED-bar', 'Rookmachine'];
 
 const stuurMaster = afremmen(w => api('/api/show', { master: w }).catch(() => {}), 80);
@@ -114,7 +116,7 @@ function patchHulp() {
       <label class="check"><input type="radio" name="spWat" value="erbij" ${demo ? '' : 'checked'}> Erbij zetten: de lampen die er al zijn blijven zoals ze zijn</label>`,
     knoppen: [{ tekst: 'Annuleren' }, { tekst: 'Klaarzetten', klasse: 'primair', actie: async d => {
       const lampen = SOORTEN.map((s, i) => ({ profiel: d.el.querySelector(`[data-type="${i}"]`).value, aantal: Number(d.el.querySelector(`[data-aantal="${i}"]`).value) || 0,
-        groep: s.groep, y: s.y })).filter(x => x.aantal > 0);
+        groep: huidigeTaal() === 'en' ? (GROEP_EN[s.groep] || s.groep) : s.groep, y: s.y })).filter(x => x.aantal > 0);
       if (!lampen.length) { toast('Vul bij minstens één soort een aantal in', true); return false; }
       try {
         const r = await api('/api/patch-hulp', { lampen, vervangen: d.el.querySelector('[name=spWat]:checked').value === 'nieuw' });

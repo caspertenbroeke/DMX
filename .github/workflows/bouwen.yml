@@ -37,7 +37,7 @@ jobs:
         include:
           - os: windows-latest
             naam: windows
-          - os: macos-latest
+          - os: macos-14            # (macos-latest kreeg vaak geen computer toegewezen)
             naam: macos-apple-silicon
           - os: macos-15-intel
             naam: macos-intel

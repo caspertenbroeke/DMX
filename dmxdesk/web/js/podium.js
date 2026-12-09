@@ -1,5 +1,6 @@
 // Podium: tekent alle lampen met hun echte kleur (live), en laat je lampen kiezen of verslepen.
 import { K, clamp } from './kern.js';
+import { t } from './taal.js';
 
 const LASER = '#33ff77';
 
@@ -105,7 +106,7 @@ export class Podium {
     }
     ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.strokeRect(v.x0, v.y0, v.bw, v.bh);
     ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.font = '600 10px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('PUBLIEK', v.x0 + v.bw / 2, this.h - 8);
+    ctx.fillText(t('PUBLIEK'), v.x0 + v.bw / 2, this.h - 8);
 
     const voorbeeld = {};
     for (const vb of (K.L.v || [])) voorbeeld[vb.id] = vb;

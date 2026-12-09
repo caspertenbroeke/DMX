@@ -31,7 +31,7 @@ from . import uitvoer as uitvoer_mod
 MAX_BODY = 32 * 1024 * 1024
 LIVE_FPS = 15
 LOKAAL = ("127.0.0.1", "::1", "::ffff:127.0.0.1")
-VRIJ_ZONDER_PIN = ("/api/login", "/api/info")
+VRIJ_ZONDER_PIN = ("/api/login", "/api/info", "/api/taal")
 mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 mimetypes.add_type("image/svg+xml", ".svg")
@@ -204,6 +204,8 @@ class Handler(BaseHTTPRequestHandler):
                                     and not self.lokaal})
         if pad == "/api/status":
             return self.stuur(200, e.status_info())
+        if pad == "/api/taal":
+            return self.stuur(200, {"taal": e.taal()})
         if pad == "/api/state":
             # ?deel=licht: zonder lampen en profielen (die zijn groot en veranderen zelden)
             sleutels = ["naam", "show", "scenes", "cuelijsten", "faders", "uitgangen", "audio", "spotify", "midi"]
@@ -214,6 +216,7 @@ class Handler(BaseHTTPRequestHandler):
                 data["programmer"] = copy.deepcopy(e.programmer)
                 data["attributen"] = e.attribuut_overzicht()
                 data["instellingen"] = {"pin": bool(e.data["instellingen"].get("pin_hash"))}
+            data["taal"] = e.taal()
             data.update(versie=VERSIE, functies=FUNCTIES, soorten=SOORTEN, modi=MODI, uitgang_soorten=UITGANG_SOORTEN,
                         status=e.status_info(), bibliotheek=a.bibliotheek.info(),
                         systeem={"platform": sys.platform, "knoppen": a.systeem_knoppen, "lokaal": self.lokaal,
@@ -334,6 +337,8 @@ class Handler(BaseHTTPRequestHandler):
         elif pad == "/api/profiel-import":
             inhoud = body.get("inhoud", "")
             return {"profielen": [{"modus": m, "profiel": p} for m, p in importeer_bestand(body.get("naam", ""), inhoud)]}
+        elif pad == "/api/taal":
+            e.zet_taal(body.get("taal"))
         elif pad == "/api/palet":
             e.kies_palet(body.get("palet"))
         elif pad == "/api/patch-hulp":
