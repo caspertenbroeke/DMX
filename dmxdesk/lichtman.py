@@ -294,7 +294,7 @@ class Lichtman:
             self.laatste_kick = nu
         elif heeft_kick:
             sectie = self._kick_niveau(niveau, nu, wild, hard)
-        elif volgende is not None and volgende > nu:
+        elif volgende is not None and volgende > nu and volgende - nu <= OPBOUW_LANG:   # (een drop ver weg: nog niet)
             if self.opbouw_drop != volgende:
                 # de drop is net in zicht: vanaf waar de opbouw nu is soepel naar 1 op het moment van de drop
                 p0 = self.opbouw_p if self.sectie == "opbouw" else 0.0

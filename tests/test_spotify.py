@@ -437,7 +437,7 @@ def test_geluidskaart_afronden_en_haperingen_tellen(monkeypatch):
         default=types.SimpleNamespace(device=(0, 0))))
     u = spotify.GeluidskaartUitgang(None, volume=100)
     u.start()
-    assert "latency" not in geopend and u.latentie == 0.25     # standaard buffer (groter gaf haperingen)
+    assert geopend["latency"] == 0.1 and u.latentie == 0.25   # standaard, maar nooit kleiner dan 0,1 s
     stil = np.full(8, 1000, dtype="<i2").tobytes()
     u.schrijf(stil)
     assert geschreven[0].tolist() == [1000] * 8                # volume 100: bit voor bit hetzelfde

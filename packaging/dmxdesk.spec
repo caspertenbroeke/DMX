@@ -14,6 +14,11 @@ SPEAKER = os.environ.get("DMXDESK_SPEAKER_BOUW") or os.path.join(
 binaries = [(SPEAKER, "dmxdesk/bin")] if os.path.isfile(SPEAKER) else []
 print("Spotify-speaker:", SPEAKER if binaries else "NIET gevonden - de app wordt gebouwd zonder Spotify-speaker")
 verborgen = ["serial.tools.list_ports", "mido.backends.rtmidi", "qrcode.image.svg"]
+try:                                   # Virtual DJ (OS2L) vindt DMXDesk via zeroconf
+    from PyInstaller.utils.hooks import collect_submodules
+    verborgen += collect_submodules("zeroconf") + ["ifaddr"]
+except Exception:
+    pass
 
 a = Analysis(
     [os.path.join(SPECPATH, "start.py")],

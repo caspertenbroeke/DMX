@@ -18,6 +18,7 @@ Knoppen: de naam bepaalt wat er gebeurt (hoofdletters maken niet uit):
 Schuif (cmd) 1 = master.
 """
 import json
+import math
 import socket
 import threading
 import time
@@ -126,9 +127,12 @@ class OS2L:
     def _accepteer(self):
         while not self.stoppen.is_set():
             try:
-                conn, _ = self.sock.accept()
+                conn, adres = self.sock.accept()
             except OSError:
                 return
+            if self.engine.data["instellingen"].get("pin_hash") and adres[0] not in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
+                conn.close()                   # met een pincode: alleen Virtual DJ op deze computer
+                continue
             threading.Thread(target=self._lees, args=(conn,), daemon=True, name="os2l-client").start()
 
     def _lees(self, conn):
@@ -181,7 +185,7 @@ class OS2L:
         e = self.engine
         if evt == "beat":
             bpm = float(m.get("bpm") or 0)
-            if bpm > 0:
+            if math.isfinite(bpm) and 20 <= bpm <= 400:
                 self.bpm, self.laatste_beat = round(bpm, 1), nu
                 e.os2l_beat(bpm, int(m.get("pos") or 0), bool(m.get("change")), nu)
         elif evt == "btn":
@@ -189,8 +193,9 @@ class OS2L:
             aan = str(m.get("state", "on")).lower() in ("on", "1", "true")
             self.knop(naam, aan)
         elif evt == "cmd":
-            if int(m.get("id") or 0) == 1:
-                e.actie("master", waarde=float(m.get("param") or 0))
+            p = float(m.get("param") or 0)
+            if int(m.get("id") or 0) == 1 and math.isfinite(p):
+                e.actie("master", waarde=p)
 
     def knop(self, naam, aan):
         e, sleutel = self.engine, naam.lower()

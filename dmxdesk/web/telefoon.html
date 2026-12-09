@@ -68,6 +68,10 @@
   .pin input { width: 100%; box-sizing: border-box; font-size: 32px; letter-spacing: 10px; text-align: center; padding: 12px;
     background: #151518; color: #fff; border: 1px solid #333; border-radius: 12px; margin: 14px 0; }
   .pin button { width: 100%; padding: 14px; font-size: 18px; font-weight: 800; border: 0; border-radius: 12px; background: #ffc400; color: #000; }
+  @media (orientation: landscape) and (max-height: 500px) {   /* telefoon dwars: knoppen passen weer */
+    .knop { font-size: clamp(18px, 5vh, 34px); }
+    .rijtje .knop { font-size: clamp(14px, 4vh, 22px); }
+  }
 </style>
 </head>
 <body>

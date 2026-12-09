@@ -6,6 +6,7 @@
 """
 import copy
 import importlib.util
+import ipaddress
 import json
 import mimetypes
 import os
@@ -16,7 +17,7 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 from . import NAAM, VERSIE, paden
 from .bibliotheek import importeer_bestand
@@ -88,6 +89,7 @@ class App:
         self.poort = poort
         self.afsluiten = afsluiten
         self.sessies = set()
+        self.pin_fouten = []          # tijdstippen van verkeerde pincodes (samen, van alle telefoons)
         self.systeem_knoppen = os.environ.get("DMXDESK_SYSTEEMKNOPPEN") == "1"
         self.stoppen = threading.Event()
 
@@ -141,10 +143,29 @@ class Handler(BaseHTTPRequestHandler):
 
     def body(self):
         lengte = int(self.headers.get("Content-Length") or 0)
-        if lengte > MAX_BODY:
+        if lengte < 0 or lengte > MAX_BODY:
             raise ValueError("Te groot")
         ruw = self.rfile.read(lengte) if lengte else b""
-        return json.loads(ruw or b"{}")
+        data = json.loads(ruw or b"{}")
+        if not isinstance(data, dict):
+            raise ValueError("verwacht een JSON-object")
+        return data
+
+    def vreemde_herkomst(self):
+        """Verzoek van een andere website (in de browser van iemand op het netwerk) of via een vreemde
+        domeinnaam (DNS-rebinding)? Dan weigeren: alleen DMXDesk zelf, telefoons via het IP-adres, en .local."""
+        host = (self.headers.get("Host") or "").strip()
+        origin = self.headers.get("Origin")
+        if origin and urlparse(origin).netloc.lower() != host.lower():
+            return True
+        naam = host.rsplit(":", 1)[0].strip("[]").lower() if host.count(":") <= 1 or host.startswith("[") else host.lower()
+        if not naam or naam == "localhost" or naam.endswith(".local") or naam == socket.gethostname().lower():
+            return False
+        try:
+            ipaddress.ip_address(naam)
+            return False
+        except ValueError:
+            return True
 
     # ------------------------------------------------------------ GET
     def do_HEAD(self):
@@ -153,6 +174,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlparse(self.path)
         pad, q = url.path, parse_qs(url.query)
+        if pad.startswith("/api/") and self.vreemde_herkomst():
+            return self.stuur(403, {"fout": "niet toegestaan"})
         if pad in ("/", "/telefoon"):
             return self.bestand("telefoon.html")
         if pad in ("/desk", "/instellingen"):
@@ -219,7 +242,9 @@ class Handler(BaseHTTPRequestHandler):
         if pad == "/api/export":
             data = json.dumps(e.export(), indent=2, ensure_ascii=False).encode("utf-8")
             naam = "".join(c if c.isalnum() or c in " -_" else "_" for c in e.data.get("naam", "show")).strip() or "show"
-            return self.stuur(200, data, extra={"Content-Disposition": f'attachment; filename="{naam}.dmxshow.json"'})
+            ascii_naam = naam.encode("ascii", "replace").decode().replace("?", "_")
+            return self.stuur(200, data, extra={"Content-Disposition": f"attachment; filename=\"{ascii_naam}.dmxshow.json\"; "
+                                                f"filename*=UTF-8''{quote(naam)}.dmxshow.json"})
         if pad == "/api/qr":
             url = (q.get("url") or [""])[0]
             svg = qr_svg(url) if url.startswith("http") else None
@@ -253,12 +278,14 @@ class Handler(BaseHTTPRequestHandler):
         pad = urlparse(self.path).path
         if not pad.startswith("/api/"):
             return self.stuur(404, {"fout": "niet gevonden"})
+        if self.vreemde_herkomst():
+            return self.stuur(403, {"fout": "niet toegestaan"})
         try:
+            if pad != "/api/login" and not self.ingelogd():      # (eerst de pincode, dan pas lezen)
+                return self.stuur(401, {"fout": "pincode nodig", "pin": True})
             body = self.body()
             if pad == "/api/login":
                 return self.login(body)
-            if not self.ingelogd():
-                return self.stuur(401, {"fout": "pincode nodig", "pin": True})
             antwoord = self.api_post(pad, body)
             if antwoord is None:
                 return self.stuur(404, {"fout": "niet gevonden"})
@@ -267,11 +294,20 @@ class Handler(BaseHTTPRequestHandler):
             pass
         except (ValueError, TypeError, KeyError) as fout:
             self.stuur(400, {"fout": str(fout)})
+        except Exception as fout:              # nooit een half antwoord: melden en doorgaan
+            print("Fout bij", pad, ":", repr(fout), flush=True)
+            self.stuur(500, {"fout": "Er ging iets mis; probeer het opnieuw"})
 
     def login(self, body):
         e = self.app.engine
         time.sleep(0.3)          # raden gaat zo een stuk trager
+        nu = time.time()
+        fouten = self.app.pin_fouten
+        fouten[:] = [t for t in fouten if nu - t < 60]
+        if len(fouten) >= 5:     # (samen geteld: met veel telefoons tegelijk raden helpt niet)
+            return self.stuur(429, {"fout": "Te vaak een verkeerde pincode. Wacht een minuut."})
         if not e.pin_klopt(str(body.get("pin", ""))):
+            fouten.append(nu)
             return self.stuur(403, {"fout": "Verkeerde pincode"})
         token = secrets.token_urlsafe(24)
         self.app.sessies.add(token)

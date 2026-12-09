@@ -146,6 +146,7 @@ def main(argv=None):
             webbrowser.open(url)
         return
 
+    sys.setswitchinterval(0.002)     # draden wisselen vaker: het afspelen wacht nooit lang op de analyse
     show = args.show or paden.show_bestand()
     print(f"{NAAM} {VERSIE} – show: {show}", flush=True)
     engine = Engine(show)

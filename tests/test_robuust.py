@@ -1,0 +1,116 @@
+"""Reparaties uit de foutenjacht: deze dingen mogen nooit meer misgaan."""
+import json
+import threading
+import time
+import urllib.request
+
+import pytest
+
+from dmxdesk.bibliotheek import Bibliotheek
+from dmxdesk.engine import Engine
+from dmxdesk.server import App, maak_server
+
+
+def test_kapotte_waarde_legt_de_show_niet_stil_en_wordt_niet_bewaard(tmp_path):
+    e = Engine(str(tmp_path / "show.json"))
+    e.wijzig_show({"kleur": 5, "master": "vol", "auto": 5, "intensiteit": {"snelheid": float("nan")},
+                   "groepen": {"Pars": "x"}, "lagen": {"Pars": {"eigen": True, "intensiteit": {"lengte": "lang"}}}})
+    e.actie("tempo", "nan")
+    s = e.data["show"]
+    assert isinstance(s["kleur"], dict) and s["master"] == 100 and isinstance(s["auto"], dict)
+    assert s["intensiteit"]["snelheid"] == 1 and s["groepen"]["Pars"] == 100 and s["tempo_factor"] == 1
+    e.render(time.time())                                    # rekent gewoon door
+    e.opslaan()
+    e2 = Engine(str(tmp_path / "show.json"))
+    e2.render(time.time())
+
+
+def test_tap_houdt_de_telling_vast_en_cuelijst_loopt_door():
+    e = Engine(None)
+    e.data["scenes"] = {"A": {"effecten": None, "vast": {}, "fade": 0, "kleur": ""},
+                        "B": {"effecten": None, "vast": {}, "fade": 0, "kleur": ""}}
+    e.data["cuelijsten"] = {"L": {"stappen": [{"scene": "A", "duur": 4, "fade": 0}, {"scene": "B", "duur": 4, "fade": 0}],
+                                  "eenheid": "beats", "herhalen": True}}
+    e.bpm_t0 = time.time() - 3600                               # draait al een uur
+    e.cue_start("L")
+    voor = e.beat(time.time())
+    e.tap()
+    assert abs(e.beat(time.time()) - voor) < 1.0                # de telling springt niet terug naar 0
+    e.tap()                                                     # dubbel gedrukt (meteen weer): telt niet
+    assert len(e.taps) == 1
+    e.cue["start"] = e.beat(time.time()) + 100                  # klok sprong terug: stap begint gewoon opnieuw
+    e.cue_bijwerken(time.time())
+    assert 0 <= e.cue["verstreken"] < 1
+
+
+def test_scene_bijwerken_met_lege_programmer_houdt_de_lampen():
+    e = Engine(None)
+    e.programmer = {"1": {"rood": 255}}
+    e.scene_opslaan("Rood", "beide")
+    e.programmer = {}
+    e.scene_opslaan("Rood", "beide")                            # (knop Bijwerken / Bewaren)
+    assert e.data["scenes"]["Rood"]["vast"] == {"1": {"rood": 255}}
+
+
+def test_freeze_stopt_ook_de_auto_show_en_blackout_ook_de_faders():
+    e = Engine(None)
+    e.data["show"]["auto"]["aan"] = True
+    e.bevroren = True
+    voor = json.dumps(e.data["show"]["intensiteit"])
+    for k in range(6):
+        e.auto_stap(k * 40.0)
+    assert json.dumps(e.data["show"]["intensiteit"]) == voor
+    e.bevroren = False
+    par = next(f for f in e.data["fixtures"] if f["naam"] == "Par 1")
+    e.data["faders"] = [{"id": 2, "naam": "Dimmer", "functie": "dimmer", "fixtures": [], "waarde": 100}]
+    e.data["show"]["blackout"] = True
+    frame = e.render(time.time())[1]
+    assert frame[par["adres"] - 1] == 0                         # dimmer: ook de fader is uit bij blackout
+    e.data["show"]["blackout"] = False
+    assert e.render(time.time())[1][par["adres"] - 1] == 255
+
+
+def test_opslaan_met_reserve_en_halve_show_json_laadt_de_vorige(tmp_path):
+    pad = str(tmp_path / "show.json")
+    e = Engine(pad)
+    e.zet_naam("Wagen")
+    e.opslaan()
+    e.zet_naam("Wagen 2")
+    e.opslaan()                                                 # vorige versie blijft als .bak
+    with open(pad, "w") as f:
+        f.write('{"versie": 4, "naam": "Wag')                    # stroom weg tijdens het schrijven
+    assert Engine(pad).data["naam"] == "Wagen"
+
+
+@pytest.fixture
+def server(tmp_path):
+    e = Engine(str(tmp_path / "show.json"))
+    app = App(e, Bibliotheek())
+    srv = maak_server(app, 0)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_address[1]}", e, app
+    app.stoppen.set()
+    srv.shutdown()
+
+
+def stuur(url, ruw, kop=None):
+    req = urllib.request.Request(url, data=ruw, headers={"Content-Type": "application/json", **(kop or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status
+    except urllib.error.HTTPError as fout:
+        return fout.code
+
+
+def test_server_weigert_rommel_en_vreemde_websites(server):
+    basis, e, app = server
+    assert stuur(basis + "/api/show", b"[]") == 400                       # geen JSON-object
+    assert stuur(basis + "/api/show", b'{"master": 50}', {"Origin": "http://boos.example"}) == 403
+    assert stuur(basis + "/api/show", b'{"master": 50}', {"Host": "boos.example"}) == 403
+    assert stuur(basis + "/api/show", b'{"master": 50}') == 200 and e.data["show"]["master"] == 50
+
+
+def test_pincode_raden_wordt_geblokkeerd(server):
+    basis, e, app = server
+    app.pin_fouten[:] = [time.time()] * 5                                 # al 5 keer fout in de laatste minuut
+    assert stuur(basis + "/api/login", b'{"pin": "0000"}') == 429

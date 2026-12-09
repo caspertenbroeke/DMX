@@ -512,6 +512,7 @@ class Doorgever:
         self.t_stil = None          # sinds wanneer het stilstaat (of wanneer het voorvullen begon)
         self.vul_nodig = True       # eerst de voorsprong klaarzetten (begin, na leeg(), na haperen)
         self.vrij_tot = 0.0         # tot dan lezen zonder op ruimte in de rij te wachten (zie vrij_lezen)
+        self.vul_tot = float("inf")    # voorvullen tot zoveel bytes (begin/leeg: de hele voorsprong; na haperen: 1 s)
         self.gaten = deque(maxlen=200)   # wanneer de rij leeg raakte terwijl er muziek speelde (aanvoer te laat)
         self._uit = []              # berichten voor de lichtshow (buiten de lock versturen)
 
@@ -571,8 +572,9 @@ class Doorgever:
                     continue
                 with self.cond:
                     # (tijdens een pauze niet wachten: anders kan het 'verder spelen'-bericht niet gelezen worden)
+                    # (vrij lezen hooguit 2 s extra: anders slokt het analyseren de computer even op en hapert het geluid)
                     while (self.in_rij >= self.max_bytes and not self.stoppen.is_set() and not self.gepauzeerd
-                           and time.time() >= self.vrij_tot):
+                           and (time.time() >= self.vrij_tot or self.in_rij >= self.max_bytes + 2 * self.BPS)):
                         self.cond.wait(0.1)
                     if self.t_stil is None:                  # eerste geluid: het voorvullen begint nu
                         self.t_stil = time.time()
@@ -616,7 +618,7 @@ class Doorgever:
         with self.cond:
             self.rij.clear()
             self.in_rij = 0
-            self.actief, self.vul_nodig = False, True
+            self.actief, self.vul_nodig, self.vul_tot = False, True, float("inf")
             self.t_stil = time.time() + self.bezig / self.BPS
             self._uit.append({"soort": "pauze", "t": self.t_stil})
             self.cond.notify_all()
@@ -671,7 +673,7 @@ class Doorgever:
             with self.cond:
                 nu = time.time()
                 if not self.actief and not self.gepauzeerd and self.rij:
-                    vol = self.in_rij >= 0.97 * self.max_bytes
+                    vol = self.in_rij >= min(0.97 * self.max_bytes, self.vul_tot)
                     te_lang = self.t_stil is not None and nu - self.t_stil > self.voorsprong + 3.0
                     if not self.vul_nodig or vol or self.klaar or te_lang:
                         self._aan()
@@ -704,7 +706,8 @@ class Doorgever:
                 if self.actief and nu - leeg_sinds > 0.3:   # aanvoer hapert: stil, en eerst weer voorvullen
                     with self.cond:
                         self._stil(leeg_sinds)
-                        self.vul_nodig = True
+                        # na een hapering in de aanvoer (internet): verder zodra er 1 s klaarstaat, niet de hele voorsprong
+                        self.vul_nodig, self.vul_tot = True, self.BPS
                     self._verstuur()
                 if open_ and nu - leeg_sinds > 0.6:          # niets te spelen: geluidskaart vrijgeven
                     self.uitgang.stop()

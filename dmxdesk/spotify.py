@@ -92,7 +92,8 @@ class GeluidskaartUitgang:
 
     def __init__(self, apparaat=None, volume=100):
         self.apparaat, self.stream = apparaat, None
-        self.haperingen = deque(maxlen=200)       # wanneer de geluidskaart even niets had (tikjes, kraken)
+        self.haperingen = deque(maxlen=200)
+        self._vorige_t = None       # wanneer de geluidskaart even niets had (tikjes, kraken)
         self.gain = self._gain_oud = versterking(volume)
         try:       # hoe lang het duurt voor geschreven geluid te horen is (na het openen: de echte waarde)
             nr = _zoek_uitvoer(apparaat)
@@ -113,8 +114,15 @@ class GeluidskaartUitgang:
         if nr is None and not any(d.get("max_output_channels", 0) >= 2 for d in sd.query_devices()):
             raise OSError("geen luidspreker of geluidskaart gevonden")
         try:
-            # (standaard buffer van de geluidskaart: een grotere gaf juist haperingen)
-            self.stream = sd.RawOutputStream(samplerate=SR, channels=2, dtype="int16", device=nr)
+            # buffer van de geluidskaart: de standaard (MME ~0,18 s), maar nooit kleiner dan 0,1 s (WASAPI geeft ~0,01 s:
+            # dan hapert het zodra de computer even druk is). Veel groter (0,25 s) gaf juist haperingen.
+            try:
+                hoog = float(sd.query_devices(nr if nr is not None else sd.default.device[1])["default_high_output_latency"])
+            except Exception:
+                hoog = 0.1
+            self.stream = sd.RawOutputStream(samplerate=SR, channels=2, dtype="int16", device=nr,
+                                             latency=max(0.1, hoog))
+            self._vorige_t = None
             self.stream.start()
         except Exception as e:
             self.stream = None
@@ -138,8 +146,12 @@ class GeluidskaartUitgang:
                 s *= g
             data = np.clip(np.rint(s), -32768, 32767).astype("<i2").tobytes()     # afronden, niet afkappen
         self._gain_oud = g
-        if self.stream.write(data):               # True: er zat een gat in het geluid (hapering)
-            self.haperingen.append(time.time())
+        nu = time.time()
+        gat = self.stream.write(data)            # True: er zat een gat in het geluid (hapering)
+        # (de eerste keer na openen of na een pauze meldt PortAudio altijd een gat: dat is geen hapering)
+        if gat and self._vorige_t is not None and nu - self._vorige_t < 0.5:
+            self.haperingen.append(nu)
+        self._vorige_t = time.time()
 
     def haperingen_recent(self, sec=60.0):
         nu = time.time()

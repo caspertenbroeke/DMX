@@ -15,6 +15,7 @@ import math
 import os
 import random
 import secrets
+import shutil
 import threading
 import time
 from collections import deque
@@ -115,8 +116,30 @@ AUTO_PER_SECTIE["extreem"] = AUTO_PER_SECTIE["drop"]
 STANDAARD_SPOTIFY = {"aan": None, "naam": "DMXDesk", "apparaat": None, "voorsprong": 8.0, "zeroconf_poort": 0}
 
 
+def _past(oud, nieuw):
+    """Alleen een waarde van hetzelfde soort overnemen: één kapotte waarde (tekst waar een getal hoort,
+    'nan', null) mag niet alle frames laten mislukken en met de show worden opgeslagen."""
+    if oud is None:
+        return True
+    if isinstance(oud, bool):
+        return isinstance(nieuw, bool)
+    if isinstance(oud, (int, float)):
+        return isinstance(nieuw, (int, float)) and not isinstance(nieuw, bool) and math.isfinite(nieuw)
+    if isinstance(oud, str):
+        return isinstance(nieuw, str)
+    if isinstance(oud, list):
+        return isinstance(nieuw, list)
+    return isinstance(nieuw, type(oud))
+
+
+VRIJE_SLEUTELS = {"lengte": (int, float), "staart": (int, float), "helderheid": (int, float), "auto": bool}
+
+
 def samenvoegen(doel, bron):
-    """Voegt bron recursief in doel, alleen voor sleutels die in doel bestaan (plus vrije dicts)."""
+    """Voegt bron recursief in doel, alleen voor sleutels die in doel bestaan (plus vrije dicts),
+    en alleen waarden van het juiste soort."""
+    if not isinstance(bron, dict):
+        return
     for k, v in bron.items():
         if k == "attributen" and isinstance(v, dict):
             a = doel.setdefault(k, {})
@@ -124,7 +147,7 @@ def samenvoegen(doel, bron):
                 if fn in ATTRIBUUT_FUNCTIES and isinstance(cfg, dict):
                     a.setdefault(fn, {}).update({x: y for x, y in cfg.items() if x in ("modus", "elke", "keuzes")})
         elif k in ("keuze", "groepen") and isinstance(v, dict):
-            doel.setdefault(k, {}).update(v)
+            doel.setdefault(k, {}).update({x: y for x, y in v.items() if _past(0, y)})
         elif k == "lagen" and isinstance(v, dict):
             lagen = doel.setdefault(k, {})
             for naam, cfg in v.items():
@@ -136,16 +159,24 @@ def samenvoegen(doel, bron):
                         lagen[naam] = {"eigen": False, "auto": True, **{s: copy.deepcopy(doel.get(s) or STANDAARD_SHOW[s])
                                                           for s in LAAG_SLEUTELS}}
                     samenvoegen(lagen[naam], cfg)
-        elif isinstance(doel.get(k), dict) and isinstance(v, dict):
+        elif isinstance(doel.get(k), dict):
             samenvoegen(doel[k], v)
-        elif k in doel or k in ("lengte", "staart", "auto", "helderheid"):     # (ook in lagen van vóór die instellingen)
-            doel[k] = v
+        elif k in doel:
+            if _past(doel[k], v):
+                doel[k] = v
+        elif k in VRIJE_SLEUTELS:          # (ook in lagen van vóór die instellingen)
+            if isinstance(v, VRIJE_SLEUTELS[k]) and (isinstance(v, bool) == (VRIJE_SLEUTELS[k] is bool)) \
+                    and (isinstance(v, bool) or math.isfinite(v)):
+                doel[k] = v
 
 
 def _getal(v, standaard, laag, hoog, soort=float):
     try:
-        return soort(clamp(soort(v), laag, hoog))
-    except (TypeError, ValueError):
+        g = float(v)
+        if not math.isfinite(g):                 # 'nan' en oneindig: niet bruikbaar
+            return standaard
+        return soort(clamp(soort(g), laag, hoog))
+    except (TypeError, ValueError, OverflowError):
         return standaard
 
 
@@ -219,6 +250,7 @@ class Engine:
         self.data = self.laden()
         self.bpm_t0 = time.time()
         self.taps = []
+        self._schrijf_lock = threading.Lock()
         self.hold = {s: 0.0 for s in HOLD_SOORTEN}
         self.hold_vast = set()           # vastgehouden via MIDI of toetsenbord (zonder herhalen)
         self.test = None
@@ -343,8 +375,14 @@ class Engine:
         data = self.standaard()
         if self.show_bestand and os.path.exists(self.show_bestand):
             try:
-                with open(self.show_bestand, encoding="utf-8") as f:
-                    data = self.normaliseer(json.load(f))
+                try:
+                    with open(self.show_bestand, encoding="utf-8") as f:
+                        data = self.normaliseer(json.load(f))
+                except (OSError, ValueError, TypeError, KeyError, AttributeError):
+                    # half geschreven (stroom weg)? dan de vorige versie
+                    with open(self.show_bestand + ".bak", encoding="utf-8") as f:
+                        data = self.normaliseer(json.load(f))
+                    print("show.json was beschadigd: de vorige versie (show.json.bak) is geladen", flush=True)
             except (OSError, ValueError, TypeError, KeyError, AttributeError) as e:
                 # niet zomaar overschrijven: eerst een reservekopie van het kapotte bestand maken
                 reserve = self.show_bestand + time.strftime(".kapot-%Y%m%d-%H%M%S")
@@ -369,15 +407,29 @@ class Engine:
                 del groepen[g]
 
     def opslaan(self):
+        """Veilig opslaan (stroom kan op de wagen zomaar wegvallen): eerst een tijdelijk bestand helemaal naar
+        de schijf, dan pas vervangen; de vorige versie blijft als .bak. Mislukt het, dan later opnieuw."""
         if not self.show_bestand:
             return
         with self.lock:
-            tekst = json.dumps(self.data, indent=2, ensure_ascii=False)
+            tekst = json.dumps(self.data, ensure_ascii=False, separators=(",", ":"))
             self.moet_opslaan = False
-        tmp = self.show_bestand + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write(tekst)
-        os.replace(tmp, self.show_bestand)
+        try:
+            with self._schrijf_lock:
+                tmp = self.show_bestand + ".tmp"
+                with open(tmp, "w", encoding="utf-8") as f:
+                    f.write(tekst)
+                    f.flush()
+                    os.fsync(f.fileno())
+                if os.path.exists(self.show_bestand):
+                    try:
+                        shutil.copy2(self.show_bestand, self.show_bestand + ".bak")
+                    except OSError:
+                        pass
+                os.replace(tmp, self.show_bestand)
+        except OSError:
+            self.moet_opslaan = True               # straks opnieuw proberen
+            raise
 
     def gewijzigd(self, opslaan=True, patch=False):
         """Na elke wijziging: opslaan (even later), schermen laten bijwerken, en zo nodig de patch opnieuw opbouwen."""
@@ -551,13 +603,17 @@ class Engine:
     def tap(self):
         nu = time.time()
         with self.lock:
+            if self.taps and nu - self.taps[-1] < 0.15:
+                return                                  # dubbel gedrukt (stuiterende knop): niet meetellen
             if self.taps and nu - self.taps[-1] > 2.0:
                 self.taps = []
             self.taps = (self.taps + [nu])[-6:]
+            tel = round(self.beat(nu))                  # de telling loopt door (cuelijsten in beats lopen niet vast)
             if len(self.taps) >= 2:
                 gem = (self.taps[-1] - self.taps[0]) / (len(self.taps) - 1)
-                self.data["show"]["bpm"] = round(clamp(60.0 / gem, 40.0, 240.0), 1)
-            self.bpm_t0 = nu
+                if gem > 0:
+                    self.data["show"]["bpm"] = round(clamp(60.0 / gem, 40.0, 240.0), 1)
+            self.bpm_t0 = nu - tel * 60.0 / float(self.data["show"]["bpm"])
             self.data["show"]["beat"]["auto"] = False   # wie tapt, wil zelf de maat bepalen
             self.gewijzigd()
 
@@ -735,6 +791,8 @@ class Engine:
         auto = self.data["show"]["auto"]
         if not auto.get("aan"):
             self.auto_stap_nr, self.auto_sectie = None, None
+            return
+        if self.bevroren:                     # FREEZE: ook de auto-show staat stil
             return
         nr = int(beat // max(4, int(auto.get("elke", 32))))
         sectie = self.lm["sectie"] if self.lm else None
@@ -925,6 +983,7 @@ class Engine:
             if fade is None:
                 fade = sc.get("fade", show.get("fade", 1.0))
             self._start_scene_laag(naam, sc.get("vast") or {}, fade)
+            self.scene_actief["bezit"] = (bool(set(eff) - {"lagen"}), set(eff.get("lagen") or {}))
             if not vanuit_cue:
                 self.cue = None
             self.gewijzigd(opslaan=not vanuit_cue)   # een lopende cuelijst hoeft niet steeds naar de SD-kaart
@@ -932,6 +991,8 @@ class Engine:
     def scene_bezit(self):
         """(alle lampen?, lagen) die de geladen scène nu 'heeft': daar blijft de auto-show af."""
         sa = self.scene_actief
+        if sa and "bezit" in sa:
+            return sa["bezit"]
         sc = self.data["scenes"].get(sa["naam"]) if sa and sa.get("naam") else None
         eff = (sc or {}).get("effecten") or {}
         return bool(set(eff) - {"lagen"}), set(eff.get("lagen") or {})
@@ -962,6 +1023,8 @@ class Engine:
                 if inhoud == "vast" and not vast:
                     raise ValueError("De programmer is leeg: stel eerst lampen in")
             oud = self.data["scenes"].get(naam, {})
+            if not vast and oud.get("vast") and inhoud in ("effecten", "beide"):
+                vast = copy.deepcopy(oud["vast"])   # programmer leeg: de lampen van de scène niet stilletjes weggooien
             effecten = {k: copy.deepcopy(show[k]) for k in EFFECT_SLEUTELS} if inhoud in ("effecten", "beide") else None
             lagen = show.get("lagen") or {}
             if effecten and laag:
@@ -1128,6 +1191,8 @@ class Engine:
             return
         stap = cl["stappen"][self.cue["stap"] % len(cl["stappen"])]
         verstreken = self._cue_klok(nu) - self.cue["start"]
+        if verstreken < 0:                  # de klok sprong terug (tempo gewijzigd, eenheid omgezet): stap opnieuw
+            self.cue["start"], verstreken = self._cue_klok(nu), 0.0
         self.cue["verstreken"] = verstreken
         if verstreken >= stap["duur"]:
             if self.cue["stap"] + 1 >= len(cl["stappen"]) and not cl["herhalen"]:
@@ -1376,7 +1441,7 @@ class Engine:
         for fd in faders:
             if fd["fixtures"] and fid not in fd["fixtures"]:
                 continue
-            w = byte(fd["waarde"] * 2.55)
+            w = byte(fd["waarde"] * 2.55 * (1.0 if fd["functie"] == "smoke" else master))   # blackout = ook faders uit
             for i, fn in enumerate(functies):
                 if fn == fd["functie"] and w > uit[i]:
                     uit[i] = w
@@ -1493,7 +1558,7 @@ class Engine:
                 self.zet_bpm(delta.pop("bpm"))
                 show["beat"]["auto"] = False
             samenvoegen(show, delta)
-            if delta.get("auto", {}).get("aan"):
+            if isinstance(delta.get("auto"), dict) and delta["auto"].get("aan"):
                 self.auto_stap_nr = None
             self.gewijzigd()
 
@@ -1659,7 +1724,7 @@ class Engine:
             elif soort in ("opbouw", "drop"):
                 self.lichtman_knop(soort)
             elif soort == "tempo":
-                show["tempo_factor"] = float(arg)
+                show["tempo_factor"] = _getal(arg, 1, 0.25, 4)
                 self.gewijzigd()
             elif soort == "kleur_modus":
                 show["kleur"]["modus"] = str(arg)
