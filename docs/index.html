@@ -6,223 +6,319 @@
 <title>LumiBeat – lichtshow op de beat</title>
 <meta name="description" content="LumiBeat stuurt je DMX-lampen automatisch op de muziek. Gratis voor Windows, Mac en Linux.">
 <meta property="og:title" content="LumiBeat">
-<meta property="og:description" content="Automatische lichtshow op de beat – gratis voor Windows, Mac en Linux.">
-<meta property="og:image" content="img/live-nl.jpg">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='%23ffc400'/></svg>">
+<meta property="og:description" content="Automatische lichtshow op de beat. Gratis voor Windows, Mac en Linux.">
+<meta property="og:image" content="https://lumibeat.nl/img/live-nl.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23111'/><circle cx='16' cy='16' r='7' fill='%23ffc400'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0e11;--kaart:#17171c;--rand:#2a2a31;--tekst:#ececf1;--zacht:#a0a0ab;--accent:#ffc400;--max:1120px}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--tekst);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--accent)}
-img{max-width:100%;display:block}
-.w{max-width:var(--max);margin:0 auto;padding:0 16px}
-nav{position:sticky;top:0;z-index:5;background:rgba(14,14,17,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--rand)}
-nav .w{display:flex;align-items:center;gap:20px;height:60px}
-.logo{font-weight:800;font-size:20px;text-decoration:none;color:var(--tekst);display:flex;align-items:center;gap:8px}
-.logo i{width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
-nav .links{margin-left:auto;display:flex;gap:18px;align-items:center}
-nav .links a{color:var(--zacht);text-decoration:none;font-size:15px}
-nav .links a:hover{color:var(--tekst)}
-.taal{display:flex;border:1px solid var(--rand);border-radius:8px;overflow:hidden}
-.taal button{background:none;border:0;color:var(--zacht);padding:5px 10px;cursor:pointer;font:inherit;font-size:14px}
-.taal button.aan{background:var(--accent);color:#111;font-weight:700}
-.knop{display:inline-block;background:var(--accent);color:#111;font-weight:700;padding:14px 26px;border-radius:12px;text-decoration:none;border:0;cursor:pointer;font-size:17px}
-.knop.licht{background:none;color:var(--tekst);border:1px solid var(--rand)}
-.knop:hover{filter:brightness(1.08)}
-header{padding:72px 0 40px;text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(255,196,0,.18),transparent 60%)}
-h1{font-size:clamp(34px,6vw,60px);line-height:1.08;margin:0 0 18px;letter-spacing:-.02em}
-h1 span{color:var(--accent)}
-.sub{font-size:clamp(17px,2.2vw,21px);color:var(--zacht);max-width:680px;margin:0 auto 30px}
-.knoppen{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.klein{color:var(--zacht);font-size:14px;margin-top:12px}
-.hoofdbeeld{margin:48px auto 0;border-radius:14px;border:1px solid var(--rand);box-shadow:0 30px 80px rgba(0,0,0,.6)}
-section{padding:72px 0;border-top:1px solid var(--rand)}
-h2{font-size:clamp(26px,4vw,38px);margin:0 0 12px;letter-spacing:-.01em}
-.inleiding{color:var(--zacht);max-width:680px;margin:0 0 36px}
-.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.kaart{background:var(--kaart);border:1px solid var(--rand);border-radius:14px;padding:22px}
-.kaart b{display:block;font-size:18px;margin-bottom:6px}
-.kaart p{margin:0;color:var(--zacht);font-size:15px}
-.kaart .ic{font-size:26px;margin-bottom:10px}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-bottom:56px}
-.duo:last-child{margin-bottom:0}
-.duo img{border-radius:12px;border:1px solid var(--rand)}
-.duo.om .tekst{order:2}
-.duo h3{font-size:24px;margin:0 0 10px}
-.duo p{color:var(--zacht);margin:0}
-.tel{max-width:520px}
-.stappen{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.stappen .kaart::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#111;font-weight:800;margin-bottom:12px}
-#download{text-align:center;background:radial-gradient(ellipse at 50% 100%,rgba(255,196,0,.12),transparent 60%)}
-#download .inleiding{margin:0 auto 30px}
-.os{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:860px;margin:30px auto 0}
-.os a{text-decoration:none;color:var(--tekst)}
-.os .kaart{text-align:center}
-.os .kaart:hover{border-color:var(--accent)}
-.os small{display:block;color:var(--zacht);font-size:13px;margin-top:4px}
-details{background:var(--kaart);border:1px solid var(--rand);border-radius:12px;padding:16px 20px;margin-bottom:10px}
-summary{cursor:pointer;font-weight:600}
-details p{color:var(--zacht);margin:10px 0 0}
-#doneer{text-align:center}
-footer{border-top:1px solid var(--rand);padding:30px 0;color:var(--zacht);font-size:14px}
-footer .w{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
-[data-en]{display:none}
-html[lang=en] [data-nl]{display:none}
-html[lang=en] [data-en]{display:revert}
-@media (max-width:760px){
-  nav .links a.m{display:none}
-  .duo{grid-template-columns:1fr;gap:18px}
-  .duo.om .tekst{order:0}
-  header{padding:48px 0 24px}
-  section{padding:52px 0}
+:root{
+  --bg:#09090b;--vlak:#111114;--lijn:rgba(255,255,255,.08);--lijn2:rgba(255,255,255,.14);
+  --tekst:#f4f4f5;--zacht:#8b8b94;--accent:#ffc400;--max:1180px;
+  --kop:"Inter Tight",Inter,system-ui,sans-serif;
 }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tekst);font:400 17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{max-width:100%;height:auto;display:block}
+.w{max-width:var(--max);margin:0 auto;padding:0 24px}
+@media (max-width:600px){.w{padding:0 16px}}
+
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:rgba(9,9,11,.72);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--lijn)}
+nav .w{display:flex;align-items:center;height:64px;gap:32px}
+.merk{display:flex;align-items:center;gap:10px;font:700 19px var(--kop);letter-spacing:-.02em;text-decoration:none}
+.merk svg{width:22px;height:22px}
+nav .menu{display:flex;gap:28px;font-size:15px;color:var(--zacht)}
+nav .menu a{text-decoration:none;transition:color .15s}
+nav .menu a:hover{color:var(--tekst)}
+nav .rechts{margin-left:auto;display:flex;align-items:center;gap:14px}
+.taal{display:flex;font-size:13px;font-weight:600;color:var(--zacht)}
+.taal button{background:none;border:0;color:inherit;font:inherit;padding:6px 6px;cursor:pointer}
+.taal button.aan{color:var(--tekst)}
+.taal span{padding:6px 0;opacity:.4}
+
+.knop{display:inline-flex;align-items:center;gap:10px;background:var(--tekst);color:#09090b;font:600 15px Inter,sans-serif;padding:12px 20px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,background .15s;white-space:nowrap}
+.knop:hover{background:#fff;transform:translateY(-1px)}
+.knop.groot{font-size:16px;padding:16px 26px}
+.knop.geel{background:var(--accent)}
+.knop.geel:hover{background:#ffd23d}
+.knop.rand{background:none;color:var(--tekst);box-shadow:inset 0 0 0 1px var(--lijn2)}
+.knop.rand:hover{background:rgba(255,255,255,.05)}
+.knop.klein{padding:8px 16px;font-size:14px}
+.knop svg{width:18px;height:18px}
+
+/* hero */
+.hero{padding:112px 0 0;position:relative;overflow:hidden}
+.label{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--zacht);border:1px solid var(--lijn);border-radius:999px;padding:6px 14px 6px 10px;margin-bottom:28px}
+.label i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+h1{font:800 clamp(44px,7.4vw,92px)/.98 var(--kop);letter-spacing:-.032em;margin:0;max-width:11ch}
+h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{font-size:clamp(18px,2vw,21px);color:var(--zacht);max-width:540px;margin:28px 0 36px}
+.hero .acties{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero .meta{margin-top:18px;font-size:14px;color:var(--zacht)}
+.scherm{margin-top:80px;position:relative}
+.scherm::before{content:"";position:absolute;inset:-10% 10% auto;height:70%;background:radial-gradient(closest-side,rgba(255,196,0,.13),transparent);filter:blur(40px);z-index:-1}
+.scherm img{border-radius:14px 14px 0 0;border:1px solid var(--lijn2);border-bottom:0;box-shadow:0 -20px 80px rgba(0,0,0,.5)}
+.scherm::after{content:"";position:absolute;left:0;right:0;bottom:0;height:35%;background:linear-gradient(transparent,var(--bg))}
+
+/* cijfers */
+.cijfers{border-top:1px solid var(--lijn);border-bottom:1px solid var(--lijn)}
+.cijfers .w{display:grid;grid-template-columns:repeat(4,1fr)}
+.cijfers .w>div{padding:34px 24px 30px;border-left:1px solid var(--lijn)}
+.cijfers .w>div:first-child{border-left:0;padding-left:0}
+.cijfers b{display:block;font:700 34px/1 var(--kop);letter-spacing:-.03em;margin-bottom:8px}
+.cijfers span{font-size:14px;color:var(--zacht)}
+@media (max-width:760px){
+  .cijfers .w{grid-template-columns:1fr 1fr}
+  .cijfers .w>div{padding:26px 16px;border-left:0}
+  .cijfers .w>div:nth-child(even){border-left:1px solid var(--lijn)}
+  .cijfers .w>div:nth-child(-n+2){border-bottom:1px solid var(--lijn)}
+  .cijfers .w>div:first-child,.cijfers .w>div:nth-child(3){padding-left:0}
+}
+
+/* secties */
+section{padding:140px 0}
+@media (max-width:760px){section{padding:88px 0}.hero{padding-top:64px}.scherm{margin-top:48px}}
+.kop{max-width:720px;margin-bottom:72px}
+.oog{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+h2{font:700 clamp(34px,4.6vw,56px)/1.06 var(--kop);letter-spacing:-.025em;margin:0}
+.kop p{color:var(--zacht);font-size:19px;margin:20px 0 0}
+
+.rij{display:grid;grid-template-columns:5fr 7fr;gap:80px;align-items:center;padding:56px 0;border-top:1px solid var(--lijn)}
+.rij:first-of-type{border-top:0;padding-top:0}
+.rij.om{grid-template-columns:7fr 5fr}
+.rij.om .tekst{order:2}
+.nr{font:600 14px var(--kop);color:var(--zacht);margin-bottom:16px;font-variant-numeric:tabular-nums}
+h3{font:700 32px/1.15 var(--kop);letter-spacing:-.02em;margin:0 0 16px}
+.rij p{color:var(--zacht);margin:0 0 22px}
+.rij ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;font-size:15px}
+.rij li{display:flex;gap:12px;align-items:baseline}
+.rij li::before{content:"";flex:none;width:14px;height:1px;background:var(--accent);transform:translateY(-4px)}
+.foto img{border-radius:12px;border:1px solid var(--lijn2)}
+.foto.tel{display:flex;justify-content:center}
+.foto.tel img{max-width:300px;width:100%;border-radius:22px;border:6px solid #1c1c20;box-shadow:0 0 0 1px var(--lijn2)}
+@media (max-width:900px){.rij,.rij.om{grid-template-columns:1fr;gap:32px}.rij.om .tekst{order:0}}
+
+/* werkt met */
+.met{padding:72px 0;border-top:1px solid var(--lijn);border-bottom:1px solid var(--lijn)}
+.met .w{display:flex;align-items:center;gap:48px;flex-wrap:wrap}
+.met small{font-size:13px;color:var(--zacht);flex:none}
+.met ul{list-style:none;display:flex;flex-wrap:wrap;gap:14px 44px;padding:0;margin:0;font:600 19px var(--kop);letter-spacing:-.01em;color:#c9c9cf}
+
+/* stappen */
+.stappen{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--lijn)}
+.stappen>div{padding:36px 32px 0 0}
+.stappen>div+div{padding-left:32px;border-left:1px solid var(--lijn)}
+.stappen b{display:block;font:700 21px var(--kop);letter-spacing:-.015em;margin:14px 0 8px}
+.stappen p{color:var(--zacht);margin:0;font-size:16px}
+.stappen .nr{margin:0}
+.nodig{margin-top:64px;padding:28px 32px;border-radius:14px;background:var(--vlak);border:1px solid var(--lijn);display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.nodig p{margin:0;color:var(--zacht)}
+.nodig p b{color:var(--tekst);font-weight:600}
+@media (max-width:760px){.stappen{grid-template-columns:1fr}.stappen>div,.stappen>div+div{padding:28px 0;border-left:0;border-top:1px solid var(--lijn)}.stappen>div:first-child{border-top:0}}
+
+/* download */
+#download{text-align:center}
+#download .kop{margin:0 auto 48px}
+.os{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--lijn);border:1px solid var(--lijn);border-radius:16px;overflow:hidden;max-width:900px;margin:56px auto 0;text-align:left}
+.os a{background:var(--bg);padding:28px;text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:background .15s}
+.os a:hover{background:var(--vlak)}
+.os b{font:700 20px var(--kop);letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:center}
+.os b::after{content:"↓";font-family:Inter,sans-serif;font-weight:500;color:var(--zacht);transition:color .15s}
+.os a:hover b::after{color:var(--accent)}
+.os small{color:var(--zacht);font-size:14px}
+.os a.jij{background:var(--vlak)}
+.os a.jij small:last-child{color:var(--accent)}
+.melding{max-width:620px;margin:28px auto 0;color:var(--zacht);font-size:14px}
+@media (max-width:760px){.os{grid-template-columns:1fr}}
+
+/* faq */
+.faq{display:grid;grid-template-columns:4fr 8fr;gap:80px}
+details{border-top:1px solid var(--lijn)}
+details:last-child{border-bottom:1px solid var(--lijn)}
+summary{list-style:none;cursor:pointer;padding:24px 0;font:600 19px var(--kop);letter-spacing:-.015em;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--zacht);font-weight:400;font-size:24px;line-height:1;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:-6px 0 24px;color:var(--zacht);max-width:640px}
+@media (max-width:900px){.faq{grid-template-columns:1fr;gap:40px}}
+
+/* slot */
+.slot{text-align:center;padding:140px 0 120px;border-top:1px solid var(--lijn)}
+.slot h2{max-width:14ch;margin:0 auto 36px}
+.slot .acties{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+footer{border-top:1px solid var(--lijn);padding:32px 0;font-size:14px;color:var(--zacht)}
+footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{text-decoration:none}
+footer a:hover{color:var(--tekst)}
+
+html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
+@media (max-width:760px){nav .menu{display:none}nav .knop.klein{display:none}}
 </style>
 </head>
 <body>
+
 <nav><div class="w">
-  <a class="logo" href="#"><i></i>LumiBeat</a>
-  <div class="links">
-    <a class="m" href="#functies"><span data-nl>Functies</span><span data-en>Features</span></a>
-    <a class="m" href="#vragen"><span data-nl>Vragen</span><span data-en>FAQ</span></a>
-    <a href="#download">Download</a>
-    <div class="taal"><button data-taal="nl">NL</button><button data-taal="en">EN</button></div>
+  <a class="merk" href="#top" aria-label="LumiBeat">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffc400"/><circle cx="12" cy="12" r="10" fill="none" stroke="#ffc400" stroke-opacity=".35" stroke-width="1.5"/></svg>LumiBeat
+  </a>
+  <div class="menu">
+    <a href="#functies"><span data-nl>Functies</span><span data-en>Features</span></a>
+    <a href="#hoe"><span data-nl>Zo werkt het</span><span data-en>How it works</span></a>
+    <a href="#vragen"><span data-nl>Vragen</span><span data-en>FAQ</span></a>
+  </div>
+  <div class="rechts">
+    <div class="taal"><button data-taal="nl">NL</button><span>/</span><button data-taal="en">EN</button></div>
+    <a class="knop klein" href="#download">Download</a>
   </div>
 </div></nav>
 
-<header><div class="w">
-  <h1 data-nl>Jouw lampen dansen <span>vanzelf</span> op de muziek</h1>
-  <h1 data-en>Your lights dance to the music <span>by themselves</span></h1>
-  <p class="sub" data-nl>LumiBeat is een gratis lichttafel voor je laptop. Sluit je DMX-lampen aan, zet muziek op en de lichtshow loopt automatisch mee: rustig in het couplet, knallen bij de drop.</p>
-  <p class="sub" data-en>LumiBeat is a free lighting desk for your laptop. Plug in your DMX lights, play music and the light show follows along automatically: calm in the verse, explosive on the drop.</p>
-  <div class="knoppen">
-    <a class="knop hoofdknop" href="#download"><span data-nl>Gratis downloaden</span><span data-en>Download for free</span></a>
-    <a class="knop licht" href="#functies"><span data-nl>Wat kan het?</span><span data-en>What can it do?</span></a>
+<header class="hero" id="top"><div class="w">
+  <div class="label"><i></i><span data-nl>Gratis · Windows, Mac en Linux</span><span data-en>Free · Windows, Mac and Linux</span></div>
+  <h1 data-nl>Licht dat <em>meeleeft</em> met je muziek.</h1>
+  <h1 data-en>Lights that <em>feel</em> the music.</h1>
+  <p class="lead" data-nl>LumiBeat maakt van je laptop een lichttafel die zelf de show draait. Rustig in het couplet, vol gas bij de drop. Jij hoeft alleen op play te drukken.</p>
+  <p class="lead" data-en>LumiBeat turns your laptop into a lighting desk that runs the show for you. Calm in the verse, full power on the drop. All you do is press play.</p>
+  <div class="acties">
+    <a class="knop groot geel hoofdknop" href="#download">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>
+      <span data-nl>Gratis downloaden</span><span data-en>Download free</span></a>
+    <a class="knop groot rand" href="#functies"><span data-nl>Bekijk wat het doet</span><span data-en>See what it does</span></a>
   </div>
-  <p class="klein" data-nl>Windows · Mac · Linux — geen account nodig</p>
-  <p class="klein" data-en>Windows · Mac · Linux — no account needed</p>
-  <img class="hoofdbeeld" src="img/live-nl.jpg" data-img="live" alt="LumiBeat live-scherm" width="1440" height="900">
+  <div class="scherm"><img src="img/live-nl.jpg" data-img="live" alt="LumiBeat" width="1440" height="900"></div>
 </div></header>
 
+<div class="cijfers"><div class="w">
+  <div><b>8 sec</b><span data-nl>vooruit kijken in Spotify</span><span data-en>Spotify look-ahead</span></div>
+  <div><b>40 fps</b><span data-nl>vloeiende lichtsturing</span><span data-en>smooth light output</span></div>
+  <div><b>2 min</b><span data-nl>van installeren tot show</span><span data-en>from install to show</span></div>
+  <div><b>€0</b><span data-nl>geen account, geen reclame</span><span data-en>no account, no ads</span></div>
+</div></div>
+
 <section id="functies"><div class="w">
-  <h2 data-nl>Alles wat je nodig hebt voor een feest</h2>
-  <h2 data-en>Everything you need for a party</h2>
-  <p class="inleiding" data-nl>Gemaakt voor carnavalswagens, tenten, feestjes en DJ's. Zonder lichtkennis aan de slag, en wie wil kan alles zelf aanpassen.</p>
-  <p class="inleiding" data-en>Made for floats, tents, parties and DJs. Get going without any lighting knowledge, and tweak everything yourself if you want.</p>
-  <div class="raster">
-    <div class="kaart"><div class="ic">🎛️</div>
-      <b data-nl>Automatische lichtman</b><b data-en>Automatic light jockey</b>
-      <p data-nl>Hoort de beat, herkent opbouw en drops en wisselt zelf van kleuren en effecten.</p>
-      <p data-en>Hears the beat, recognises build-ups and drops, and changes colours and effects by itself.</p></div>
-    <div class="kaart"><div class="ic">🎵</div>
-      <b data-nl>Spotify-speaker</b><b data-en>Spotify speaker</b>
-      <p data-nl>Kies "LumiBeat" in Spotify: de app kijkt 8 seconden vooruit, dus het licht valt precies op de drop.</p>
-      <p data-en>Pick "LumiBeat" in Spotify: the app looks 8 seconds ahead, so the lights hit exactly on the drop.</p></div>
-    <div class="kaart"><div class="ic">🎧</div>
-      <b>Virtual DJ</b>
-      <p data-nl>Koppelt automatisch via OS2L: BPM en beat komen rechtstreeks uit je DJ-software.</p>
-      <p data-en>Connects automatically via OS2L: BPM and beat come straight from your DJ software.</p></div>
-    <div class="kaart"><div class="ic">📱</div>
-      <b data-nl>Bedienen met je telefoon</b><b data-en>Control from your phone</b>
-      <p data-nl>Scan de QR-code en je telefoon wordt een afstandsbediening. Met pincode.</p>
-      <p data-en>Scan the QR code and your phone becomes a remote. PIN protected.</p></div>
-    <div class="kaart"><div class="ic">⚡</div>
-      <b data-nl>Bal door de zaal</b><b data-en>Ball across the room</b>
-      <p data-nl>Zet 20 lampen op een lijn en laat een lichtbal op de beat heen en weer schieten.</p>
-      <p data-en>Put 20 lights in a line and fire a ball of light back and forth on the beat.</p></div>
-    <div class="kaart"><div class="ic">🔌</div>
-      <b data-nl>Werkt met je spullen</b><b data-en>Works with your gear</b>
-      <p data-nl>USB-DMX (Enttec en klonen), Art-Net en sACN. Pars, movingheads, LED-bars, strobes, rook.</p>
-      <p data-en>USB-DMX (Enttec and clones), Art-Net and sACN. Pars, moving heads, LED bars, strobes, smoke.</p></div>
+  <div class="kop">
+    <div class="oog" data-nl>Functies</div><div class="oog" data-en>Features</div>
+    <h2 data-nl>Geen lichtkennis nodig. Wel alle controle.</h2>
+    <h2 data-en>No lighting skills needed. Full control anyway.</h2>
+  </div>
+
+  <div class="rij">
+    <div class="tekst">
+      <div class="nr">01</div>
+      <h3 data-nl>Eén scherm. Eén knop.</h3><h3 data-en>One screen. One button.</h3>
+      <p data-nl>Zet AUTO aan, kies een sfeer en een kleurpalet. LumiBeat hoort de beat, herkent opbouw en drops en wisselt zelf van effect.</p>
+      <p data-en>Switch on AUTO, pick a mood and a colour palette. LumiBeat hears the beat, spots build-ups and drops, and changes effects by itself.</p>
+      <ul>
+        <li data-nl>Sfeer: chill, feest of knallen</li><li data-en>Mood: chill, party or wild</li>
+        <li data-nl>Strobe, rook en drop onder je vinger</li><li data-en>Strobe, smoke and drop at your fingertips</li>
+      </ul>
+    </div>
+    <div class="foto"><img src="img/simpel-nl.jpg" data-img="simpel" alt="" loading="lazy" width="1440" height="900"></div>
+  </div>
+
+  <div class="rij om">
+    <div class="tekst">
+      <div class="nr">02</div>
+      <h3 data-nl>Precies op de drop.</h3><h3 data-en>Right on the drop.</h3>
+      <p data-nl>Kies LumiBeat als speaker in Spotify. De app hoort het nummer acht seconden voordat jij het hoort en zet het licht klaar voor het moment dat het losgaat.</p>
+      <p data-en>Pick LumiBeat as a speaker in Spotify. The app hears the track eight seconds before you do and gets the lights ready for the moment it kicks in.</p>
+      <ul>
+        <li data-nl>Spotify Connect, ingebouwd</li><li data-en>Spotify Connect, built in</li>
+        <li data-nl>Virtual DJ via OS2L, automatisch gekoppeld</li><li data-en>Virtual DJ via OS2L, connects automatically</li>
+        <li data-nl>Of gewoon via de microfoon</li><li data-en>Or simply through the microphone</li>
+      </ul>
+    </div>
+    <div class="foto"><img src="img/effecten-nl.jpg" data-img="effecten" alt="" loading="lazy" width="1440" height="900"></div>
+  </div>
+
+  <div class="rij">
+    <div class="tekst">
+      <div class="nr">03</div>
+      <h3 data-nl>Je telefoon is de afstandsbediening.</h3><h3 data-en>Your phone is the remote.</h3>
+      <p data-nl>Laptop achter de bar, jij op de dansvloer. Scan de QR-code en je hebt de belangrijkste knoppen in je hand. Beveiligd met een pincode.</p>
+      <p data-en>Laptop behind the bar, you on the dance floor. Scan the QR code and the important buttons are in your hand. Protected with a PIN.</p>
+    </div>
+    <div class="foto tel"><img src="img/telefoon-nl.jpg" data-img="telefoon" alt="" loading="lazy"></div>
   </div>
 </div></section>
 
-<section><div class="w">
-  <div class="duo">
-    <img src="img/simpel-nl.jpg" data-img="simpel" alt="" loading="lazy" width="1440" height="900">
-    <div class="tekst">
-      <h3 data-nl>Simpel scherm: één knop en gaan</h3><h3 data-en>Simple screen: one button and go</h3>
-      <p data-nl>Kies een sfeer (chill, feest of knallen) en een kleurpalet. Houd STROBE, SMOKE of DROP ingedrukt op het juiste moment. Meer hoef je niet te weten.</p>
-      <p data-en>Pick a mood (chill, party or wild) and a colour palette. Hold STROBE, SMOKE or DROP at the right moment. That's all you need to know.</p>
-    </div>
-  </div>
-  <div class="duo om">
-    <img src="img/effecten-nl.jpg" data-img="effecten" alt="" loading="lazy" width="1440" height="900">
-    <div class="tekst">
-      <h3 data-nl>Zelf aanpassen als je wilt</h3><h3 data-en>Customise when you want to</h3>
-      <p data-nl>Effecten per laag, scènes en cuelijsten. Een scène gaat boven de auto-show: jouw lampen blijven van jou, de rest loopt automatisch door.</p>
-      <p data-en>Effects per layer, scenes and cue lists. A scene sits on top of the auto show: your lights stay yours, the rest keeps running automatically.</p>
-    </div>
-  </div>
-  <div class="duo">
-    <img class="tel" src="img/telefoon-nl.jpg" data-img="telefoon" alt="" loading="lazy">
-    <div class="tekst">
-      <h3 data-nl>Vanaf de dansvloer</h3><h3 data-en>From the dance floor</h3>
-      <p data-nl>Laptop achter de bar, jij op de wagen. Met je telefoon heb je de belangrijkste knoppen altijd bij de hand.</p>
-      <p data-en>Laptop behind the bar, you on the float. Your phone keeps the important buttons at hand.</p>
-    </div>
-  </div>
-</div></section>
+<div class="met"><div class="w">
+  <small data-nl>Werkt met</small><small data-en>Works with</small>
+  <ul><li>Spotify</li><li>Virtual DJ</li><li>Enttec</li><li>Art-Net</li><li>sACN</li><li>USB-DMX</li></ul>
+</div></div>
 
-<section><div class="w">
-  <h2 data-nl>In 3 stappen een lichtshow</h2><h2 data-en>A light show in 3 steps</h2>
-  <p class="inleiding" data-nl>Wat je nodig hebt: een laptop, een USB-DMX-kabel (vanaf ± €25) en DMX-lampen.</p>
-  <p class="inleiding" data-en>What you need: a laptop, a USB-DMX cable (from about €25) and DMX lights.</p>
+<section id="hoe"><div class="w">
+  <div class="kop">
+    <div class="oog" data-nl>Zo werkt het</div><div class="oog" data-en>How it works</div>
+    <h2 data-nl>Binnen twee minuten licht.</h2><h2 data-en>Lights in two minutes.</h2>
+  </div>
   <div class="stappen">
-    <div class="kaart"><b data-nl>Installeren</b><b data-en>Install</b>
-      <p data-nl>Download LumiBeat en installeer. Kies Nederlands of Engels.</p>
-      <p data-en>Download LumiBeat and install it. Choose English or Dutch.</p></div>
-    <div class="kaart"><b data-nl>Lampen kiezen</b><b data-en>Pick your lights</b>
-      <p data-nl>De hulp vraagt hoeveel lampen van welk soort je hebt en geeft je de DMX-adressen om in te stellen.</p>
-      <p data-en>The wizard asks how many lights of each kind you have and tells you which DMX addresses to set.</p></div>
-    <div class="kaart"><b data-nl>Muziek aan</b><b data-en>Music on</b>
-      <p data-nl>Speel via Spotify, Virtual DJ of gewoon de microfoon. Het licht doet de rest.</p>
-      <p data-en>Play through Spotify, Virtual DJ or just the microphone. The lights do the rest.</p></div>
+    <div><div class="nr">01</div><b data-nl>Installeer</b><b data-en>Install</b>
+      <p data-nl>Download en installeer LumiBeat. Kies Nederlands of Engels.</p>
+      <p data-en>Download and install LumiBeat. Choose English or Dutch.</p></div>
+    <div><div class="nr">02</div><b data-nl>Vertel welke lampen je hebt</b><b data-en>Tell it which lights you have</b>
+      <p data-nl>De hulp vraagt hoeveel lampen van elk soort je hebt en zegt welk DMX-adres je instelt.</p>
+      <p data-en>The wizard asks how many lights of each kind you have and tells you which DMX address to set.</p></div>
+    <div><div class="nr">03</div><b data-nl>Zet muziek op</b><b data-en>Play music</b>
+      <p data-nl>Druk op AUTO. De rest gaat vanzelf.</p>
+      <p data-en>Press AUTO. The rest happens by itself.</p></div>
+  </div>
+  <div class="nodig">
+    <p data-nl><b>Wat je nodig hebt:</b> een laptop, een USB-DMX-kabel (vanaf ± €25) en lampen met DMX-aansluiting.</p>
+    <p data-en><b>What you need:</b> a laptop, a USB-DMX cable (from about €25) and lights with a DMX input.</p>
   </div>
 </div></section>
 
 <section id="download"><div class="w">
-  <h2>Download LumiBeat</h2>
-  <p class="inleiding" data-nl>Gratis, zonder reclame en zonder account.</p>
-  <p class="inleiding" data-en>Free, no ads and no account.</p>
-  <a class="knop hoofdknop" id="hoofdDownload" href="https://github.com/caspertenbroeke/DMX/releases/latest"><span data-nl>Downloaden</span><span data-en>Download</span></a>
-  <p class="klein" id="versie"></p>
-  <div class="os">
-    <a id="dl-windows" href="https://github.com/caspertenbroeke/DMX/releases/latest"><div class="kaart"><b>Windows</b><small data-nl>Installatieprogramma (10 / 11)</small><small data-en>Installer (10 / 11)</small></div></a>
-    <a id="dl-mac" href="https://github.com/caspertenbroeke/DMX/releases/latest"><div class="kaart"><b>macOS</b><small data-nl>.dmg – Intel, werkt ook op M1/M2/M3</small><small data-en>.dmg – Intel, also runs on M1/M2/M3</small></div></a>
-    <a id="dl-linux" href="https://github.com/caspertenbroeke/DMX/releases/latest"><div class="kaart"><b>Linux</b><small>.tar.gz – x86-64</small></div></a>
+  <div class="kop">
+    <div class="oog">Download</div>
+    <h2 data-nl>Gratis. Voor altijd.</h2><h2 data-en>Free. For good.</h2>
+    <p data-nl>Geen account, geen proefperiode, geen reclame.</p>
+    <p data-en>No account, no trial, no ads.</p>
   </div>
-  <p class="klein" data-nl>Windows of Mac kan waarschuwen dat de app onbekend is. Windows: "Meer info" → "Toch uitvoeren". Mac: rechtsklik → "Open".</p>
-  <p class="klein" data-en>Windows or Mac may warn that the app is unknown. Windows: "More info" → "Run anyway". Mac: right-click → "Open".</p>
+  <a class="knop groot geel hoofdknop" id="hoofdDownload" href="https://github.com/caspertenbroeke/DMX/releases/latest">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>
+    <span data-nl>Downloaden</span><span data-en>Download</span></a>
+  <div class="os">
+    <a id="dl-windows" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Windows</b><small>Windows 10 / 11</small><small class="v"></small></a>
+    <a id="dl-mac" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>macOS</b><small data-nl>Intel en Apple-chip</small><small data-en>Intel and Apple silicon</small><small class="v"></small></a>
+    <a id="dl-linux" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Linux</b><small>x86-64 · .tar.gz</small><small class="v"></small></a>
+  </div>
+  <p class="melding" data-nl>Krijg je een waarschuwing dat de app onbekend is? Op Windows: "Meer info" en dan "Toch uitvoeren". Op Mac: rechtsklik op de app en kies "Open".</p>
+  <p class="melding" data-en>Seeing a warning that the app is unknown? On Windows: "More info", then "Run anyway". On Mac: right-click the app and choose "Open".</p>
 </div></section>
 
-<section id="vragen"><div class="w">
-  <h2 data-nl>Veelgestelde vragen</h2><h2 data-en>Frequently asked questions</h2>
-  <details><summary data-nl>Is het echt gratis?</summary><summary data-en>Is it really free?</summary>
-    <p data-nl>Ja. Vind je het fijn, dan kun je een kleine donatie doen. Later komt er misschien een Pro-versie met extra's, de gratis versie blijft.</p>
-    <p data-en>Yes. If you like it you can make a small donation. A Pro version with extras may come later; the free version stays.</p></details>
-  <details><summary data-nl>Heb ik Spotify Premium nodig?</summary><summary data-en>Do I need Spotify Premium?</summary>
-    <p data-nl>Voor de Spotify-speaker wel (zo werkt Spotify Connect). Zonder Premium luistert LumiBeat gewoon mee via de microfoon of geluidskaart.</p>
-    <p data-en>For the Spotify speaker, yes (that's how Spotify Connect works). Without Premium LumiBeat simply listens through the microphone or sound card.</p></details>
-  <details><summary data-nl>Welke lampen werken?</summary><summary data-en>Which lights work?</summary>
-    <p data-nl>Elke lamp met DMX-ingang: RGB(W)-pars, LED-bars, movingheads, strobes, lasers en rookmachines. Er zitten kant-en-klare profielen in en je kunt ze zelf maken.</p>
-    <p data-en>Any light with a DMX input: RGB(W) pars, LED bars, moving heads, strobes, lasers and smoke machines. Ready-made profiles are included and you can create your own.</p></details>
-  <details><summary data-nl>Welke DMX-interface moet ik kopen?</summary><summary data-en>Which DMX interface should I buy?</summary>
-    <p data-nl>Een goedkope "USB naar DMX"-kabel (FTDI / Enttec Open DMX-kloon) werkt prima. Enttec DMX USB Pro, Art-Net- en sACN-nodes werken ook.</p>
-    <p data-en>A cheap "USB to DMX" cable (FTDI / Enttec Open DMX clone) works fine. Enttec DMX USB Pro, Art-Net and sACN nodes work too.</p></details>
-  <details><summary data-nl>Werkt het op een Mac met Apple-chip?</summary><summary data-en>Does it run on an Apple silicon Mac?</summary>
-    <p data-nl>Ja, via Rosetta (macOS regelt dat automatisch bij de eerste start).</p>
-    <p data-en>Yes, through Rosetta (macOS sets that up automatically on first launch).</p></details>
-  <details><summary data-nl>Kan ik het zonder lampen uitproberen?</summary><summary data-en>Can I try it without lights?</summary>
-    <p data-nl>Ja. Het podiumscherm laat precies zien wat je lampen zouden doen.</p>
-    <p data-en>Yes. The stage view shows exactly what your lights would do.</p></details>
+<section id="vragen" style="border-top:1px solid var(--lijn)"><div class="w faq">
+  <div>
+    <div class="oog" data-nl>Vragen</div><div class="oog" data-en>FAQ</div>
+    <h2 data-nl>Goed om te weten.</h2><h2 data-en>Good to know.</h2>
+  </div>
+  <div>
+    <details><summary><span data-nl>Is het echt gratis?</span><span data-en>Is it really free?</span></summary>
+      <p data-nl>Ja. Misschien komt er later een Pro-versie met extra's, maar de gratis versie blijft.</p>
+      <p data-en>Yes. A Pro version with extras may come later, but the free version stays.</p></details>
+    <details><summary><span data-nl>Heb ik Spotify Premium nodig?</span><span data-en>Do I need Spotify Premium?</span></summary>
+      <p data-nl>Alleen voor de Spotify-speaker, want zo werkt Spotify Connect. Zonder Premium luistert LumiBeat mee via de microfoon.</p>
+      <p data-en>Only for the Spotify speaker, since that's how Spotify Connect works. Without Premium, LumiBeat listens through the microphone.</p></details>
+    <details><summary><span data-nl>Welke lampen werken?</span><span data-en>Which lights work?</span></summary>
+      <p data-nl>Elke lamp met een DMX-ingang: pars, LED-bars, movingheads, strobes, lasers en rookmachines. Profielen zitten erin, of je maakt ze zelf.</p>
+      <p data-en>Any light with a DMX input: pars, LED bars, moving heads, strobes, lasers and smoke machines. Profiles are included, or make your own.</p></details>
+    <details><summary><span data-nl>Welke DMX-kabel moet ik kopen?</span><span data-en>Which DMX cable should I buy?</span></summary>
+      <p data-nl>Een simpele "USB naar DMX"-kabel (Enttec Open DMX of kloon) werkt prima. Enttec DMX USB Pro, Art-Net en sACN werken ook.</p>
+      <p data-en>A simple "USB to DMX" cable (Enttec Open DMX or a clone) works fine. Enttec DMX USB Pro, Art-Net and sACN work too.</p></details>
+    <details><summary><span data-nl>Kan ik het uitproberen zonder lampen?</span><span data-en>Can I try it without lights?</span></summary>
+      <p data-nl>Ja. Op het podiumscherm zie je precies wat je lampen zouden doen.</p>
+      <p data-en>Yes. The stage view shows exactly what your lights would do.</p></details>
+  </div>
 </div></section>
 
-<section id="doneer" hidden><div class="w">
-  <h2 data-nl>Steun LumiBeat</h2><h2 data-en>Support LumiBeat</h2>
-  <p class="inleiding" style="margin:0 auto 24px" data-nl>LumiBeat is gratis. Heeft het je feest mooier gemaakt? Trakteer op een biertje.</p>
-  <p class="inleiding" style="margin:0 auto 24px" data-en>LumiBeat is free. Did it make your party better? Buy me a beer.</p>
-  <a class="knop" id="doneerKnop" href="#" target="_blank" rel="noopener"><span data-nl>Doneren</span><span data-en>Donate</span></a>
+<section class="slot" id="doneer" hidden><div class="w">
+  <h2 data-nl>Heeft LumiBeat je feest mooier gemaakt?</h2><h2 data-en>Did LumiBeat make your party better?</h2>
+  <div class="acties"><a class="knop groot rand" id="doneerKnop" href="#" target="_blank" rel="noopener"><span data-nl>Trakteer op een biertje</span><span data-en>Buy me a beer</span></a></div>
 </div></section>
 
 <footer><div class="w">
@@ -231,7 +327,7 @@ html[lang=en] [data-en]{display:revert}
 </div></footer>
 
 <script>
-// Vul hier de donatielink in (Ko-fi, Tikkie, PayPal); leeg = blok verborgen.
+// Donatielink (Ko-fi, Tikkie, PayPal). Leeg = blok verborgen.
 const DONEER = '';
 const REPO = 'caspertenbroeke/DMX';
 
@@ -242,7 +338,7 @@ function zetTaal(t) {
   document.title = t === 'en' ? 'LumiBeat – light show on the beat' : 'LumiBeat – lichtshow op de beat';
   try { localStorage.setItem('lumibeat-taal', t); } catch (e) {}
 }
-let taal = 'nl';
+let taal = '';
 try { taal = localStorage.getItem('lumibeat-taal') || ''; } catch (e) {}
 if (!taal) taal = (navigator.language || 'nl').toLowerCase().startsWith('nl') ? 'nl' : 'en';
 zetTaal(taal);
@@ -253,10 +349,13 @@ if (DONEER) { document.getElementById('doneer').hidden = false; document.getElem
 const ua = navigator.userAgent;
 const os = /Windows/i.test(ua) ? 'windows' : /Mac/i.test(ua) && !/iPhone|iPad/i.test(ua) ? 'mac' : /Linux/i.test(ua) && !/Android/i.test(ua) ? 'linux' : '';
 const OSNAAM = { windows: 'Windows', mac: 'macOS', linux: 'Linux' };
-if (os) document.querySelectorAll('.hoofdknop').forEach(k => {
-  k.querySelector('[data-nl]').textContent = 'Downloaden voor ' + OSNAAM[os];
-  k.querySelector('[data-en]').textContent = 'Download for ' + OSNAAM[os];
-});
+if (os) {
+  document.getElementById('dl-' + os).classList.add('jij');
+  document.querySelectorAll('.hoofdknop').forEach(k => {
+    k.querySelector('[data-nl]').textContent = 'Downloaden voor ' + OSNAAM[os];
+    k.querySelector('[data-en]').textContent = 'Download for ' + OSNAAM[os];
+  });
+}
 
 fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => r.ok ? r.json() : null).then(rel => {
   if (!rel || !rel.assets) return;
@@ -266,10 +365,13 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => r.ok ? r
     mac: zoek(/\.dmg$/i),
     linux: zoek(/linux.*\.tar\.gz$/i),
   };
-  for (const [k, url] of Object.entries(links)) if (url) document.getElementById('dl-' + k).href = url;
-  const hoofd = os && links[os];
-  if (hoofd) document.getElementById('hoofdDownload').href = hoofd;
-  document.getElementById('versie').textContent = (rel.tag_name || '').replace(/^v/, 'versie ');
+  const versie = (rel.tag_name || '').replace(/^v/, '');
+  for (const [k, url] of Object.entries(links)) if (url) {
+    const a = document.getElementById('dl-' + k);
+    a.href = url;
+    a.querySelector('.v').textContent = 'v' + versie;
+  }
+  if (os && links[os]) document.getElementById('hoofdDownload').href = links[os];
 }).catch(() => {});
 </script>
 </body>
