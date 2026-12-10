@@ -12,7 +12,7 @@ De Store-identiteit komt uit omgevingsvariabelen (in GitHub: Settings → Secret
   MSIX_NAAM            Package/Identity/Name           (bijv. 12345Casper.LumiBeat)
   MSIX_PUBLISHER       Package/Identity/Publisher      (bijv. CN=1A2B3C4D-....)
   MSIX_PUBLISHER_NAAM  Package/Properties/PublisherDisplayName
-Zonder die variabelen worden testwaarden gebruikt; zo'n pakket kan niet in de Store.
+Zonder die variabelen wordt de identiteit van LumiBeat in Partner Center gebruikt (Store ID 9NGJBQNDBJCP).
 """
 import glob
 import os
@@ -88,9 +88,9 @@ def main():
         logo(bron, os.path.join(assets, naam), maat)
 
     waarden = {
-        "NAAM": os.environ.get("MSIX_NAAM") or "LumiBeat.Test",
-        "PUBLISHER": os.environ.get("MSIX_PUBLISHER") or "CN=LumiBeat-Test",
-        "PUBLISHER_NAAM": os.environ.get("MSIX_PUBLISHER_NAAM") or "LumiBeat",
+        "NAAM": os.environ.get("MSIX_NAAM") or "CaspertenBroeke.lumibeat",
+        "PUBLISHER": os.environ.get("MSIX_PUBLISHER") or "CN=951353CC-A00D-411D-BA6A-D183C62CAE9B",
+        "PUBLISHER_NAAM": os.environ.get("MSIX_PUBLISHER_NAAM") or "Casper ten Broeke",
         "VERSIE": versie4(VERSIE),
     }
     with open(os.path.join(HIER, "msix", "AppxManifest.xml"), encoding="utf-8") as f:
