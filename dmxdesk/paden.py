@@ -54,5 +54,19 @@ def installer_taal():
         return None
 
 
+def systeem_taal():
+    """De taal van het besturingssysteem: 'nl' bij Nederlands, anders 'en' (None als het niet te bepalen is)."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+            taal_id = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+            return "nl" if (taal_id & 0x3FF) == 0x13 else "en"      # 0x13 = Nederlands (LANG_DUTCH)
+        import locale
+        code = (locale.getlocale()[0] or os.environ.get("LANG") or "").lower()
+        return ("nl" if code.startswith("nl") or code.startswith("dutch") else "en") if code else None
+    except Exception:
+        return None
+
+
 def show_bestand():
     return os.environ.get("DMXDESK_SHOW") or os.path.join(gebruikers_map(), "show.json")

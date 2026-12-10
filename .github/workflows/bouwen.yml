@@ -89,6 +89,20 @@ jobs:
           name: LumiBeat-${{ matrix.naam }}
           path: dist/uitvoer/*
           if-no-files-found: error
+      # Microsoft Store: MSIX-pakket (de Store ondertekent het zelf). Niet in de GitHub-release, alleen als artifact.
+      - name: Store-pakket (MSIX)
+        if: runner.os == 'Windows'
+        env:
+          MSIX_NAAM: ${{ vars.MSIX_NAAM }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_NAAM: ${{ vars.MSIX_PUBLISHER_NAAM }}
+        run: python packaging/maak_msix.py
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: Store-msix
+          path: dist/store/*
+          if-no-files-found: error
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -98,6 +112,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: downloads
+          pattern: LumiBeat-*
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:

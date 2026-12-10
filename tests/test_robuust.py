@@ -147,7 +147,11 @@ def test_taal_kiezen_en_van_de_installer(tmp_path, monkeypatch):
     from dmxdesk import paden
     e = Engine(None)
     monkeypatch.setattr(paden, "installer_taal", lambda: None)
+    monkeypatch.setattr(paden, "systeem_taal", lambda: None)
     assert e.taal() == "nl"
+    monkeypatch.setattr(paden, "systeem_taal", lambda: "en")        # geen installer (zip, Store): taal van Windows
+    assert e.taal() == "en"
+    monkeypatch.setattr(paden, "systeem_taal", lambda: "nl")
     monkeypatch.setattr(paden, "installer_taal", lambda: "en")      # in het Engels geïnstalleerd
     assert e.taal() == "en"
     e.zet_taal("nl")                                                # bij Instellingen gekozen: dat gaat vóór
