@@ -144,6 +144,7 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";color:var(--zacht);font-weight:400;font-size:24px;line-height:1;transition:transform .2s}
 details[open] summary::after{transform:rotate(45deg)}
 details p{margin:-6px 0 24px;color:var(--zacht);max-width:640px}
+.contact{color:var(--zacht);margin-top:16px}
 @media (max-width:900px){.faq{grid-template-columns:1fr;gap:40px}}
 
 /* slot */
@@ -300,6 +301,8 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
   <div>
     <div class="oog" data-nl>Vragen</div><div class="oog" data-en>FAQ</div>
     <h2 data-nl>Goed om te weten.</h2><h2 data-en>Good to know.</h2>
+    <p class="contact" data-nl>Staat je vraag er niet bij? Mail naar <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a>.</p>
+    <p class="contact" data-en>Question not listed? Email <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a>.</p>
   </div>
   <div>
     <details><summary><span data-nl>Is het echt gratis?</span><span data-en>Is it really free?</span></summary>
@@ -317,6 +320,9 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
     <details><summary><span data-nl>Kan ik het uitproberen zonder lampen?</span><span data-en>Can I try it without lights?</span></summary>
       <p data-nl>Ja. Op het podiumscherm zie je precies wat je lampen zouden doen.</p>
       <p data-en>Yes. The stage view shows exactly what your lights would do.</p></details>
+    <details><summary><span data-nl>Hulp nodig of een fout gevonden?</span><span data-en>Need help or found a bug?</span></summary>
+      <p data-nl>Mail naar <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a>, het liefst met je besturingssysteem, de versie van LumiBeat en wat er misging. Fouten kun je ook melden op <a href="https://github.com/caspertenbroeke/DMX/issues">GitHub</a>.</p>
+      <p data-en>Email <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a>, ideally with your operating system, your LumiBeat version and what went wrong. You can also report bugs on <a href="https://github.com/caspertenbroeke/DMX/issues">GitHub</a>.</p></details>
   </div>
 </div></section>
 
@@ -327,7 +333,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
 
 <footer><div class="w">
   <span>© 2026 LumiBeat</span>
-  <span><a href="https://github.com/caspertenbroeke/DMX/releases">Releases</a> · <a href="code-signing.html">Code signing policy</a> · <a href="https://github.com/caspertenbroeke/DMX">Source code (MIT)</a></span>
+  <span><a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a> · <a href="https://github.com/caspertenbroeke/DMX/releases">Releases</a> · <a href="code-signing.html">Code signing policy</a> · <a href="https://github.com/caspertenbroeke/DMX">Source code (MIT)</a></span>
 </div></footer>
 
 <script>
