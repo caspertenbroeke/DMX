@@ -103,3 +103,6 @@ jobs:
         with:
           files: downloads/*
           generate_release_notes: true
+          body: |
+            Download the app for your computer below, or via https://lumibeat.nl
+            Code signing policy: https://lumibeat.nl/code-signing.html

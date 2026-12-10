@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code signing policy – LumiBeat</title>
+<meta name="description" content="Code signing policy, team roles and privacy statement for the LumiBeat downloads.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='%23ffc400'/></svg>">
+<style>
+:root{--bg:#0e0e11;--kaart:#17171c;--rand:#2a2a31;--tekst:#ececf1;--zacht:#a0a0ab;--accent:#ffc400}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tekst);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.w{max-width:760px;margin:0 auto;padding:0 16px}
+nav{border-bottom:1px solid var(--rand)}
+nav .w{display:flex;align-items:center;height:60px}
+.logo{font-weight:800;font-size:20px;text-decoration:none;color:var(--tekst);display:flex;align-items:center;gap:8px}
+.logo i{width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+main{padding:48px 0 64px}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.1;margin:0 0 12px}
+h2{font-size:22px;margin:40px 0 10px}
+.credit{background:var(--kaart);border:1px solid var(--rand);border-left:4px solid var(--accent);border-radius:10px;padding:16px 18px;margin:24px 0}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rand);vertical-align:top}
+th{color:var(--zacht);font-weight:600;font-size:14px}
+ul{padding-left:20px}
+.zacht{color:var(--zacht)}
+footer{border-top:1px solid var(--rand);padding:24px 0;color:var(--zacht);font-size:14px}
+</style>
+</head>
+<body>
+<nav><div class="w"><a class="logo" href="./"><i></i>LumiBeat</a></div></nav>
+<main><div class="w">
+<h1>Code signing policy</h1>
+<p class="zacht">This page applies to the official LumiBeat downloads for Windows, published on the
+<a href="https://github.com/caspertenbroeke/DMX/releases">GitHub releases page</a> and linked from <a href="./">lumibeat.nl</a>.</p>
+
+<div class="credit">Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</div>
+
+<h2>What is signed</h2>
+<ul>
+  <li><code>LumiBeat.exe</code> and the Windows installer <code>LumiBeat-&lt;version&gt;-windows-installer.exe</code>.</li>
+  <li>Every signed file is built automatically by <a href="https://github.com/caspertenbroeke/DMX/actions">GitHub Actions</a> from the public source code in
+    <a href="https://github.com/caspertenbroeke/DMX">github.com/caspertenbroeke/DMX</a> (workflow <code>.github/workflows/bouwen.yml</code>), from a release tag.</li>
+  <li>Every release must be approved manually by an approver before it is signed.</li>
+  <li>Third-party libraries included in the download (for example Python, NumPy and librespot) are open source and are not represented as LumiBeat code.</li>
+</ul>
+
+<h2>Team roles</h2>
+<p>LumiBeat is maintained by a single developer. All team members use multi-factor authentication on GitHub and SignPath.</p>
+<table>
+  <tr><th>Role</th><th>Members</th></tr>
+  <tr><td>Committers and reviewers</td><td><a href="https://github.com/caspertenbroeke">Casper ten Broeke (@caspertenbroeke)</a> – owner of the
+    <a href="https://github.com/caspertenbroeke/DMX">repository</a>; reviews every change from outside contributors (pull requests)</td></tr>
+  <tr><td>Approvers</td><td><a href="https://github.com/caspertenbroeke">Casper ten Broeke (@caspertenbroeke)</a></td></tr>
+</table>
+
+<h2>Privacy policy</h2>
+<p>This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.</p>
+<p>Network features that the user turns on or chooses to use:</p>
+<ul>
+  <li><b>Lighting output</b> (Art-Net / sACN) and the <b>phone remote</b> only talk to devices on your own local network.</li>
+  <li><b>Virtual DJ (OS2L)</b> finds LumiBeat on your local network.</li>
+  <li><b>Spotify speaker</b>: when you choose “LumiBeat” as a speaker in the Spotify app, LumiBeat connects to Spotify’s servers to play your music.
+    Spotify’s <a href="https://www.spotify.com/legal/privacy-policy/">privacy policy</a> applies to that connection.</li>
+</ul>
+<p>LumiBeat has no accounts, no analytics and no automatic update check.</p>
+
+<h2>Uninstalling</h2>
+<ul>
+  <li><b>Windows (installer)</b>: Settings → Apps → Installed apps → LumiBeat → Uninstall.</li>
+  <li><b>Windows (zip)</b>, <b>Linux</b>: delete the LumiBeat folder.</li>
+  <li><b>macOS</b>: drag LumiBeat from Applications to the Bin.</li>
+</ul>
+
+<h2>Reporting a problem</h2>
+<p>Please report suspected misuse or security problems via <a href="https://github.com/caspertenbroeke/DMX/issues">GitHub issues</a>.</p>
+</div></main>
+<footer><div class="w">© 2026 LumiBeat · <a href="https://github.com/caspertenbroeke/DMX/blob/claude/clever-tesla-xyd06c/LICENSE">MIT License</a></div></footer>
+</body>
+</html>
