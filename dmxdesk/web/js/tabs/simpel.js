@@ -175,6 +175,6 @@ export default {
     };
   },
   state() { if ($('.simpel')) { bijwerken(); if (podium) podium.teken(); } },
-  live(L) { const m = $('#spMuziek'); if (m) m.innerHTML = muziekTekst(L.s); },
+  live(L) { if (podium) podium.teken(); const m = $('#spMuziek'); if (m) m.innerHTML = muziekTekst(L.s); },
   weg() { if (podium) podium.weg(); podium = null; if (houdAf) houdAf(); houdAf = null; },
 };
