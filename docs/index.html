@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LumiBeat – lichtshow op de beat</title>
-<meta name="description" content="LumiBeat stuurt je DMX-lampen automatisch op de muziek. Gratis voor Windows, Mac en Linux.">
+<title>LumiBeat – light show on the beat</title>
+<meta name="description" content="LumiBeat drives your DMX lights automatically to the music. Free for Windows, Mac and Linux.">
 <meta property="og:title" content="LumiBeat">
-<meta property="og:description" content="Automatische lichtshow op de beat. Gratis voor Windows, Mac en Linux.">
-<meta property="og:image" content="https://lumibeat.nl/img/live-nl.jpg">
+<meta property="og:description" content="Automatic light show on the beat. Free for Windows, Mac and Linux.">
+<meta property="og:image" content="https://lumibeat.nl/img/live-en.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23111'/><circle cx='16' cy='16' r='7' fill='%23ffc400'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -190,7 +190,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
       <span data-nl>Gratis downloaden</span><span data-en>Download free</span></a>
     <a class="knop groot rand" href="#functies"><span data-nl>Bekijk wat het doet</span><span data-en>See what it does</span></a>
   </div>
-  <div class="scherm"><img src="img/live-nl.jpg" data-img="live" alt="LumiBeat" width="1440" height="900"></div>
+  <div class="scherm"><img src="img/live-en.jpg" data-img="live" alt="LumiBeat" width="1440" height="900"></div>
 </div></header>
 
 <div class="cijfers"><div class="w">
@@ -218,7 +218,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
         <li data-nl>Strobe, rook en drop onder je vinger</li><li data-en>Strobe, smoke and drop at your fingertips</li>
       </ul>
     </div>
-    <div class="foto"><img src="img/simpel-nl.jpg" data-img="simpel" alt="" loading="lazy" width="1440" height="900"></div>
+    <div class="foto"><img src="img/simpel-en.jpg" data-img="simpel" alt="" loading="lazy" width="1440" height="900"></div>
   </div>
 
   <div class="rij om">
@@ -233,7 +233,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
         <li data-nl>Of gewoon via de microfoon</li><li data-en>Or simply through the microphone</li>
       </ul>
     </div>
-    <div class="foto"><img src="img/effecten-nl.jpg" data-img="effecten" alt="" loading="lazy" width="1440" height="900"></div>
+    <div class="foto"><img src="img/effecten-en.jpg" data-img="effecten" alt="" loading="lazy" width="1440" height="900"></div>
   </div>
 
   <div class="rij">
@@ -243,7 +243,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
       <p data-nl>Laptop achter de bar, jij op de dansvloer. Scan de QR-code en je hebt de belangrijkste knoppen in je hand. Beveiligd met een pincode.</p>
       <p data-en>Laptop behind the bar, you on the dance floor. Scan the QR code and the important buttons are in your hand. Protected with a PIN.</p>
     </div>
-    <div class="foto tel"><img src="img/telefoon-nl.jpg" data-img="telefoon" alt="" loading="lazy"></div>
+    <div class="foto tel"><img src="img/telefoon-en.jpg" data-img="telefoon" alt="" loading="lazy"></div>
   </div>
 </div></section>
 
@@ -341,18 +341,18 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
 const DONEER = 'https://ko-fi.com/caspertenbroeke';
 const REPO = 'caspertenbroeke/DMX';
 
-function zetTaal(t) {
+function zetTaal(t, bewaar) {
   document.documentElement.lang = t;
   document.querySelectorAll('[data-taal]').forEach(b => b.classList.toggle('aan', b.dataset.taal === t));
   document.querySelectorAll('img[data-img]').forEach(i => { i.src = `img/${i.dataset.img}-${t}.jpg`; });
   document.title = t === 'en' ? 'LumiBeat – light show on the beat' : 'LumiBeat – lichtshow op de beat';
-  try { localStorage.setItem('lumibeat-taal', t); } catch (e) {}
+  if (bewaar) try { localStorage.setItem('lumibeat-taalkeuze', t); } catch (e) {}
 }
-let taal = '';
-try { taal = localStorage.getItem('lumibeat-taal') || ''; } catch (e) {}
-if (!taal) taal = (navigator.language || 'nl').toLowerCase().startsWith('nl') ? 'nl' : 'en';
+// Standaard Engels; alleen als de bezoeker zelf op NL/EN klikt, onthouden we die keuze.
+let taal = 'en';
+try { taal = localStorage.getItem('lumibeat-taalkeuze') || 'en'; } catch (e) {}
 zetTaal(taal);
-document.querySelectorAll('[data-taal]').forEach(b => b.onclick = () => zetTaal(b.dataset.taal));
+document.querySelectorAll('[data-taal]').forEach(b => b.onclick = () => zetTaal(b.dataset.taal, true));
 
 if (DONEER) { document.getElementById('doneer').hidden = false; document.getElementById('doneerKnop').href = DONEER; }
 
