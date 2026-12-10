@@ -145,6 +145,17 @@ summary::after{content:"+";color:var(--zacht);font-weight:400;font-size:24px;lin
 details[open] summary::after{transform:rotate(45deg)}
 details p{margin:-6px 0 24px;color:var(--zacht);max-width:640px}
 .contact{color:var(--zacht);margin-top:16px}
+/* bedankt-venster na het downloaden */
+.bedankt{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.bedankt[hidden]{display:none}
+.bedankt-doos{position:relative;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--vlak);border:1px solid var(--lijn2);border-radius:20px;padding:32px 28px 28px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.bedankt-doos h3{font:700 26px/1.15 var(--kop);letter-spacing:-.02em;margin:0 0 8px}
+.bedankt-doos p{color:var(--zacht);margin:0 0 14px}
+.bedankt-doos ol{margin:0 0 22px;padding-left:22px}
+.bedankt-doos li{margin:6px 0}
+.bedankt-doos .steun{border-top:1px solid var(--lijn);padding-top:20px;margin-top:4px}
+.bedankt-sluit{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--zacht);font-size:26px;line-height:1;cursor:pointer}
+.bedankt-sluit:hover{color:var(--tekst);background:rgba(255,255,255,.06)}
 @media (max-width:900px){.faq{grid-template-columns:1fr;gap:40px}}
 
 /* slot */
@@ -331,6 +342,32 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
   <div class="acties"><a class="knop groot rand" id="doneerKnop" href="#" target="_blank" rel="noopener"><span data-nl>Trakteer op een biertje</span><span data-en>Buy me a beer</span></a></div>
 </div></section>
 
+<div class="bedankt" id="bedankt" hidden role="dialog" aria-modal="true" aria-labelledby="bedanktTitel">
+  <div class="bedankt-doos">
+    <button class="bedankt-sluit" id="bedanktSluit" aria-label="Close">×</button>
+    <h3 id="bedanktTitel"><span data-en>Thanks for downloading! 🎉</span><span data-nl>Bedankt voor het downloaden! 🎉</span></h3>
+    <p data-en>Your download is starting. Getting started takes a minute:</p>
+    <p data-nl>Je download begint. Aan de slag in een minuut:</p>
+    <ol data-en>
+      <li>Install and open LumiBeat.</li>
+      <li>Plug in your USB-DMX cable, or try it first without lights.</li>
+      <li>Play music and press <b>AUTO ON</b>.</li>
+    </ol>
+    <ol data-nl>
+      <li>Installeer en open LumiBeat.</li>
+      <li>Sluit je USB-DMX-kabel aan, of probeer het eerst zonder lampen.</li>
+      <li>Zet muziek aan en druk op <b>AUTO AAN</b>.</li>
+    </ol>
+    <p data-en>Seeing a warning when opening it? The steps are under the download buttons.</p>
+    <p data-nl>Krijg je een waarschuwing bij het openen? De stappen staan onder de downloadknoppen.</p>
+    <div class="steun" id="bedanktSteun" hidden>
+      <p data-en>LumiBeat is free and will stay free. If it makes your party better, you can buy me a beer.</p>
+      <p data-nl>LumiBeat is gratis en blijft gratis. Maakt hij je feest mooier? Trakteer me dan op een biertje.</p>
+      <a class="knop groot geel" id="bedanktDoneer" href="#" target="_blank" rel="noopener"><span data-en>🍺 Buy me a beer</span><span data-nl>🍺 Trakteer op een biertje</span></a>
+    </div>
+  </div>
+</div>
+
 <footer><div class="w">
   <span>© 2026 LumiBeat</span>
   <span><a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a> · <a href="https://github.com/caspertenbroeke/DMX/releases">Releases</a> · <a href="code-signing.html">Code signing policy</a> · <a href="https://github.com/caspertenbroeke/DMX">Source code (MIT)</a></span>
@@ -355,6 +392,23 @@ zetTaal(taal);
 document.querySelectorAll('[data-taal]').forEach(b => b.onclick = () => zetTaal(b.dataset.taal, true));
 
 if (DONEER) { document.getElementById('doneer').hidden = false; document.getElementById('doneerKnop').href = DONEER; }
+
+// Na een klik op een downloadknop: download laten starten en een bedankvenster tonen (met de donatieknop).
+const bedankt = document.getElementById('bedankt');
+if (DONEER) { document.getElementById('bedanktSteun').hidden = false; document.getElementById('bedanktDoneer').href = DONEER; }
+function sluitBedankt() { bedankt.hidden = true; }
+document.getElementById('bedanktSluit').onclick = sluitBedankt;
+bedankt.addEventListener('click', e => { if (e.target === bedankt) sluitBedankt(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bedankt.hidden) sluitBedankt(); });
+document.querySelectorAll('#hoofdDownload, #dl-windows, #dl-mac, #dl-linux').forEach(a => a.addEventListener('click', e => {
+  const href = a.getAttribute('href') || '';
+  if (!/github\.com\/.+\/releases/.test(href)) return;
+  if (!href.includes('/releases/download/')) {      // geen los bestand (bijv. GitHub onbereikbaar): releasepagina in een nieuw tabblad
+    e.preventDefault();
+    window.open(href, '_blank', 'noopener');
+  }
+  setTimeout(() => { bedankt.hidden = false; document.getElementById('bedanktSluit').focus(); }, 400);
+}));
 
 const ua = navigator.userAgent;
 const os = /Windows/i.test(ua) ? 'windows' : /Mac/i.test(ua) && !/iPhone|iPad/i.test(ua) ? 'mac' : /Linux/i.test(ua) && !/Android/i.test(ua) ? 'linux' : '';
