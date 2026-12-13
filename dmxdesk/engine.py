@@ -789,7 +789,7 @@ class Engine:
     def taal(self):
         """Taal van het scherm: wat bij Instellingen gekozen is, anders die van de installer, anders Nederlands."""
         t = self.data["instellingen"].get("taal")
-        return t if t in ("nl", "en") else (paden.installer_taal() or "nl")
+        return t if t in ("nl", "en") else (paden.installer_taal() or paden.systeem_taal() or "nl")
 
     def zet_taal(self, taal):
         if taal not in ("nl", "en"):

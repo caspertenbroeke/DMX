@@ -2,6 +2,9 @@
 import { K, api, doe, esc, $, toast, vraag, invoer, laadState, kiesBestand, download } from '../kern.js';
 
 let midiApparaten = null;
+// Donatielink (zelfde als op lumibeat.nl)
+const DONEER = 'https://ko-fi.com/caspertenbroeke';
+
 const ACTIES = [
   ['scene', 'Scène laden', 'scene'], ['scene_los', 'Scène loslaten'], ['cue', 'Cuelijst start/stop', 'cue'],
   ['cue_volgende', 'Cue volgende'], ['cue_vorige', 'Cue vorige'], ['hold', 'Vasthouden', 'hold'], ['blackout', 'Blackout aan/uit'],
@@ -87,6 +90,11 @@ function teken(el) {
       <h3>Lampenbibliotheek</h3>
       <p class="hint">${S.bibliotheek.aantal} lampen van ${S.bibliotheek.fabrikanten} merken, uit de
         <a href="https://open-fixture-library.org" target="_blank" rel="noopener">Open Fixture Library</a> (MIT-licentie)${S.bibliotheek.datum ? ', bijgewerkt ' + esc(S.bibliotheek.datum) : ''}.</p>
+    </div>
+    <div class="blok"><h2>LumiBeat steunen</h2>
+      <p class="hint">LumiBeat is gratis en blijft gratis. Maakt hij je feest mooier? Trakteer de maker dan op een biertje.</p>
+      <a class="knoplink primair" href="${DONEER}" target="_blank" rel="noopener">🍺 Trakteer op een biertje</a>
+      <p class="hint">Vragen of een fout gevonden? Mail naar <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a></p>
     </div>
   </div>`;
   argKiezen();

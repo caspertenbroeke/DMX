@@ -371,3 +371,10 @@ App zelf bouwen: `pip install -r packaging/requirements-app.txt pyinstaller pill
 - Testen met de USB-DMX-dongle en de echte lampen.
 - De schuiven "Licht gelijk zetten met de muziek" kalibreren (Spotify-speaker, Spotify op de Pi, mp3 en geluidskaart).
 - Echte profielen kiezen zodra bekend is welke pars, moving heads en rookmachine het worden (nu kan dat uit de bibliotheek).
+
+## Licentie en code signing
+
+LumiBeat is open source onder de [MIT-licentie](LICENSE).
+
+De Windows-downloads worden ondertekend via SignPath: zie de [Code signing policy](https://lumibeat.nl/code-signing.html).
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).

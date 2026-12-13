@@ -90,6 +90,8 @@ export const EXACT = {
   'LICHTMAN (AAN): SHOW VOLGT HET NUMMER': 'LIGHT JOCKEY (ON): SHOW FOLLOWS THE SONG', 'LICHTMAN (UIT)': 'LIGHT JOCKEY (OFF)', 'Laag': 'Layer',
   'Laat deze lamp 4 seconden knipperen: zo zie je of adres, kabel en DMX-modus kloppen': 'Let this lamp blink for 4 seconds: shows whether address, cable and DMX mode are right',
   'Laatste lamp in de rij:': 'Last lamp in the row:', 'Lampen': 'Lamps', 'Lampen instellen': 'Set up lamps', 'Lampen instellen (hulp)': 'Set up lamps (help)', 'Lampen toevoegen': 'Add lamps',
+  'LumiBeat steunen': 'Support LumiBeat', 'LumiBeat is gratis en blijft gratis. Maakt hij je feest mooier? Trakteer de maker dan op een biertje.': 'LumiBeat is free and will stay free. Did it make your party better? Buy the maker a beer.',
+  '🍺 Trakteer op een biertje': '🍺 Buy me a beer', 'Vragen of een fout gevonden? Mail naar': 'Questions or found a bug? Email',
   'Lampenbibliotheek': 'Lamp library', 'Laser & looks': 'Laser & looks', 'Lasers': 'Lasers', 'Lege of bestaande naam': 'Empty or existing name', 'Lengte treintje': 'Train length',
   'Licht gelijk zetten met de muziek': 'Sync the lights with the music', 'Lichtman': 'Light jockey', 'Lichtman: waar het nummer nu is': 'Light jockey: where the song is now',
   'Lijn door de zaal (voor de bal)': 'Line across the room (for the ball)', 'Links/Rechts': 'Left/Right',

@@ -4,9 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dmxdesk"
-version = "2.1.0"
+version = "2.2.0"
 description = "DMX-lichtsturing: scènes, effecten op de beat, moving heads, LED-bars, laser en rook. Bediening via app, browser en telefoon."
 readme = "LEESMIJ.md"
+license = {text = "MIT"}
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.21", "pyserial>=3.5"]
 

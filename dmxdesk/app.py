@@ -101,6 +101,7 @@ def open_venster(url, titel, stoppen=None):
     try:
         if hasattr(webview, "settings"):
             webview.settings["ALLOW_DOWNLOADS"] = True     # show exporteren
+            webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = True   # links (Ko-fi, OFL) in de gewone browser
         venster = webview.create_window(titel, url, width=1440, height=900, min_size=(960, 600),
                                         background_color="#0b0b0d")
         if stoppen is not None:

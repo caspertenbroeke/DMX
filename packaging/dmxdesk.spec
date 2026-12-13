@@ -36,6 +36,7 @@ exe = EXE(
     name="LumiBeat",
     console=not (IS_MAC or IS_WIN),   # Linux: in een terminal, met de browser als scherm
     icon=ICOON,
+    version=os.environ.get("DMXDESK_VERSIEBESTAND") if IS_WIN else None,   # Windows-bestandsinfo (naam + versie)
     codesign_identity=None,
 )
 coll = COLLECT(exe, a.binaries, a.datas, name="LumiBeat")

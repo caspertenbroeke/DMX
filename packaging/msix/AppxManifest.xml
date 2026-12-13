@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MSIX-manifest voor de Microsoft Store. packaging/maak_msix.py vult de {{...}}-waarden in.
+     Naam, Publisher en PublisherDisplayName moeten exact gelijk zijn aan wat Partner Center toont
+     (App management → App identity) en komen uit de GitHub-variabelen MSIX_NAAM, MSIX_PUBLISHER en MSIX_PUBLISHER_NAAM. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity Name="{{NAAM}}" Publisher="{{PUBLISHER}}" Version="{{VERSIE}}" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>LumiBeat</DisplayName>
+    <PublisherDisplayName>{{PUBLISHER_NAAM}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Free lighting desk that drives DMX lights automatically to the music.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="nl-nl" />
+  </Resources>
+
+  <Applications>
+    <Application Id="LumiBeat" Executable="LumiBeat.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="LumiBeat"
+        Description="Free lighting desk that drives DMX lights automatically to the music."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <Capability Name="internetClientServer" />
+    <Capability Name="privateNetworkClientServer" />
+    <DeviceCapability Name="microphone" />
+  </Capabilities>
+</Package>

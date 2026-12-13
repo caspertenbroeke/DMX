@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LumiBeat – lichtshow op de beat</title>
-<meta name="description" content="LumiBeat stuurt je DMX-lampen automatisch op de muziek. Gratis voor Windows, Mac en Linux.">
+<title>LumiBeat – light show on the beat</title>
+<meta name="description" content="LumiBeat drives your DMX lights automatically to the music. Free for Windows, Mac and Linux.">
 <meta property="og:title" content="LumiBeat">
-<meta property="og:description" content="Automatische lichtshow op de beat. Gratis voor Windows, Mac en Linux.">
-<meta property="og:image" content="https://lumibeat.nl/img/live-nl.jpg">
+<meta property="og:description" content="Automatic light show on the beat. Free for Windows, Mac and Linux.">
+<meta property="og:image" content="https://lumibeat.nl/img/live-en.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23111'/><circle cx='16' cy='16' r='7' fill='%23ffc400'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -144,6 +144,18 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";color:var(--zacht);font-weight:400;font-size:24px;line-height:1;transition:transform .2s}
 details[open] summary::after{transform:rotate(45deg)}
 details p{margin:-6px 0 24px;color:var(--zacht);max-width:640px}
+.contact{color:var(--zacht);margin-top:16px}
+/* bedankt-venster na het downloaden */
+.bedankt{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.bedankt[hidden]{display:none}
+.bedankt-doos{position:relative;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--vlak);border:1px solid var(--lijn2);border-radius:20px;padding:32px 28px 28px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.bedankt-doos h3{font:700 26px/1.15 var(--kop);letter-spacing:-.02em;margin:0 0 8px}
+.bedankt-doos p{color:var(--zacht);margin:0 0 14px}
+.bedankt-doos ol{margin:0 0 22px;padding-left:22px}
+.bedankt-doos li{margin:6px 0}
+.bedankt-doos .steun{border-top:1px solid var(--lijn);padding-top:20px;margin-top:4px}
+.bedankt-sluit{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--zacht);font-size:26px;line-height:1;cursor:pointer}
+.bedankt-sluit:hover{color:var(--tekst);background:rgba(255,255,255,.06)}
 @media (max-width:900px){.faq{grid-template-columns:1fr;gap:40px}}
 
 /* slot */
@@ -189,7 +201,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
       <span data-nl>Gratis downloaden</span><span data-en>Download free</span></a>
     <a class="knop groot rand" href="#functies"><span data-nl>Bekijk wat het doet</span><span data-en>See what it does</span></a>
   </div>
-  <div class="scherm"><img src="img/live-nl.jpg" data-img="live" alt="LumiBeat" width="1440" height="900"></div>
+  <div class="scherm"><img src="img/live-en.jpg" data-img="live" alt="LumiBeat" width="1440" height="900"></div>
 </div></header>
 
 <div class="cijfers"><div class="w">
@@ -217,7 +229,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
         <li data-nl>Strobe, rook en drop onder je vinger</li><li data-en>Strobe, smoke and drop at your fingertips</li>
       </ul>
     </div>
-    <div class="foto"><img src="img/simpel-nl.jpg" data-img="simpel" alt="" loading="lazy" width="1440" height="900"></div>
+    <div class="foto"><img src="img/simpel-en.jpg" data-img="simpel" alt="" loading="lazy" width="1440" height="900"></div>
   </div>
 
   <div class="rij om">
@@ -232,7 +244,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
         <li data-nl>Of gewoon via de microfoon</li><li data-en>Or simply through the microphone</li>
       </ul>
     </div>
-    <div class="foto"><img src="img/effecten-nl.jpg" data-img="effecten" alt="" loading="lazy" width="1440" height="900"></div>
+    <div class="foto"><img src="img/effecten-en.jpg" data-img="effecten" alt="" loading="lazy" width="1440" height="900"></div>
   </div>
 
   <div class="rij">
@@ -242,7 +254,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
       <p data-nl>Laptop achter de bar, jij op de dansvloer. Scan de QR-code en je hebt de belangrijkste knoppen in je hand. Beveiligd met een pincode.</p>
       <p data-en>Laptop behind the bar, you on the dance floor. Scan the QR code and the important buttons are in your hand. Protected with a PIN.</p>
     </div>
-    <div class="foto tel"><img src="img/telefoon-nl.jpg" data-img="telefoon" alt="" loading="lazy"></div>
+    <div class="foto tel"><img src="img/telefoon-en.jpg" data-img="telefoon" alt="" loading="lazy"></div>
   </div>
 </div></section>
 
@@ -288,14 +300,20 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
     <a id="dl-mac" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>macOS</b><small data-nl>Intel en Apple-chip</small><small data-en>Intel and Apple silicon</small><small class="v"></small></a>
     <a id="dl-linux" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Linux</b><small>x86-64 · .tar.gz</small><small class="v"></small></a>
   </div>
-  <p class="melding" data-nl>Krijg je een waarschuwing dat de app onbekend is? Op Windows: "Meer info" en dan "Toch uitvoeren". Op Mac: rechtsklik op de app en kies "Open".</p>
-  <p class="melding" data-en>Seeing a warning that the app is unknown? On Windows: "More info", then "Run anyway". On Mac: right-click the app and choose "Open".</p>
+  <p class="melding" data-nl>Krijg je een waarschuwing dat de app onbekend is? Op Windows: "Meer info" en dan "Toch uitvoeren". Op Mac: open de app één keer, ga dan naar Systeeminstellingen → Privacy en beveiliging en klik onderaan op "Open toch".</p>
+  <p class="melding" data-nl>Verwijderen: Windows → Instellingen → Apps → LumiBeat → Verwijderen. Mac: sleep LumiBeat uit Apps naar de prullenmand. Linux: verwijder de map. · <a href="code-signing.html">Code signing policy</a></p>
+  <p class="melding" data-nl>Code signing voor Windows: free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
+  <p class="melding" data-en>Seeing a warning that the app is unknown? On Windows: "More info", then "Run anyway". On Mac: open the app once, then go to System Settings → Privacy &amp; Security and click "Open Anyway" at the bottom.</p>
+  <p class="melding" data-en>Uninstall: Windows → Settings → Apps → LumiBeat → Uninstall. Mac: drag LumiBeat from Applications to the Bin. Linux: delete the folder. · <a href="code-signing.html">Code signing policy</a></p>
+  <p class="melding" data-en>Windows code signing: free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
 </div></section>
 
 <section id="vragen" style="border-top:1px solid var(--lijn)"><div class="w faq">
   <div>
     <div class="oog" data-nl>Vragen</div><div class="oog" data-en>FAQ</div>
     <h2 data-nl>Goed om te weten.</h2><h2 data-en>Good to know.</h2>
+    <p class="contact" data-nl>Staat je vraag er niet bij? Mail naar <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a>.</p>
+    <p class="contact" data-en>Question not listed? Email <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a>.</p>
   </div>
   <div>
     <details><summary><span data-nl>Is het echt gratis?</span><span data-en>Is it really free?</span></summary>
@@ -313,6 +331,9 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
     <details><summary><span data-nl>Kan ik het uitproberen zonder lampen?</span><span data-en>Can I try it without lights?</span></summary>
       <p data-nl>Ja. Op het podiumscherm zie je precies wat je lampen zouden doen.</p>
       <p data-en>Yes. The stage view shows exactly what your lights would do.</p></details>
+    <details><summary><span data-nl>Hulp nodig of een fout gevonden?</span><span data-en>Need help or found a bug?</span></summary>
+      <p data-nl>Mail naar <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a>, het liefst met je besturingssysteem, de versie van LumiBeat en wat er misging. Fouten kun je ook melden op <a href="https://github.com/caspertenbroeke/DMX/issues">GitHub</a>.</p>
+      <p data-en>Email <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a>, ideally with your operating system, your LumiBeat version and what went wrong. You can also report bugs on <a href="https://github.com/caspertenbroeke/DMX/issues">GitHub</a>.</p></details>
   </div>
 </div></section>
 
@@ -321,9 +342,35 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
   <div class="acties"><a class="knop groot rand" id="doneerKnop" href="#" target="_blank" rel="noopener"><span data-nl>Trakteer op een biertje</span><span data-en>Buy me a beer</span></a></div>
 </div></section>
 
+<div class="bedankt" id="bedankt" hidden role="dialog" aria-modal="true" aria-labelledby="bedanktTitel">
+  <div class="bedankt-doos">
+    <button class="bedankt-sluit" id="bedanktSluit" aria-label="Close">×</button>
+    <h3 id="bedanktTitel"><span data-en>Thanks for downloading! 🎉</span><span data-nl>Bedankt voor het downloaden! 🎉</span></h3>
+    <p data-en>Your download is starting. Getting started takes a minute:</p>
+    <p data-nl>Je download begint. Aan de slag in een minuut:</p>
+    <ol data-en>
+      <li>Install and open LumiBeat.</li>
+      <li>Plug in your USB-DMX cable, or try it first without lights.</li>
+      <li>Play music and switch on the big <b>AUTO</b> button.</li>
+    </ol>
+    <ol data-nl>
+      <li>Installeer en open LumiBeat.</li>
+      <li>Sluit je USB-DMX-kabel aan, of probeer het eerst zonder lampen.</li>
+      <li>Zet muziek aan en zet de grote <b>AUTO</b>-knop aan.</li>
+    </ol>
+    <p data-en>Seeing a warning when opening it? The steps are under the download buttons.</p>
+    <p data-nl>Krijg je een waarschuwing bij het openen? De stappen staan onder de downloadknoppen.</p>
+    <div class="steun" id="bedanktSteun" hidden>
+      <p data-en>LumiBeat is free and will stay free. If it makes your party better, you can buy me a beer.</p>
+      <p data-nl>LumiBeat is gratis en blijft gratis. Maakt hij je feest mooier? Trakteer me dan op een biertje.</p>
+      <a class="knop groot geel" id="bedanktDoneer" href="#" target="_blank" rel="noopener"><span data-en>🍺 Buy me a beer</span><span data-nl>🍺 Trakteer op een biertje</span></a>
+    </div>
+  </div>
+</div>
+
 <footer><div class="w">
   <span>© 2026 LumiBeat</span>
-  <span><a href="https://github.com/caspertenbroeke/DMX/releases">Releases</a></span>
+  <span><a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/caspertenbroeke/DMX/releases">Releases</a> · <a href="code-signing.html">Code signing policy</a> · <a href="https://github.com/caspertenbroeke/DMX">Source code (MIT)</a></span>
 </div></footer>
 
 <script>
@@ -331,20 +378,37 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
 const DONEER = 'https://ko-fi.com/caspertenbroeke';
 const REPO = 'caspertenbroeke/DMX';
 
-function zetTaal(t) {
+function zetTaal(t, bewaar) {
   document.documentElement.lang = t;
   document.querySelectorAll('[data-taal]').forEach(b => b.classList.toggle('aan', b.dataset.taal === t));
   document.querySelectorAll('img[data-img]').forEach(i => { i.src = `img/${i.dataset.img}-${t}.jpg`; });
   document.title = t === 'en' ? 'LumiBeat – light show on the beat' : 'LumiBeat – lichtshow op de beat';
-  try { localStorage.setItem('lumibeat-taal', t); } catch (e) {}
+  if (bewaar) try { localStorage.setItem('lumibeat-taalkeuze', t); } catch (e) {}
 }
-let taal = '';
-try { taal = localStorage.getItem('lumibeat-taal') || ''; } catch (e) {}
-if (!taal) taal = (navigator.language || 'nl').toLowerCase().startsWith('nl') ? 'nl' : 'en';
+// Standaard Engels; alleen als de bezoeker zelf op NL/EN klikt, onthouden we die keuze.
+let taal = 'en';
+try { taal = localStorage.getItem('lumibeat-taalkeuze') || 'en'; } catch (e) {}
 zetTaal(taal);
-document.querySelectorAll('[data-taal]').forEach(b => b.onclick = () => zetTaal(b.dataset.taal));
+document.querySelectorAll('[data-taal]').forEach(b => b.onclick = () => zetTaal(b.dataset.taal, true));
 
 if (DONEER) { document.getElementById('doneer').hidden = false; document.getElementById('doneerKnop').href = DONEER; }
+
+// Na een klik op een downloadknop: download laten starten en een bedankvenster tonen (met de donatieknop).
+const bedankt = document.getElementById('bedankt');
+if (DONEER) { document.getElementById('bedanktSteun').hidden = false; document.getElementById('bedanktDoneer').href = DONEER; }
+function sluitBedankt() { bedankt.hidden = true; }
+document.getElementById('bedanktSluit').onclick = sluitBedankt;
+bedankt.addEventListener('click', e => { if (e.target === bedankt) sluitBedankt(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bedankt.hidden) sluitBedankt(); });
+document.querySelectorAll('#hoofdDownload, #dl-windows, #dl-mac, #dl-linux').forEach(a => a.addEventListener('click', e => {
+  const href = a.getAttribute('href') || '';
+  if (!/github\.com\/.+\/releases/.test(href)) return;
+  if (!href.includes('/releases/download/')) {      // geen los bestand (bijv. GitHub onbereikbaar): releasepagina in een nieuw tabblad
+    e.preventDefault();
+    window.open(href, '_blank', 'noopener');
+  }
+  setTimeout(() => { bedankt.hidden = false; document.getElementById('bedanktSluit').focus(); }, 400);
+}));
 
 const ua = navigator.userAgent;
 const os = /Windows/i.test(ua) ? 'windows' : /Mac/i.test(ua) && !/iPhone|iPad/i.test(ua) ? 'mac' : /Linux/i.test(ua) && !/Android/i.test(ua) ? 'linux' : '';

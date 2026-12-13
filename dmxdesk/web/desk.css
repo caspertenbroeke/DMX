@@ -68,6 +68,9 @@ button:active { transform: translateY(1px); }
 button:disabled { opacity: .45; cursor: default; }
 button.aan, button.primair { background: var(--accent); color: var(--accent-tekst); border-color: var(--accent); }
 button.gevaar { color: var(--rood); border-color: #5a2323; }
+a.knoplink { display: inline-block; margin: 4px 0 10px; padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 14px; text-decoration: none; }
+a.knoplink.primair { background: var(--accent); color: var(--accent-tekst); }
+a.knoplink:hover { filter: brightness(1.08); }
 button.gevaar.aan { background: var(--rood); color: #fff; border-color: var(--rood); }
 button.blauw.aan { background: var(--blauw); color: #fff; border-color: var(--blauw); }
 button.stil { background: none; border-color: transparent; color: var(--zacht); }
