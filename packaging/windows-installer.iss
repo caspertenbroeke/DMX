@@ -64,4 +64,14 @@ Name: "{group}\LumiBeat"; Filename: "{app}\LumiBeat.exe"
 Name: "{autodesktop}\LumiBeat"; Filename: "{app}\LumiBeat.exe"; Tasks: bureaublad
 
 [Run]
+; Windows-firewall: Spotify (en de telefoon) moeten de app kunnen bereiken, ook op een netwerk dat op "Openbaar" staat.
+; Alleen bij installeren voor alle gebruikers (dan zijn er beheerdersrechten); eerst oude regels weg, dan toevoegen.
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""LumiBeat Spotify-speaker"""; Flags: runhidden; Check: IsAdminInstallMode
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""LumiBeat Spotify-speaker"" dir=in action=allow program=""{app}\_internal\dmxdesk\bin\dmxdesk-spotify.exe"" enable=yes profile=any"; Flags: runhidden; Check: IsAdminInstallMode
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""LumiBeat"""; Flags: runhidden; Check: IsAdminInstallMode
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""LumiBeat"" dir=in action=allow program=""{app}\LumiBeat.exe"" enable=yes profile=any"; Flags: runhidden; Check: IsAdminInstallMode
 Filename: "{app}\LumiBeat.exe"; Description: "{cm:Starten}"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""LumiBeat Spotify-speaker"""; Flags: runhidden; RunOnceId: "fw0"; Check: IsAdminInstallMode
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""LumiBeat"""; Flags: runhidden; RunOnceId: "fw1"; Check: IsAdminInstallMode

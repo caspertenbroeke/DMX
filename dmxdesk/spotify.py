@@ -11,6 +11,7 @@ bij het afspelen toegepast. En in LumiBeat zelf zit een speler (vorige / pauze /
 Spotify Premium is nodig (dat geldt voor elke Spotify Connect-speaker).
 """
 import json
+import socket
 import os
 import shutil
 import subprocess
@@ -51,6 +52,18 @@ def speaker_pad():
         if pad and os.path.isfile(pad):
             return pad
     return shutil.which(PROGRAMMA)
+
+
+def lokaal_ip():
+    """IPv4-adres van de netwerkkaart met de route naar buiten (het echte wifi/LAN), of None (geen route).
+    Er wordt niets verstuurd: een UDP-socket 'verbinden' kiest alleen de route."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            ip = s.getsockname()[0]
+        return None if ip.startswith(("127.", "0.")) else ip
+    except OSError:
+        return None
 
 
 def uitvoer_apparaten():
@@ -542,6 +555,9 @@ class SpotifySpeaker:
             args = [pad, "--name", naam or "LumiBeat", "--cache", cache, "--volume", str(self.speler["volume"])]
             if zc_poort:
                 args += ["--zeroconf-port", str(zc_poort)]
+            ip = lokaal_ip()
+            if ip:
+                args += ["--zeroconf-ip", ip]
             with self.lock:
                 if stoppen.is_set():
                     return
@@ -565,6 +581,9 @@ class SpotifySpeaker:
             self.logboek.clear()
             print(f"Spotify-speaker '{naam}' gestart (voorsprong {voorsprong:g} s)", flush=True)
             threading.Thread(target=self._lees_logboek, args=(proc,), daemon=True, name="spotify-log").start()
+            ander_netwerk = threading.Event()
+            threading.Thread(target=self._bewaak_netwerk, args=(proc, ip, ander_netwerk, stoppen), daemon=True,
+                             name="spotify-netwerk").start()
             try:
                 doorgever.draai(self._lezer(proc.stdout))
             except (OSError, ValueError):
@@ -572,12 +591,30 @@ class SpotifySpeaker:
             code = proc.wait()
             if stoppen.is_set():
                 break
+            if ander_netwerk.is_set():                 # ander netwerk: meteen opnieuw aanmelden, geen fout
+                print("Spotify-speaker: ander netwerk, opnieuw aanmelden", flush=True)
+                self.verbonden = False
+                stoppen.wait(1)
+                continue
             wacht = 5 if self.verbonden or time.time() - gestart > 60 else min(60, max(5, wacht * 2))
             self.fout = foutmelding(list(self.logboek), code)
             self.verbonden = False
             self.status_bijwerken()
             print(f"Spotify-speaker gestopt: {self.fout} - opnieuw starten over {wacht} s", flush=True)
             stoppen.wait(wacht)
+
+    def _bewaak_netwerk(self, proc, ip, ander_netwerk, stoppen):
+        """Wisselt de computer van netwerk terwijl er niets speelt, dan de speaker opnieuw starten met het nieuwe
+        adres (anders ziet Spotify hem op het nieuwe netwerk niet)."""
+        while proc.poll() is None and not stoppen.wait(20):
+            nu = lokaal_ip()
+            if nu and nu != ip and not self.verbonden:
+                ander_netwerk.set()
+                try:
+                    proc.terminate()
+                except OSError:
+                    pass
+                return
 
     def _lezer(self, bestand):
         """lees_blok voor de Doorgever: geeft audio terug en handelt gebeurtenissen onderweg af."""

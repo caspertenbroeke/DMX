@@ -223,6 +223,8 @@ async fn main() {
     let naam = arg("--name").unwrap_or_else(|| "LumiBeat".into());
     let cache_map = arg("--cache");
     let poort: u16 = arg("--zeroconf-port").and_then(|p| p.parse().ok()).unwrap_or(0);
+    // alleen dit adres aanmelden (het echte netwerk), niet dat van VPN-, WSL- of VirtualBox-adapters
+    let zeroconf_ip: Vec<std::net::IpAddr> = arg("--zeroconf-ip").and_then(|ip| ip.parse().ok()).into_iter().collect();
     let start_volume = arg("--volume")
         .and_then(|v| v.parse::<u32>().ok())
         .map(|p| (p.min(100) * 65535 / 100) as u16)
@@ -249,6 +251,7 @@ async fn main() {
                 .name(naam.clone())
                 .device_type(DeviceType::Speaker)
                 .port(poort)
+                .zeroconf_ip(zeroconf_ip.clone())
                 .zeroconf_backend(backend)
                 .launch()
         });
