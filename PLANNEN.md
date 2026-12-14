@@ -77,7 +77,7 @@ Idee van een Duitse lichttechnicus die zijn lampen zelf met de hand bestuurt (Da
 |---|---|---|
 | **Spotify** (LumiBeat-speaker) | Nu 8 s vooruit. Uitzoeken of de speaker het hele nummer meteen kan ophalen en analyseren. | Ja, als dat lukt; anders 8 s |
 | **Virtual DJ** | OS2L geeft alleen BPM en beat. Daarom ook uitlezen welk bestand op welk deck geladen is (via de Network Control-plugin, of het "now playing"-bestand en de database van Virtual DJ). LumiBeat analyseert dat mp3/wav-bestand zelf vanaf de schijf. | **Ja**, zodra het nummer op een deck staat, dus ook het volgende nummer |
-| **rekordbox / Serato / Traktor** | Later. Ook daar staat het bestand op de schijf, en rekordbox heeft zelf al een frase-analyse. Uitzoeken hoe je ziet wat er geladen is. | Later |
+| **CDJ's, rekordbox, Serato, Traktor, Denon** | Zie "Koppelen met alle DJ-programma's" hieronder. Met Pro DJ Link en StagelinQ zie je het nummer vooraf; bij de rest wordt dat uitgezocht. | Ja (CDJ, Denon), later de rest |
 | **Eigen muziek in LumiBeat** (map of playlist afspelen) | Het bestand is er al | Ja |
 | **Microfoon / line-in** (DJ die we niet kunnen uitlezen) | Vooruitkijken kan niet. Wel: grafiek van de afgelopen minuut, plus het frase-raster als voorspelling ("drop waarschijnlijk over 12 s"). Later misschien nummerherkenning. | Alleen een voorspelling |
 
@@ -85,6 +85,40 @@ Kan Spotify niet (geen Premium, een DJ draait), dan is **Virtual DJ** de beste r
 
 ### Uitzoeken
 - Werkt de Network Control-plugin van Virtual DJ op de gratis versie, en kun je ermee vragen welk bestand op welk deck staat?
+
+## Koppelen met alle DJ-programma's
+
+Doel: elk DJ-programma en elke DJ-set werkt. Zo goed als het programma toelaat, en anders altijd via de microfoon. LumiBeat kiest zelf de beste bron die het vindt; de gebruiker hoeft niets in te stellen.
+
+### Lagen (van best naar basis)
+1. **Directe koppeling:** exacte BPM en beat, het nummer dat speelt en het volgende nummer, met een song-analyse vooraf.
+2. **Beat-koppeling:** exacte BPM en beat via het netwerk, maar zonder te weten welk nummer er speelt.
+3. **Meeluisteren:** via microfoon of line-in uit de mixer. Werkt altijd, met elk programma of zelfs vinyl.
+
+### Per programma
+
+| Programma / apparatuur | Koppeling | Laag |
+|---|---|---|
+| **Virtual DJ** | OS2L (zit er al in), plus het geladen bestand uitlezen | 1 |
+| **Pioneer CDJ / XDJ + rekordbox-USB** (standaard in clubs) | Pro DJ Link via het netwerk. Geeft het nummer, de BPM, de beat en rekordbox' eigen waveform en frase-analyse (intro, opbouw, drop). | 1 |
+| **rekordbox** (laptop) | Ableton Link voor de beat. Uitzoeken: welk nummer geladen is (database, history-bestand of de Pro DJ Link-modus van rekordbox). | 2, later 1 |
+| **Serato DJ** | Ableton Link. Uitzoeken: het "now playing"- of history-bestand voor het nummer. | 2, later 1 |
+| **Traktor** | Ableton Link of MIDI clock. Uitzoeken: de "now playing"-broadcast of het history-bestand. | 2, later 1 |
+| **djay Pro** | Ableton Link | 2 |
+| **Mixxx** | Uitzoeken: Ableton Link of de controller-scripting | 2 |
+| **Denon DJ (Engine)** | Uitzoeken: StagelinQ (netwerkprotocol van Denon, geeft nummer en beat) | 1 |
+| **Ableton Live / andere muziekprogramma's** | Ableton Link | 2 |
+| **Alles wat overblijft** (vinyl, onbekende software) | Microfoon / line-in | 3 |
+
+### Volgorde van bouwen
+1. **Ableton Link.** Eén koppeling, en meteen werken Traktor, Serato, rekordbox, djay en Ableton met exacte beat.
+2. **Pro DJ Link**, voor CDJ's in clubs. Geeft ook de song-analyse vooraf.
+3. **Per programma het geladen nummer uitlezen**, voor de song-analyse: Virtual DJ eerst, daarna rekordbox, Serato en Traktor.
+4. **StagelinQ** voor Denon.
+
+### In de app
+- Een rij bij Geluid: **"Gevonden: Traktor via Ableton Link ✓"**, of "geen DJ-programma gevonden, ik luister mee via de microfoon".
+- Werken er twee bronnen tegelijk, dan wint de beste. Valt de koppeling weg, dan schakelt LumiBeat vanzelf terug naar meeluisteren, zonder dat het licht stopt.
 
 ## Nog open uit de bugjacht (lage prioriteit)
 - Een opbouw zet soms lampen aan die een scène op dim 0 heeft staan.
