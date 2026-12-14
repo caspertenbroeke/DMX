@@ -14,7 +14,14 @@ Gevolg: de speaker verbindt wel, maar Spotify slaat elk nummer over (gezien bij 
    - Windows: WASAPI-loopback (kan al via [Loopback]-apparaten; nog duidelijker aanbieden).
    - Mac: Core Audio "process tap" (macOS 14.2+), zodat BlackHole niet meer nodig is.
    - Eén knop: "Luister naar Spotify op deze computer".
-2. **Vooruitkijken zonder Spotify-speaker:** muziek een paar seconden vertraagd doorgeven (de computer speelt af, LumiBeat speelt vertraagd uit). Uitzoeken of dat kan met system audio capture en een eigen uitgang.
+2. **Vooruitkijken zonder Spotify-speaker: "Muziek op deze computer (met vertraging)".** Spotify (of elke andere app) speelt stil af naar LumiBeat, en LumiBeat speelt hem een paar seconden later af via de speakers. Het licht weet dan vooraf wat er komt, net als nu met de speaker. Het analyseren en vertraagd afspelen zit al in de app (Doorgever); alleen de bron is nieuw. Voorwaarde: je mag het origineel niet óók horen.
+   - **Mac (macOS 14.2+):** Core Audio "process tap" vangt het geluid van één app op en dempt die app tegelijk. Geen extra software. Oudere Macs: BlackHole.
+   - **Windows, route A (voorkeur):** "process loopback" (Windows 10 2004+ / 11) vangt alleen Spotify op, en LumiBeat zet Spotify zelf op stil in de volumemixer. Onbekend: vangt Windows het geluid vóór of ná het app-volume op? **Eerst testen met een klein testprogramma op Caspers laptop.** Te bouwen in het Rust-hulpprogramma (bijvoorbeeld de wasapi-crate).
+   - **Windows, route B (als A niet werkt):** Spotify via de volumemixer naar een andere uitgang sturen (VB-Cable, gratis, door de gebruiker zelf geïnstalleerd), met een installatiehulp.
+   - **Windows, route C (afgevallen):** een eigen virtuele geluidskaart (driver); ondertekenen is te duur en te veel werk.
+   - **Nadelen:** pauze en volgende nummer reageren pas na de vertraging (anders dan bij de speaker), en het is niet bruikbaar voor DJ's (die moeten live horen; voor hen meeluisteren zonder vertraging, of Virtual DJ / Ableton Link).
+   - **Voordeel:** het werkt met elke app (YouTube, Apple Music, Tidal enz.) en met elk Spotify-account.
+   - **Volgorde:** testprogramma voor Windows route A → Mac process tap → één knop bij Geluid → Windows route A of B.
 3. **Song-analyse los van Spotify maken:** Virtual DJ, Ableton Link, Pro DJ Link en eigen muziek worden belangrijker (zie hieronder).
 4. **Website en teksten:** eerlijk vermelden dat de Spotify-speaker alleen werkt met accounts die Spotify toelaat. Meeluisteren werkt altijd.
 5. **Volgen:** librespot PR #1869 en issue #1649 in de gaten houden.
