@@ -1,6 +1,7 @@
 // Engelse vertaling van het scherm (zie taal.js). Sleutel = de Nederlandse tekst zoals hij op het scherm staat.
 // patronen: {0}, {1}, ... staan voor namen en getallen die in de tekst zitten (die blijven zoals ze zijn).
 export const EXACT = {
+  'Spotify geeft dit account geen muziek voor externe speakers (dit geldt voor nieuwere Spotify-accounts). Speel de muziek gewoon af in Spotify en laat LumiBeat meeluisteren via Geluidskaart: Luisteren aan.': 'Spotify does not give this account music for external speakers (this applies to newer Spotify accounts). Just play the music in Spotify and let LumiBeat listen along via Sound card: Listening on.',
   'pyserial ontbreekt (pip install pyserial)': 'pyserial is missing (pip install pyserial)',
   'Geluidskaart niet beschikbaar (sounddevice/PortAudio ontbreekt)': 'Sound card not available (sounddevice/PortAudio missing)',
   'MIDI niet beschikbaar (mido/python-rtmidi ontbreekt)': 'MIDI not available (mido/python-rtmidi missing)',

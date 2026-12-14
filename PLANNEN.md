@@ -1,5 +1,24 @@
 # Plannen volgende release
 
+## ⚠️ Spotify-speaker werkt niet voor nieuwere Spotify-accounts (hoogste prioriteit)
+
+Spotify geeft sinds 2024/2025 nieuwere accounts geen sleutels meer om muziek te ontsleutelen op externe speakers zoals de onze (librespot). Het gaat om alle versies van librespot, en er is geen oplossing of workaround bekend (librespot issue #1649). Spotify zegt dat deze apparaten worden uitgefaseerd: alleen accounts die het afgelopen jaar zo'n speaker gebruikten, werken nog. Oudere accounts (zoals dat van Casper) werken voorlopig nog, maar dat kan ook stoppen.
+
+Gevolg: de speaker verbindt wel, maar Spotify slaat elk nummer over (gezien bij Philipp, M1-Mac, account uit Duitsland).
+
+### Al gedaan (2.2.1)
+- Duidelijke melding bij Geluid zodra Spotify de sleutel weigert, met het advies om mee te luisteren via de geluidskaart.
+
+### Plan
+1. **Meeluisteren naar het geluid van de computer zelf, zonder extra software.**
+   - Windows: WASAPI-loopback (kan al via [Loopback]-apparaten; nog duidelijker aanbieden).
+   - Mac: Core Audio "process tap" (macOS 14.2+), zodat BlackHole niet meer nodig is.
+   - Eén knop: "Luister naar Spotify op deze computer".
+2. **Vooruitkijken zonder Spotify-speaker:** muziek een paar seconden vertraagd doorgeven (de computer speelt af, LumiBeat speelt vertraagd uit). Uitzoeken of dat kan met system audio capture en een eigen uitgang.
+3. **Song-analyse los van Spotify maken:** Virtual DJ, Ableton Link, Pro DJ Link en eigen muziek worden belangrijker (zie hieronder).
+4. **Website en teksten:** eerlijk vermelden dat de Spotify-speaker alleen werkt met accounts die Spotify toelaat. Meeluisteren werkt altijd.
+5. **Volgen:** librespot PR #1869 en issue #1649 in de gaten houden.
+
 ## Lichtplan
 
 Je kiest een ruimte en zegt welke lampen je hebt. LumiBeat tekent waar ze het beste kunnen hangen en zet alles daarna klaar in de app.

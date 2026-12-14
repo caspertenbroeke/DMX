@@ -54,6 +54,13 @@ def speaker_pad():
     return shutil.which(PROGRAMMA)
 
 
+# Spotify weigert sinds 2024/2025 de sleutels om muziek te ontsleutelen aan nieuwere accounts op externe
+# speakers zoals deze (librespot issue #1649); oudere accounts werken nog. Daar is geen oplossing voor.
+SLEUTEL_GEWEIGERD = ("Spotify geeft dit account geen muziek voor externe speakers (dit geldt voor nieuwere "
+                     "Spotify-accounts). Speel de muziek gewoon af in Spotify en laat LumiBeat meeluisteren via "
+                     "Geluidskaart: Luisteren aan.")
+
+
 def lokaal_ip():
     """IPv4-adres van de netwerkkaart met de route naar buiten (het echte wifi/LAN), of None (geen route).
     Er wordt niets verstuurd: een UDP-socket 'verbinden' kiest alleen de route."""
@@ -358,6 +365,8 @@ class SpotifySpeaker:
             if (self.fout or "").startswith("Spotify kon dit nummer niet laden"):
                 self.fout = ""
         elif soort == "onbeschikbaar":
+            if self.fout == SLEUTEL_GEWEIGERD:
+                return
             # Spotify slaat het nummer over: de speaker kon het niet ophalen. De reden staat in het logboek.
             reden = next((r.split("]", 1)[-1].strip() for r in reversed(self.logboek)
                           if " WARN " in r or " ERROR " in r), "")
@@ -649,4 +658,8 @@ class SpotifySpeaker:
         for regel in iter(proc.stderr.readline, b""):
             regel = regel.decode("utf-8", "replace").rstrip()
             self.logboek.append(regel)
+            if "error audio key" in regel or "audio key error" in regel:
+                if self.fout != SLEUTEL_GEWEIGERD:
+                    self.fout = SLEUTEL_GEWEIGERD
+                    self.status_bijwerken()
             print("[speaker]", regel, flush=True)        # ook in het logbestand: nodig om problemen te vinden
