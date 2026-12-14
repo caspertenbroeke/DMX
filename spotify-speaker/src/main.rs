@@ -241,20 +241,29 @@ async fn main() {
     let mut credentials: Option<Credentials> = cache.as_ref().and_then(Cache::credentials);
 
     // als speaker op het netwerk verschijnen (zoals Sonos)
-    let mut discovery = match librespot_discovery::find(None).and_then(|backend| {
-        Discovery::builder(device_id.clone(), session_config.client_id.clone())
-            .name(naam.clone())
-            .device_type(DeviceType::Speaker)
-            .port(poort)
-            .zeroconf_backend(backend)
-            .launch()
-    }) {
-        Ok(d) => Some(d),
-        Err(e) => {
-            log::error!("Discovery is unavailable: {e}");
-            None
+    // eerst Bonjour van het systeem (alleen op macOS meegebouwd), anders de eigen mDNS-zender
+    let mut discovery = None;
+    for soort in ["dns-sd", "libmdns"] {
+        let poging = librespot_discovery::find(Some(soort)).and_then(|backend| {
+            Discovery::builder(device_id.clone(), session_config.client_id.clone())
+                .name(naam.clone())
+                .device_type(DeviceType::Speaker)
+                .port(poort)
+                .zeroconf_backend(backend)
+                .launch()
+        });
+        match poging {
+            Ok(d) => {
+                log::info!("Zichtbaar in Spotify via {soort}");
+                discovery = Some(d);
+                break;
+            }
+            Err(e) => log::info!("Discovery via {soort} niet beschikbaar: {e}"),
         }
-    };
+    }
+    if discovery.is_none() {
+        log::error!("Discovery is unavailable");
+    }
     if discovery.is_none() && credentials.is_none() {
         log::error!("Discovery is unavailable and no credentials provided. Authentication is not possible.");
         std::process::exit(1);

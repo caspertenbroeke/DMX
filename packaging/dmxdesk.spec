@@ -55,7 +55,9 @@ if IS_MAC:
             "NSMicrophoneUsageDescription": "LumiBeat luistert naar de muziek om de lichtshow op de beat te laten lopen.",
             "NSLocalNetworkUsageDescription": "LumiBeat stuurt licht via het netwerk (Art-Net/sACN), laat je telefoon "
                                               "meebedienen en verschijnt in Spotify als speaker.",
-            "NSBonjourServices": ["_spotify-connect._tcp"],
+            "NSBonjourServices": ["_spotify-connect._tcp", "_os2l._tcp"],
             "LSApplicationCategoryType": "public.app-category.music",
+            # geen App Nap: anders remt macOS de app op de achtergrond af en hapert/stopt de Spotify-muziek
+            "NSAppSleepDisabled": True,
         },
     )

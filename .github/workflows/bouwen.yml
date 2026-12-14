@@ -68,6 +68,21 @@ jobs:
         shell: bash
         working-directory: spotify-speaker
         run: cargo build --release --locked
+      # Echte Mac-test: verschijnt de speaker via Bonjour (dns-sd) en beantwoordt hij Spotify's vraag?
+      - name: Spotify-speaker zichtbaar in het netwerk (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          (sleep 30 | spotify-speaker/target/release/dmxdesk-spotify --name LumiBeatCI --zeroconf-port 5899 \
+            --cache "$RUNNER_TEMP/spc" > /dev/null 2> speaker.log) &
+          sleep 5
+          dns-sd -B _spotify-connect._tcp local. > bonjour.txt 2>&1 &
+          DS=$!; sleep 6; kill $DS || true
+          curl -s --max-time 5 "http://127.0.0.1:5899/?action=getInfo" > info.json || true
+          echo "--- speaker.log"; cat speaker.log; echo "--- bonjour"; cat bonjour.txt; echo "--- getInfo"; head -c 400 info.json; echo
+          grep -q "via dns-sd" speaker.log
+          grep -q LumiBeatCI bonjour.txt
+          grep -q LumiBeatCI info.json
       - name: App bouwen
         run: python packaging/bouw.py ${{ matrix.naam }}
       - name: App opstarten (moet lukken)
