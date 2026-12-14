@@ -22,6 +22,13 @@ Gevolg: de speaker verbindt wel, maar Spotify slaat elk nummer over (gezien bij 
    - **Nadelen:** pauze en volgende nummer reageren pas na de vertraging (anders dan bij de speaker), en het is niet bruikbaar voor DJ's (die moeten live horen; voor hen meeluisteren zonder vertraging, of Virtual DJ / Ableton Link).
    - **Voordeel:** het werkt met elke app (YouTube, Apple Music, Tidal enz.) en met elk Spotify-account.
    - **Volgorde:** testprogramma voor Windows route A → Mac process tap → één knop bij Geluid → Windows route A of B.
+   - **Eis van Casper: alles gaat automatisch.** Extra software mag, maar de gebruiker hoeft er zelf niets voor te doen.
+     - Mac 14.2+: niets nodig. Oudere Mac: LumiBeat installeert BlackHole zelf (GPL-3, mag mee). macOS vraagt daarbij eenmalig het wachtwoord; dat is niet te omzeilen.
+     - Windows route A: niets nodig (daarom eerst testen).
+     - Windows route B: de installer installeert een virtuele geluidskabel mee. De installer vraagt al om beheerdersrechten.
+       - VB-Cable meeleveren mag alleen met een licentie van VB-Audio (prijs uitzoeken).
+       - Alternatief: een open-source virtuele audiodriver, mits ondertekend (uitzoeken welke).
+     - Microsoft Store: daar mogen geen drivers geïnstalleerd worden, dus alleen route A.
 3. **Song-analyse los van Spotify maken:** Virtual DJ, Ableton Link, Pro DJ Link en eigen muziek worden belangrijker (zie hieronder).
 4. **Website en teksten:** eerlijk vermelden dat de Spotify-speaker alleen werkt met accounts die Spotify toelaat. Meeluisteren werkt altijd.
 5. **Volgen:** librespot PR #1869 en issue #1649 in de gaten houden.
