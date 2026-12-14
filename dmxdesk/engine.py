@@ -77,6 +77,14 @@ STANDAARD_FIXTURES = [
     fixture(8, "Rookmachine", "rook_1", 70, "Rook", 92, 92, strobe=False, effecten=dict(GEEN_EFFECTEN)),
 ]
 
+# Engelse namen voor wat de app zelf aanmaakt (lampen, groepen, scènes), als de app in het Engels staat
+NAMEN_EN = {"Rookmachine": "Smoke machine", "Rook": "Smoke", "Overig": "Other", "Lijn": "Line", "Bal": "Ball",
+            "Mijn show": "My show", "Rook (continu)": "Smoke (continuous)",
+            "Bal wit": "Ball white", "Bal snel rood": "Ball fast red", "Bal kleurwissel": "Ball colour change",
+            "Schot →": "Shot →", "Schot ←": "Shot ←", "Twee ballen": "Two balls", "Bal regenboog": "Ball rainbow",
+            "Bal knal": "Ball blast"}
+
+
 STANDAARD_SHOW = {
     "bpm": 128.0,
     "master": 100,
@@ -293,15 +301,20 @@ class Engine:
 
     # ------------------------------------------------------------ opslag
     def standaard(self):
+        en = (paden.installer_taal() or paden.systeem_taal() or "nl") == "en"
+        fixtures = copy.deepcopy(STANDAARD_FIXTURES)
+        if en:
+            for f in fixtures:
+                f["naam"], f["groep"] = NAMEN_EN.get(f["naam"], f["naam"]), NAMEN_EN.get(f["groep"], f["groep"])
         return {
             "versie": 4,
-            "naam": "Mijn show",
+            "naam": NAMEN_EN["Mijn show"] if en else "Mijn show",
             "show": copy.deepcopy(STANDAARD_SHOW),
-            "fixtures": copy.deepcopy(STANDAARD_FIXTURES),
+            "fixtures": fixtures,
             "profielen": copy.deepcopy(STANDAARD_PROFIELEN),
             "scenes": {},
             "cuelijsten": {},
-            "faders": [{"id": 1, "naam": "Rook (continu)", "functie": "smoke", "fixtures": [], "waarde": 0}],
+            "faders": [{"id": 1, "naam": NAMEN_EN["Rook (continu)"] if en else "Rook (continu)", "functie": "smoke", "fixtures": [], "waarde": 0}],
             "uitgangen": [{"id": 1, "naam": "USB-DMX", "soort": "usb", "universe": 1, "poort": "auto", "aan": True}],
             "audio": {"aan": False, "apparaat": None},
             "spotify": copy.deepcopy(STANDAARD_SPOTIFY),
@@ -756,7 +769,7 @@ class Engine:
                     continue
                 n = len(prof["kanalen"])
                 soort = prof.get("soort", "overig")
-                groep = (str(regel.get("groep") or "").strip() or self.SOORT_GROEP.get(soort, "Overig"))[:30]
+                groep = (str(regel.get("groep") or "").strip() or self.naam(self.SOORT_GROEP.get(soort, "Overig")))[:30]
                 geen = soort in ("rook", "laser")
                 for k in range(aantal):
                     while True:                       # volgende vrije plek (overslaan wat al bezet is)
@@ -785,6 +798,10 @@ class Engine:
                 show["lagen"] = {}
         self.zet_fixtures(bestaand + nieuw)
         return lijst
+
+    def naam(self, nl):
+        """Naam die de app zelf aanmaakt, in de taal van het scherm."""
+        return NAMEN_EN.get(nl, nl) if self.taal() == "en" else nl
 
     def taal(self):
         """Taal van het scherm: wat bij Instellingen gekozen is, anders die van de installer, anders Nederlands."""
@@ -1159,6 +1176,7 @@ class Engine:
             beweging = copy.deepcopy(self.data["show"]["beweging"])
             namen = []
             for naam, modus, snelheid, staart, kleur, palet in self.BAL_CUES:
+                naam = self.naam(naam)
                 laag = {"eigen": True,
                         "intensiteit": {"modus": modus, "snelheid": snelheid, "lengte": 1, "staart": staart},
                         # bij 'wissel': elke keer dat de bal de lijn over is een andere kleur
@@ -1167,7 +1185,7 @@ class Engine:
                 self.data["scenes"][naam] = {"effecten": {"lagen": {groep: laag}}, "vast": {}, "fade": 0.0,
                                              "kleur": palet[0]}
                 namen.append(naam)
-            self.data["cuelijsten"]["Bal"] = {
+            self.data["cuelijsten"][self.naam("Bal")] = {
                 "stappen": [{"scene": n, "duur": float(beats), "fade": 0.0} for n in namen],
                 "eenheid": "beats", "herhalen": True}
             self.data["scenes"] = self.schone_scenes(self.data["scenes"])
@@ -1175,10 +1193,10 @@ class Engine:
             self.gewijzigd()
             return groep, namen
 
-    def voeg_lijn_toe(self, aantal, profiel, groep="Lijn", y=50):
+    def voeg_lijn_toe(self, aantal, profiel, groep=None, y=50):
         """`aantal` lampen in een lijn dwars over het podium (links → rechts), op vrije adressen achter elkaar."""
         aantal = int(_getal(aantal, 20, 2, 64, int))
-        groep = str(groep or "Lijn").strip()[:30] or "Lijn"
+        groep = str(groep or "").strip()[:30] or self.naam("Lijn")
         with self.lock:
             prof = self.data["profielen"].get(profiel)
             if prof is None:

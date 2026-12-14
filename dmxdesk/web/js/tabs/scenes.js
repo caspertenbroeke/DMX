@@ -1,6 +1,7 @@
 // Scènes en cuelijsten: beheren, hernoemen, volgorde, overvloeitijd; cuelijsten die op de beat door scènes lopen.
 import { K, api, doe, esc, $, kloon, vraag, invoer, toast, dialoog, laadState } from '../kern.js';
 import { kiesLaag } from './effecten.js';
+import { huidigeTaal } from '../taal.js';
 
 let C = null, cueKeuze = null;     // bewerkbare kopie van de cuelijsten
 
@@ -78,10 +79,10 @@ function balCues() {
   const tel = {};
   K.S.fixtures.filter(f => f.effecten?.intensiteit !== false).forEach(f => { const g = f.groep || 'Overig'; tel[g] = (tel[g] || 0) + 1; });
   const groepen = Object.entries(tel).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]);
-  const voorkeur = (groepen.find(([g]) => /lijn/i.test(g)) || groepen[0] || [''])[0];
+  const voorkeur = (groepen.find(([g]) => /lijn|line/i.test(g)) || groepen[0] || [''])[0];
   const profielen = Object.entries(K.S.profielen).filter(([, p]) => ['par', 'dimmer', 'bar', 'strobe'].includes(p.soort) || p.kanalen.length <= 8)
     .map(([id, p]) => [id, p.naam || id]);
-  const nieuw = !groepen.some(([g, n]) => /lijn/i.test(g) && n >= 8);
+  const nieuw = !groepen.some(([g, n]) => /lijn|line/i.test(g) && n >= 8);
   dialoog({
     titel: '🏐 Bal-cues maken',
     html: `<p class="hint">Een felle bal vliegt door een lijn lampen: heen en weer, eroverheen geschoten, twee ballen die elkaar
@@ -93,7 +94,7 @@ function balCues() {
         <div class="rij"><label>Aantal lampen</label><input id="balAantal" type="number" min="2" max="64" value="20" style="width:90px"></div>
         <div class="rij"><label>Soort lamp</label><select id="balProfiel">${profielen.map(([id, n]) =>
           `<option value="${esc(id)}" ${id === 'drgb_4' ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
-        <div class="rij"><label>Groepnaam</label><input id="balGroepNaam" value="Lijn" style="width:140px"></div>
+        <div class="rij"><label>Groepnaam</label><input id="balGroepNaam" value="${huidigeTaal() === 'en' ? 'Line' : 'Lijn'}" style="width:140px"></div>
         <p class="hint">Ze krijgen vrije adressen achter elkaar (dat zie je daarna in de Patch) en komen op een rij op het Podium.</p>
       </div>
       <div class="rij" id="balBestaand" ${nieuw ? 'hidden' : ''}><label>Groep (de lijn)</label><select id="balGroep">${groepen.map(([g, n]) =>
@@ -108,7 +109,7 @@ function balCues() {
         let groep = $('#balGroep', d.el)?.value;
         if ($('#balNieuw', d.el).checked) {
           const r = await api('/api/lijn', { aantal: Number($('#balAantal', d.el).value), profiel: $('#balProfiel', d.el).value,
-            groep: $('#balGroepNaam', d.el).value.trim() || 'Lijn' });
+            groep: $('#balGroepNaam', d.el).value.trim() || undefined });
           groep = r.groep;
           toast(`${$('#balAantal', d.el).value} lampen toegevoegd in groep ${r.groep}: universe ${r.universe}, adres ${r.adres}–${r.adres + r.kanalen - 1}`);
         }

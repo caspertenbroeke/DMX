@@ -120,7 +120,7 @@ export const EXACT = {
   'Patroon / gobo': 'Pattern / gobo', 'Patroongroep': 'Pattern group', 'Pincode': 'PIN', 'Podium': 'Stage', 'Poort': 'Port', 'Poorten opnieuw zoeken': 'Search ports again', 'Prisma': 'Prism',
   'Profiel': 'Profile', 'Profielen': 'Profiles', 'Profielen opgeslagen': 'Profiles saved', 'Programma-snelheid': 'Program speed', 'Puls': 'Pulse', 'Random': 'Random',
   'R (vasthouden)': 'R (hold)', 'S (vasthouden)': 'S (hold)', 'W (vasthouden)': 'W (hold)', 'ROOK': 'SMOKE', 'Regenboog': 'Rainbow', 'Regenboog-stappen': 'Rainbow steps',
-  'Reset / onderhoud': 'Reset / maintenance', 'Rood': 'Red', 'rood': 'red', 'Rook (continu)': 'Smoke (continuous)', 'Rook / hazer': 'Smoke / hazer',
+  'Reset / onderhoud': 'Reset / maintenance', 'Rood': 'Red', 'rood': 'red', 'Rook': 'Smoke', 'Rook (continu)': 'Smoke (continuous)', 'Rook / hazer': 'Smoke / hazer',
   'Rookmachine / hazer': 'Smoke machine / hazer', 'Roze/paars': 'Pink/purple', 'Rustig': 'Calm', 'rustig': 'calm', 'SCÈNE LOS': 'RELEASE SCENE', 'SCÈNES': 'SCENES',
   'STROBE BIJ HARDE DROPS (AAN)': 'STROBE ON HARD DROPS (ON)', 'STROBE BIJ HARDE DROPS': 'STROBE ON HARD DROPS',
   'STROBE, ROOK en BLINDER werken zolang je drukt. DROP! = nu knallen.': 'STROBE, SMOKE and BLINDER work as long as you press. DROP! = blast now.',

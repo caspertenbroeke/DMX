@@ -347,7 +347,7 @@ class Handler(BaseHTTPRequestHandler):
             groep, namen = e.maak_bal_cues(body.get("groep") or None, body.get("beats", 16))
             return {"groep": groep, "scenes": namen, "cuelijst": "Bal"}
         elif pad == "/api/lijn":
-            return e.voeg_lijn_toe(body.get("aantal", 20), body.get("profiel"), body.get("groep") or "Lijn")
+            return e.voeg_lijn_toe(body.get("aantal", 20), body.get("profiel"), body.get("groep") or None)
         elif pad == "/api/scene":
             actie, naam = body.get("actie"), str(body.get("naam", ""))
             if actie == "opslaan":

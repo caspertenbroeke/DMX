@@ -163,3 +163,16 @@ def test_taal_kiezen_en_van_de_installer(tmp_path, monkeypatch):
     monkeypatch.undo()
     monkeypatch.setattr(paden, "pakket_map", lambda: str(tmp_path / "dmxdesk"))
     assert paden.installer_taal() == "en"
+
+
+def test_namen_die_de_app_maakt_volgen_de_taal(monkeypatch):
+    from dmxdesk import paden
+    monkeypatch.setattr(paden, "installer_taal", lambda: "en")
+    e = Engine(None)                                               # nieuwe show met de installer op Engels
+    namen = [f["naam"] for f in e.data["fixtures"]]
+    assert "Smoke machine" in namen and "Rookmachine" not in namen and e.data["naam"] == "My show"
+    e.voeg_lijn_toe(8, "drgb_4")
+    groep, scenes = e.maak_bal_cues()
+    assert groep == "Line" and "Ball white" in scenes and "Ball" in e.data["cuelijsten"]
+    e.zet_taal("nl")                                               # zelf gekozen taal gaat voor
+    assert e.naam("Bal wit") == "Bal wit"

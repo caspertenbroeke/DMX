@@ -37,7 +37,8 @@ const DEMO = ['Par 1', 'Par 2', 'Par 3', 'Par 4', 'Moving head 1', 'Moving head 
 const stuurMaster = afremmen(w => api('/api/show', { master: w }).catch(() => {}), 80);
 const lampTekst = () => { const n = K.S.fixtures.length;
   return `${n} lamp${n === 1 ? '' : 'en'} ingesteld${isDemo() ? ' (voorbeeld: nog niet jouw lampen)' : ''}.`; };
-const isDemo = () => K.S.fixtures.length === DEMO.length && K.S.fixtures.every((f, i) => f.naam === DEMO[i]);
+const DEMO_EN = { Rookmachine: 'Smoke machine' };
+const isDemo = () => K.S.fixtures.length === DEMO.length && K.S.fixtures.every((f, i) => f.naam === DEMO[i] || f.naam === DEMO_EN[DEMO[i]]);
 const sfeerNu = s => (s.energie.contrast ?? 70) < 50 ? 'rustig' : (s.energie.contrast ?? 70) < 85 ? 'normaal' : 'feest';
 const paletNu = s => { const p = JSON.stringify(s.auto.palet || null); return (PALETTEN.find(([, , c]) => JSON.stringify(c) === p) || [''])[0]; };
 
