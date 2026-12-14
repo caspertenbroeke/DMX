@@ -37,10 +37,12 @@ jobs:
         include:
           - os: windows-latest
             naam: windows
-          # Mac met Apple-chip (M1 en nieuwer): de hoofdversie
+          # Mac met Apple-chip (M1 en nieuwer): de hoofdversie. GitHub heeft soms geen Mac vrij (beide soorten);
+          # dan gaat de release zonder die versie door en draai je de Mac-build later opnieuw.
           - os: macos-latest
             naam: macos
-          # Intel-Macs: GitHub heeft er steeds minder; lukt deze build niet, dan gaat de release gewoon door
+            optioneel: true
+          # Intel-Macs
           - os: macos-15-intel
             naam: macos-intel
             optioneel: true
