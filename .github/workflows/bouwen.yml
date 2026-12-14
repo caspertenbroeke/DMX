@@ -37,13 +37,17 @@ jobs:
         include:
           - os: windows-latest
             naam: windows
-          # (één Mac-versie: die werkt op Intel-Macs en via Rosetta ook op Apple-chips; voor de Apple-chip-machines
-          #  kreeg de build bij GitHub steeds geen computer toegewezen, en dan werd de release overgeslagen)
-          - os: macos-15-intel
+          # Mac met Apple-chip (M1 en nieuwer): de hoofdversie
+          - os: macos-latest
             naam: macos
+          # Intel-Macs: GitHub heeft er steeds minder; lukt deze build niet, dan gaat de release gewoon door
+          - os: macos-15-intel
+            naam: macos-intel
+            optioneel: true
           - os: ubuntu-22.04
             naam: linux-x64
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.optioneel == true }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,8 +66,8 @@ jobs:
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             spotify-speaker/target
-          key: speaker-${{ matrix.naam }}-${{ hashFiles('spotify-speaker/Cargo.lock', 'spotify-speaker/src/**') }}
-          restore-keys: speaker-${{ matrix.naam }}-
+          key: speaker-${{ matrix.os }}-${{ matrix.naam }}-${{ hashFiles('spotify-speaker/Cargo.lock', 'spotify-speaker/src/**') }}
+          restore-keys: speaker-${{ matrix.os }}-${{ matrix.naam }}-
       - name: Spotify-speaker bouwen
         shell: bash
         working-directory: spotify-speaker
@@ -120,7 +124,8 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # ook als de (optionele) Intel-Mac-build geen computer kreeg; niet als een andere build echt mislukt is
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.bouwen.result != 'failure' }}
     needs: bouwen
     runs-on: ubuntu-latest
     steps:

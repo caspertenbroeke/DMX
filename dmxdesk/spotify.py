@@ -355,6 +355,15 @@ class SpotifySpeaker:
                 self.verzoek, self.overgang, self.gelijk = v, vanzelf, None
         elif soort == "laden":
             self._markeer(pos=m.get("pos", 0))
+            if (self.fout or "").startswith("Spotify kon dit nummer niet laden"):
+                self.fout = ""
+        elif soort == "onbeschikbaar":
+            # Spotify slaat het nummer over: de speaker kon het niet ophalen. De reden staat in het logboek.
+            reden = next((r.split("]", 1)[-1].strip() for r in reversed(self.logboek)
+                          if " WARN " in r or " ERROR " in r), "")
+            self.fout = "Spotify kon dit nummer niet laden" + (f" ({reden[:160]})" if reden else "")
+            print("Spotify-speaker:", self.fout, flush=True)
+            self.status_bijwerken()
         elif soort == "gespoeld":
             self._gespoeld(m.get("pos", 0))
         elif soort == "einde":
@@ -638,4 +647,6 @@ class SpotifySpeaker:
 
     def _lees_logboek(self, proc):
         for regel in iter(proc.stderr.readline, b""):
-            self.logboek.append(regel.decode("utf-8", "replace").rstrip())
+            regel = regel.decode("utf-8", "replace").rstrip()
+            self.logboek.append(regel)
+            print("[speaker]", regel, flush=True)        # ook in het logbestand: nodig om problemen te vinden

@@ -297,9 +297,11 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
     <span data-nl>Downloaden</span><span data-en>Download</span></a>
   <div class="os">
     <a id="dl-windows" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Windows</b><small>Windows 10 / 11</small><small class="v"></small></a>
-    <a id="dl-mac" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>macOS</b><small data-nl>Intel en Apple-chip</small><small data-en>Intel and Apple silicon</small><small class="v"></small></a>
+    <a id="dl-mac" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>macOS</b><small data-nl>Apple-chip (M1 en nieuwer)</small><small data-en>Apple silicon (M1 and newer)</small><small class="v"></small></a>
     <a id="dl-linux" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Linux</b><small>x86-64 · .tar.gz</small><small class="v"></small></a>
   </div>
+  <p class="melding" id="macIntel" hidden><span data-nl>Oudere Mac met een Intel-chip?</span><span data-en>Older Mac with an Intel chip?</span>
+    <a id="dl-mac-intel" href="https://github.com/caspertenbroeke/DMX/releases/latest"><span data-nl>Download de Intel-versie</span><span data-en>Download the Intel version</span></a></p>
   <p class="melding" data-nl>Krijg je een waarschuwing dat de app onbekend is? Op Windows: "Meer info" en dan "Toch uitvoeren". Op Mac: open de app één keer, ga dan naar Systeeminstellingen → Privacy en beveiliging en klik onderaan op "Open toch".</p>
   <p class="melding" data-nl>Verwijderen: Windows → Instellingen → Apps → LumiBeat → Verwijderen. Mac: sleep LumiBeat uit Apps naar de prullenmand. Linux: verwijder de map. · <a href="code-signing.html">Code signing policy</a></p>
   <p class="melding" data-nl>Code signing voor Windows: free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
@@ -426,7 +428,7 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => r.ok ? r
   const zoek = re => (rel.assets.find(a => re.test(a.name)) || {}).browser_download_url;
   const links = {
     windows: zoek(/installer\.exe$/i) || zoek(/windows.*\.zip$/i),
-    mac: zoek(/\.dmg$/i),
+    mac: zoek(/macos\.dmg$/i) || zoek(/\.dmg$/i),
     linux: zoek(/linux.*\.tar\.gz$/i),
   };
   const versie = (rel.tag_name || '').replace(/^v/, '');
@@ -436,6 +438,8 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => r.ok ? r
     a.querySelector('.v').textContent = 'v' + versie;
   }
   if (os && links[os]) document.getElementById('hoofdDownload').href = links[os];
+  const intel = zoek(/macos-intel\.dmg$/i);
+  if (intel) { document.getElementById('dl-mac-intel').href = intel; document.getElementById('macIntel').hidden = false; }
 }).catch(() => {});
 </script>
 <script data-goatcounter="https://lumibeat.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

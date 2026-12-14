@@ -206,11 +206,12 @@ function sceneBalk(st) {
   const cue = st.cue && !st.cue.pauze ? st.cue : null;
   const html = st.scene && K.S.scenes[st.scene] ? `<div class="blok scenebalk">
       <b>🎬 Scène "${esc(st.scene)}" is geladen.</b>
-      <span class="hint">Deze scène gaat vóór: ${(() => { const sc = K.S.scenes[st.scene].effecten || {}, l = Object.keys(sc.lagen || {});
-          return Object.keys(sc).some(k => k !== 'lagen') ? 'de auto-show verandert niets' : l.length ? `de auto-show blijft van <b>${l.map(esc).join(', ')}</b> af en doet de rest`
-            : 'de auto-show gaat gewoon door'; })()}, tot je hem loslaat.
-        Pas hieronder kleur, patroon of snelheid aan${laag ? ` (laag <b>${esc(laag)}</b>)` : ''} en klik op Bewaren.
-        ${cue ? `De cuelijst "${esc(cue.lijst)}" loopt nog en gaat zo naar de volgende scène: pauzeer hem eerst.` : ''}</span>
+      <span class="hint">${(() => { const sc = K.S.scenes[st.scene].effecten || {}, l = Object.keys(sc.lagen || {});
+          return Object.keys(sc).some(k => k !== 'lagen') ? '<span>Deze scène gaat vóór: de auto-show verandert niets, tot je hem loslaat.</span>'
+            : l.length ? `<span>Deze scène gaat vóór, tot je hem loslaat. De auto-show blijft af van:</span> <b>${l.map(esc).join(', ')}</b>.`
+            : '<span>Deze scène gaat vóór: de auto-show gaat gewoon door, tot je hem loslaat.</span>'; })()}
+        <span>Pas hieronder kleur, patroon of snelheid aan en klik op Bewaren.</span>${laag ? ` <span>Laag:</span> <b>${esc(laag)}</b>.` : ''}
+        ${cue ? `<span>De cuelijst "${esc(cue.lijst)}" loopt nog en gaat zo naar de volgende scène: pauzeer hem eerst.</span>` : ''}</span>
       <span class="vul"></span>
       ${cue ? '<button id="efCuePauze">⏸ Cuelijst pauzeren</button>' : ''}
       <button id="efSceneLos">Loslaten</button>
