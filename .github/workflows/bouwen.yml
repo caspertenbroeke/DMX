@@ -140,6 +140,7 @@ jobs:
         with:
           files: downloads/*
           generate_release_notes: true
+          append_body: true          # release-notes die al bij de release staan, blijven staan
           body: |
             Download the app for your computer below, or via https://lumibeat.nl
             Code signing policy: https://lumibeat.nl/code-signing.html
