@@ -1,5 +1,18 @@
 # Plannen volgende release
 
+## Twee modi, automatisch gekozen (de basis voor alles hieronder)
+
+LumiBeat is er voor beide groepen gebruikers en kiest zelf:
+
+| Situatie | Modus | Herkenning |
+|---|---|---|
+| Spotify, Apple Music, YouTube enz. op de computer (thuis, feest, tent) | **Vertraagd:** LumiBeat hoort de muziek eerst en speelt hem een paar seconden later af. Het licht weet vooraf wat er komt. | Er speelt muziek in een app op de computer |
+| DJ met Virtual DJ, rekordbox, Traktor, CDJ's | **Live, niet vertraagd:** beat via OS2L, Ableton Link of Pro DJ Link. Vooruitkijken via de song-analyse van het nummer dat op het deck staat. | Er is een DJ-koppeling verbonden |
+
+- Automatisch: zodra er een DJ-koppeling is, gaat LumiBeat naar live. Valt die weg, dan terug naar vertraagd of meeluisteren.
+- Bij Geluid zelf vast te zetten.
+- De Spotify-speaker blijft bestaan voor accounts die Spotify nog toelaat, maar is geen basis meer.
+
 ## ⚠️ Spotify-speaker werkt niet voor nieuwere Spotify-accounts (hoogste prioriteit)
 
 Spotify geeft sinds 2024/2025 nieuwere accounts geen sleutels meer om muziek te ontsleutelen op externe speakers zoals de onze (librespot). Het gaat om alle versies van librespot, en er is geen oplossing of workaround bekend (librespot issue #1649). Spotify zegt dat deze apparaten worden uitgefaseerd: alleen accounts die het afgelopen jaar zo'n speaker gebruikten, werken nog. Oudere accounts (zoals dat van Casper) werken voorlopig nog, maar dat kan ook stoppen.
