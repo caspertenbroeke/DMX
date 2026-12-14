@@ -170,6 +170,7 @@ footer a:hover{color:var(--tekst)}
 
 html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
 @media (max-width:760px){nav .menu{display:none}nav .knop.klein{display:none}}
+.melding.let-op{color:var(--tekst);border:1px solid var(--lijn2);border-radius:12px;padding:14px 18px;max-width:720px}
 </style>
 </head>
 <body>
@@ -300,6 +301,8 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
     <a id="dl-mac" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>macOS</b><small data-nl>Apple-chip (M1 en nieuwer)</small><small data-en>Apple silicon (M1 and newer)</small><small class="v"></small></a>
     <a id="dl-linux" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Linux</b><small>x86-64 · .tar.gz</small><small class="v"></small></a>
   </div>
+  <p class="melding let-op" data-nl><b>Let op, Spotify-speaker:</b> Spotify laat nieuwere Spotify-accounts op dit moment niet toe op externe speakers zoals die van LumiBeat. LumiBeat verbindt dan wel, maar slaat elk nummer over. Speel de muziek dan gewoon af in Spotify en laat LumiBeat meeluisteren. <a href="#spotify-werkt-niet">Meer uitleg</a></p>
+  <p class="melding let-op" data-en><b>Note, Spotify speaker:</b> Spotify currently doesn't allow newer Spotify accounts on external speakers like LumiBeat's. LumiBeat connects, but skips every track. In that case, just play the music in Spotify and let LumiBeat listen along. <a href="#spotify-werkt-niet">More info</a></p>
   <p class="melding" id="macIntel" hidden><span data-nl>Oudere Mac met een Intel-chip?</span><span data-en>Older Mac with an Intel chip?</span>
     <a id="dl-mac-intel" href="https://github.com/caspertenbroeke/DMX/releases/latest"><span data-nl>Download de Intel-versie</span><span data-en>Download the Intel version</span></a></p>
   <p class="melding" data-nl>Krijg je een waarschuwing dat de app onbekend is? Op Windows: "Meer info" en dan "Toch uitvoeren". Op Mac: open de app één keer, ga dan naar Systeeminstellingen → Privacy en beveiliging en klik onderaan op "Open toch".</p>
@@ -324,6 +327,11 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
     <details><summary><span data-nl>Heb ik Spotify Premium nodig?</span><span data-en>Do I need Spotify Premium?</span></summary>
       <p data-nl>Alleen voor de Spotify-speaker, want zo werkt Spotify Connect. Zonder Premium luistert LumiBeat mee via de microfoon.</p>
       <p data-en>Only for the Spotify speaker, since that's how Spotify Connect works. Without Premium, LumiBeat listens through the microphone.</p></details>
+    <details id="spotify-werkt-niet"><summary><span data-nl>De Spotify-speaker slaat elk nummer over. Wat nu?</span><span data-en>The Spotify speaker skips every track. What now?</span></summary>
+      <p data-nl>Dat ligt aan Spotify, niet aan je computer. Sinds 2024/2025 geeft Spotify nieuwere accounts geen toegang meer tot externe speakers zoals die van LumiBeat. Oudere accounts werken nog wel. LumiBeat verbindt dan wel, maar Spotify slaat elk nummer na een paar seconden over. Er is op dit moment geen oplossing via de speaker.</p>
+      <p data-nl><b>Wat wel werkt:</b> speel de muziek gewoon af in de Spotify-app op je computer en zet in LumiBeat bij Geluid → Geluidskaart <b>Luisteren aan</b>. Kies op Windows een apparaat met [Loopback] of Stereomix. Op de Mac heb je daarvoor nu nog het gratis programma <a href="https://existential.audio/blackhole/">BlackHole</a> nodig. We werken aan een versie waarin dit met één knop kan, zonder extra programma's, voor elke muziek-app.</p>
+      <p data-en>That's on Spotify's side, not your computer. Since 2024/2025, Spotify no longer gives newer accounts access to external speakers like LumiBeat's. Older accounts still work. LumiBeat connects, but Spotify skips every track after a few seconds. There is currently no fix through the speaker.</p>
+      <p data-en><b>What does work:</b> just play the music in the Spotify app on your computer and in LumiBeat turn on <b>Listening</b> under Sound → Sound card. On Windows choose a device with [Loopback] or Stereo Mix. On a Mac you currently need the free tool <a href="https://existential.audio/blackhole/">BlackHole</a>. We're working on a version where this takes one click, with no extra software, for any music app.</p></details>
     <details><summary><span data-nl>Welke lampen werken?</span><span data-en>Which lights work?</span></summary>
       <p data-nl>Elke lamp met een DMX-ingang: pars, LED-bars, movingheads, strobes, lasers en rookmachines. Profielen zitten erin, of je maakt ze zelf.</p>
       <p data-en>Any light with a DMX input: pars, LED bars, moving heads, strobes, lasers and smoke machines. Profiles are included, or make your own.</p></details>
@@ -441,6 +449,9 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => r.ok ? r
   const intel = zoek(/macos-intel\.dmg$/i);
   if (intel) { document.getElementById('dl-mac-intel').href = intel; document.getElementById('macIntel').hidden = false; }
 }).catch(() => {});
+// link naar een vraag (bijv. #spotify-werkt-niet): die vraag openklappen
+const openVraag = () => { const d = document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') d.open = true; };
+addEventListener('hashchange', openVraag); openVraag();
 </script>
 <script data-goatcounter="https://lumibeat.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
