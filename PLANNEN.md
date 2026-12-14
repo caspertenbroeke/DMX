@@ -120,6 +120,33 @@ Doel: elk DJ-programma en elke DJ-set werkt. Zo goed als het programma toelaat, 
 - Een rij bij Geluid: **"Gevonden: Traktor via Ableton Link ✓"**, of "geen DJ-programma gevonden, ik luister mee via de microfoon".
 - Werken er twee bronnen tegelijk, dan wint de beste. Valt de koppeling weg, dan schakelt LumiBeat vanzelf terug naar meeluisteren, zonder dat het licht stopt.
 
+## Klaar voor professionele evenementen
+
+Doel: LumiBeat wordt een betrouwbare assistent op pro-events. Het is geen vervanger van een grandMA, maar een slimme aanvulling.
+
+### Rollen op een pro-event
+- **Hulp voor de lichttechnicus:** song-analyse en een aftelling naar de drop, terwijl hij zelf stuurt (zie Song-analyse).
+- **Automatische show** op een tweede stage, in een DJ-booth, een tent of een bar zonder lichtman.
+- **Naast de grote tafel:** LumiBeat stuurt een deel van de lampen via Art-Net of sACN, de technicus de rest.
+
+### Wat erbij moet
+| Onderwerp | Wat | Waarom |
+|---|---|---|
+| **Zekerheid** | Back-up laptop die automatisch overneemt; waakhond die de app herstart; duidelijke meldingen als de DMX, de koppeling of de audio wegvalt. Het licht stopt nooit. | Pro's accepteren geen uitval |
+| **sACN-prioriteit en merge** | Prioriteit per universe instellen (de grote tafel gaat voor), en HTP/LTP-merge met andere bronnen. | Veilig samenwerken met andere tafels |
+| **Grote setups** | Testen met veel universes en honderden lampen (prestaties, 40 fps houden). | Bewijzen dat het schaalt |
+| **GDTF-profielen** | GDTF-bestanden importeren, naast de Open Fixture Library. | Standaard bij pro-merken (Robe, Clay Paky, Martin enz.) |
+| **Timecode** | SMPTE/LTC en MIDI timecode (MTC) ontvangen, en cues aan een tijd koppelen. | Vooraf geprogrammeerde shows op vaste nummers |
+| **Pro DJ Link / Ableton Link** | Zie "Koppelen met alle DJ-programma's". | CDJ's staan in bijna elke club |
+| **Vertrouwen** | Ondertekende installer (SignPath, loopt al); een handleiding; eerste gebruikers op echte events, met foto's en reacties op de website. | Pro's kiezen wat bewezen is |
+
+### Volgorde
+1. Zekerheid en meldingen, plus sACN-prioriteit (klein, maar belangrijk voor vertrouwen).
+2. Pro DJ Link, samen met de song-analyse.
+3. GDTF-import.
+4. Testen met grote setups, dan timecode.
+5. Handleiding en gebruikersverhalen op de website.
+
 ## Nog open uit de bugjacht (lage prioriteit)
 - Een opbouw zet soms lampen aan die een scène op dim 0 heeft staan.
 - "Volgende" in de laatste 7 seconden van een nummer slaat er twee over.
