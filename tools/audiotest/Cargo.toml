@@ -1,0 +1,13 @@
+[package]
+name = "lumibeat-audiotest"
+version = "0.1.0"
+edition = "2021"
+description = "Test: kan LumiBeat het geluid van Spotify opvangen terwijl Spotify zelf stil staat? (Windows)"
+
+[dependencies]
+wasapi = "=0.28.0"
+windows = { version = "0.62", features = ["Win32_Media_Audio", "Win32_System_Com", "Win32_System_Diagnostics_ToolHelp", "Win32_Foundation"] }
+
+[profile.release]
+opt-level = 2
+strip = true

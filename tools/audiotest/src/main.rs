@@ -1,0 +1,174 @@
+//! Testprogramma voor LumiBeat (Windows, "route A").
+//!
+//! Vraag: kan LumiBeat het geluid van één app (Spotify) opvangen terwijl die app zelf stil staat in de
+//! volumemixer? Dan kan LumiBeat de muziek straks vertraagd zelf afspelen, zonder extra software.
+//!
+//! Het programma vangt drie keer 4 seconden het geluid van Spotify op:
+//!   1. gewoon (Spotify hoorbaar)
+//!   2. met Spotify gedempt (mute) in de volumemixer
+//!   3. met het volume van Spotify op 0
+//! en zet daarna alles terug zoals het was.
+
+use std::collections::VecDeque;
+use std::time::{Duration, Instant};
+
+use wasapi::{initialize_mta, AudioClient, Direction, SampleType, StreamMode, WaveFormat};
+use windows::core::Interface;
+use windows::Win32::Media::Audio::{
+    eConsole, eRender, IAudioSessionControl2, IAudioSessionManager2, IMMDeviceEnumerator, ISimpleAudioVolume,
+    MMDeviceEnumerator,
+};
+use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_ALL};
+use windows::Win32::System::Diagnostics::ToolHelp::{
+    CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
+};
+
+type Res<T> = Result<T, Box<dyn std::error::Error>>;
+
+/// Alle processen met deze naam: (pid, ouder-pid).
+fn processen(naam: &str) -> Vec<(u32, u32)> {
+    let mut uit = Vec::new();
+    unsafe {
+        let Ok(snap) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else { return uit };
+        let mut e = PROCESSENTRY32W { dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
+        let mut ok = Process32FirstW(snap, &mut e).is_ok();
+        while ok {
+            let len = e.szExeFile.iter().position(|&c| c == 0).unwrap_or(e.szExeFile.len());
+            let exe = String::from_utf16_lossy(&e.szExeFile[..len]);
+            if exe.eq_ignore_ascii_case(naam) {
+                uit.push((e.th32ProcessID, e.th32ParentProcessID));
+            }
+            ok = Process32NextW(snap, &mut e).is_ok();
+        }
+        let _ = windows::Win32::Foundation::CloseHandle(snap);
+    }
+    uit
+}
+
+/// De volumeregelaars (sessies) van deze processen op de standaard-luidspreker.
+fn sessies(pids: &[u32]) -> Res<Vec<ISimpleAudioVolume>> {
+    unsafe {
+        let enumerator: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+        let apparaat = enumerator.GetDefaultAudioEndpoint(eRender, eConsole)?;
+        let beheer: IAudioSessionManager2 = apparaat.Activate(CLSCTX_ALL, None)?;
+        let lijst = beheer.GetSessionEnumerator()?;
+        let mut uit = Vec::new();
+        for i in 0..lijst.GetCount()? {
+            let sessie = lijst.GetSession(i)?;
+            let s2: IAudioSessionControl2 = sessie.cast()?;
+            if pids.contains(&s2.GetProcessId().unwrap_or(0)) {
+                uit.push(sessie.cast::<ISimpleAudioVolume>()?);
+            }
+        }
+        Ok(uit)
+    }
+}
+
+/// Vang `sec` seconden het geluid van proces `pid` (met kinderen) op; geeft het gemiddelde niveau (RMS).
+fn opvangen(pid: u32, sec: f32) -> Res<f32> {
+    let formaat = WaveFormat::new(32, 32, SampleType::Float, 48000, 2, None);
+    let mut client = AudioClient::new_application_loopback_client(pid, true)?;
+    client.initialize_client(&formaat, Direction::Capture,
+        StreamMode::EventsShared { autoconvert: true, buffer_duration_hns: 0 }, None)?;
+    let gebeurtenis = client.set_get_eventhandle()?;
+    let opname = client.get_audiocaptureclient()?;
+    let mut rij: VecDeque<u8> = VecDeque::new();
+    let (mut som, mut n) = (0f64, 0u64);
+    client.start_stream()?;
+    let einde = Instant::now() + Duration::from_secs_f32(sec);
+    while Instant::now() < einde {
+        if opname.get_next_packet_size()?.unwrap_or(0) > 0 {
+            opname.read_from_device_to_deque(&mut rij)?;
+            while rij.len() >= 4 {
+                let b = [rij.pop_front().unwrap(), rij.pop_front().unwrap(), rij.pop_front().unwrap(), rij.pop_front().unwrap()];
+                let v = f32::from_le_bytes(b) as f64;
+                som += v * v;
+                n += 1;
+            }
+        }
+        let _ = gebeurtenis.wait_for_event(200);
+    }
+    client.stop_stream()?;
+    Ok(if n == 0 { 0.0 } else { (som / n as f64).sqrt() as f32 })
+}
+
+fn niveau(rms: f32) -> String {
+    if rms <= 0.0 { "stilte".into() } else { format!("{:.1} dB", 20.0 * rms.log10()) }
+}
+
+fn wacht_op_enter() {
+    println!("\nDruk op Enter om te sluiten.");
+    let _ = std::io::stdin().read_line(&mut String::new());
+}
+
+fn test() -> Res<()> {
+    println!("LumiBeat audiotest (route A)\n============================\n");
+    let _ = initialize_mta();
+    let spotify = processen("Spotify.exe");
+    if spotify.is_empty() {
+        println!("Spotify draait niet. Start Spotify, zet een nummer aan en start deze test opnieuw.");
+        return Ok(());
+    }
+    let pids: Vec<u32> = spotify.iter().map(|p| p.0).collect();
+    // het hoofdproces: het Spotify-proces waarvan de ouder geen Spotify is
+    let hoofd = spotify.iter().find(|(_, ouder)| !pids.contains(ouder)).map(|p| p.0).unwrap_or(pids[0]);
+    println!("Spotify gevonden (proces {hoofd}, {} processen).", pids.len());
+
+    let regelaars = sessies(&pids)?;
+    if regelaars.is_empty() {
+        println!("Spotify staat niet in de volumemixer van de standaard-luidspreker.");
+        println!("Zet een nummer aan in Spotify (afspelen, niet pauzeren) en start de test opnieuw.");
+        return Ok(());
+    }
+    let oud: Vec<(bool, f32)> = regelaars.iter()
+        .map(|r| unsafe { (r.GetMute().map(|b| b.as_bool()).unwrap_or(false), r.GetMasterVolume().unwrap_or(1.0)) })
+        .collect();
+    let terugzetten = || unsafe {
+        for (r, (stil, vol)) in regelaars.iter().zip(&oud) {
+            let _ = r.SetMute(*stil, std::ptr::null());
+            let _ = r.SetMasterVolume(*vol, std::ptr::null());
+        }
+    };
+
+    println!("\nZorg dat Spotify nu muziek afspeelt. De test duurt ongeveer 15 seconden.\n");
+    std::thread::sleep(Duration::from_secs(2));
+
+    print!("1/3  Gewoon opvangen ............ ");
+    let a = opvangen(hoofd, 4.0)?;
+    println!("{}", niveau(a));
+
+    print!("2/3  Spotify gedempt (mute) ..... ");
+    unsafe { for r in &regelaars { let _ = r.SetMute(true, std::ptr::null()); } }
+    let b = opvangen(hoofd, 4.0);
+    terugzetten();
+    let b = b?;
+    println!("{}", niveau(b));
+
+    print!("3/3  Spotify-volume op 0 ........ ");
+    unsafe { for r in &regelaars { let _ = r.SetMasterVolume(0.0, std::ptr::null()); } }
+    let c = opvangen(hoofd, 4.0);
+    terugzetten();
+    let c = c?;
+    println!("{}", niveau(c));
+    println!("\n(Spotify staat weer zoals het was.)\n");
+
+    let hoorbaar = |x: f32| a > 0.0 && x > a * 0.5;
+    if a <= 0.001 {
+        println!("RESULTAAT: geen muziek opgevangen bij stap 1. Speelde Spotify wel? Probeer het opnieuw.");
+    } else if hoorbaar(b) || hoorbaar(c) {
+        println!("RESULTAAT: ROUTE A WERKT! LumiBeat kan Spotify opvangen terwijl Spotify zelf stil staat.");
+        println!("           (gedempt: {}, volume 0: {})", if hoorbaar(b) { "ja" } else { "nee" }, if hoorbaar(c) { "ja" } else { "nee" });
+    } else {
+        println!("RESULTAAT: route A werkt niet: als Spotify stil staat, vangt LumiBeat ook stilte op.");
+    }
+    println!("\nStuur dit hele venster (screenshot of kopie) naar Casper.");
+    Ok(())
+}
+
+fn main() {
+    if let Err(e) = test() {
+        println!("\nFOUT: {e}");
+        println!("Stuur dit venster (screenshot) naar Casper.");
+    }
+    wacht_op_enter();
+}
