@@ -62,7 +62,7 @@ Regels per soort lamp:
 
 ## Song-analyse (preview van het hele nummer)
 
-Idee van een Duitse lichttechnicus die zelf met Daslight stuurt. Hij kent de nummers niet en wil vooraf zien wat er komt.
+Idee van een Duitse lichttechnicus die zijn lampen zelf met de hand bestuurt (Daslight). Hij kent de nummers niet en wil op het scherm zien wanneer de opbouw en de drop komen, zodat hij op tijd klaarstaat. LumiBeat hoeft zijn lichttafel niet aan te sturen; het is alleen een visuele preview.
 
 ### Wat je ziet
 - **Energiegrafiek van het hele nummer**, met een lijn voor "nu" die meeloopt.
@@ -85,7 +85,6 @@ Kan Spotify niet (geen Premium, een DJ draait), dan is **Virtual DJ** de beste r
 
 ### Uitzoeken
 - Werkt de Network Control-plugin van Virtual DJ op de gratis versie, en kun je ermee vragen welk bestand op welk deck staat?
-- Kan Daslight beat- of drop-signalen van LumiBeat ontvangen (OS2L, MIDI of MIDI clock)? Dan kan hun lichttafel synchroon lopen.
 
 ## Nog open uit de bugjacht (lage prioriteit)
 - Een opbouw zet soms lampen aan die een scène op dim 0 heeft staan.
