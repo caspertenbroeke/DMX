@@ -31,6 +31,8 @@ from . import uitvoer as uitvoer_mod
 MAX_BODY = 32 * 1024 * 1024
 LIVE_FPS = 15
 LOKAAL = ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+# POST-endpoints die een lijst krijgen in plaats van een object (zie Handler.body)
+LIJST_PADEN = frozenset({"/api/fixtures", "/api/uitgangen", "/api/faders"})
 VRIJ_ZONDER_PIN = ("/api/login", "/api/info", "/api/taal")
 mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
@@ -141,12 +143,17 @@ class Handler(BaseHTTPRequestHandler):
                 return True
         return False
 
-    def body(self):
+    def body(self, pad=""):
         lengte = int(self.headers.get("Content-Length") or 0)
         if lengte < 0 or lengte > MAX_BODY:
             raise ValueError("Te groot")
         ruw = self.rfile.read(lengte) if lengte else b""
         data = json.loads(ruw or b"{}")
+        if pad in LIJST_PADEN:
+            # deze endpoints krijgen de hele lijst (lampen, uitgangen, faders): elk element een object
+            if not isinstance(data, list) or not all(isinstance(x, dict) for x in data):
+                raise ValueError("verwacht een lijst met objecten")
+            return data
         if not isinstance(data, dict):
             raise ValueError("verwacht een JSON-object")
         return data
@@ -286,7 +293,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if pad != "/api/login" and not self.ingelogd():      # (eerst de pincode, dan pas lezen)
                 return self.stuur(401, {"fout": "pincode nodig", "pin": True})
-            body = self.body()
+            body = self.body(pad)
             if pad == "/api/login":
                 return self.login(body)
             antwoord = self.api_post(pad, body)

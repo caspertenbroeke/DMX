@@ -73,3 +73,30 @@ def test_live_stream(server):
         regel = r.readline()
     d = json.loads(regel[len(b"data: "):])
     assert "s" in d and "v" in d and len(d["f"]) == 512
+
+
+def test_lijsten_opslaan_via_http(server):
+    """Issue #1: Uitgangen en Patch sturen een lijst; dat gaf 'verwacht een JSON-object'."""
+    basis, e = server
+    uitgangen = [{"id": 1, "naam": "USB-DMX", "soort": "usb", "universe": 1, "poort": "auto", "aan": True},
+                 {"id": 2, "naam": "Art-Net box", "soort": "artnet", "universe": 1, "ip": "192.168.1.50", "aan": True}]
+    code, antwoord = post(basis + "/api/uitgangen", uitgangen)
+    assert code == 200, antwoord
+    assert [u["soort"] for u in e.data["uitgangen"]] == ["usb", "artnet"]
+
+    fixtures = [dict(f) for f in e.data["fixtures"]]
+    fixtures[0]["naam"] = "Par links"
+    fixtures.append(dict(fixtures[1], id=99, naam="Nieuwe par", adres=200))
+    code, antwoord = post(basis + "/api/fixtures", fixtures)
+    assert code == 200, antwoord
+    namen = [f["naam"] for f in e.data["fixtures"]]
+    assert "Par links" in namen and "Nieuwe par" in namen
+
+    code, antwoord = post(basis + "/api/faders", [{"id": 1, "naam": "Rook", "functie": "smoke", "fixtures": [], "waarde": 30}])
+    assert code == 200, antwoord
+    assert e.data["faders"][0]["waarde"] == 30
+
+    # nog steeds streng: geen lijst, of een lijst met iets anders dan objecten → 400
+    assert post(basis + "/api/uitgangen", {"soort": "usb"})[0] == 400
+    assert post(basis + "/api/fixtures", [1, 2])[0] == 400
+    assert post(basis + "/api/show", [1])[0] == 400
