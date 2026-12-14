@@ -27,6 +27,7 @@ from . import audio as audio_mod
 from . import spotify as spotify_mod
 from . import midi as midi_mod
 from . import uitvoer as uitvoer_mod
+from .updates import is_store
 
 MAX_BODY = 32 * 1024 * 1024
 LIVE_FPS = 15
@@ -222,7 +223,9 @@ class Handler(BaseHTTPRequestHandler):
                 data = copy.deepcopy({k: e.data[k] for k in sleutels})
                 data["programmer"] = copy.deepcopy(e.programmer)
                 data["attributen"] = e.attribuut_overzicht()
-                data["instellingen"] = {"pin": bool(e.data["instellingen"].get("pin_hash"))}
+                data["instellingen"] = {"pin": bool(e.data["instellingen"].get("pin_hash")),
+                                        "update_check": e.data["instellingen"].get("update_check", True) is not False,
+                                        "store": is_store()}
             data["taal"] = e.taal()
             data.update(versie=VERSIE, functies=FUNCTIES, soorten=SOORTEN, modi=MODI, uitgang_soorten=UITGANG_SOORTEN,
                         status=e.status_info(), bibliotheek=a.bibliotheek.info(),
@@ -401,6 +404,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.stuur(200, e.zet_beweging(body.get("fixture"), body.get("waarden") or {}))
         elif pad == "/api/zoek":
             e.identificeer(body.get("fixture"), float(body.get("seconden") or 4))
+        elif pad == "/api/update":
+            # {"check": false} = niet meer naar nieuwe versies zoeken; {"negeer": "2.3.0"} = deze versie niet meer melden
+            with e.lock:
+                if "check" in body:
+                    e.data["instellingen"]["update_check"] = bool(body["check"])
+                if body.get("negeer"):
+                    e.data["instellingen"]["update_genegeerd"] = str(body["negeer"])[:20]
+                e.gewijzigd()
         elif pad == "/api/uitgangen":
             e.zet_uitgangen(body)
         elif pad == "/api/audio":

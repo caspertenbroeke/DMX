@@ -61,6 +61,18 @@ function kopState(S) {
   $('#showNaam').textContent = S.naam || '';
   document.title = `LumiBeat – ${S.naam || ''}`;
 }
+// balk bovenin bij een nieuwe versie (de server zoekt die op de achtergrond; zie dmxdesk/updates.py)
+let updateGetoond = null;
+function updateBalk(u) {
+  const balk = $('#updateBalk'), versie = u ? u.versie : null;
+  if (versie === updateGetoond) return;
+  updateGetoond = versie;
+  balk.hidden = !versie;
+  if (!versie) return;
+  $('#updateTekst').textContent = `LumiBeat ${versie} is beschikbaar —`;
+  $('#updateLink').href = u.url || 'https://lumibeat.nl';
+  $('#updateWeg').onclick = () => { balk.hidden = true; api('/api/update', { negeer: versie }).catch(() => {}); };
+}
 let beatInfo = { beat: 0, bpm: 120, t: 0 };
 function kopLive(L) {
   const s = L.s;
@@ -87,6 +99,7 @@ function kopLive(L) {
   const pr = $('#kProg'); pr.hidden = !s.programmer; pr.textContent = `Programmer: ${s.programmer}`;
   const holds = ['strobe', 'smoke', 'blinder'].filter(h => s[h]);
   const kh = $('#kHold'); kh.hidden = !holds.length; kh.textContent = holds.join(' + ').toUpperCase();
+  updateBalk(s.update);
   $('#kBlackout').classList.toggle('aan', !!s.blackout);
   $('#kFreeze').classList.toggle('blauw', true);
   $('#kFreeze').classList.toggle('aan', !!s.bevroren);

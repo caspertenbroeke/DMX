@@ -24,6 +24,7 @@ import webbrowser
 from . import NAAM, VERSIE, paden
 from .audio import AudioInvoer
 from .os2l import OS2L
+from .updates import UpdateCheck
 from .spotify import SpotifySpeaker
 from .bibliotheek import Bibliotheek
 from .engine import Engine, motor_lus, opslag_lus
@@ -170,6 +171,7 @@ def main(argv=None):
         threading.Thread(target=doel, args=(engine,), daemon=True, name=doel.__name__).start()
     uitvoer.bijwerken()
     audio.bijwerken()
+    UpdateCheck(engine).start()           # nieuwe versie? (achtergrond, start wacht er niet op)
     midi.bijwerken()
     if engine.data["spotify"]["aan"] is None:
         # eerste keer: in de desktop-app is LumiBeat meteen een Spotify-speaker; op de Pi (--server) doet raspotify dat

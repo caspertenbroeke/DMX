@@ -1,6 +1,11 @@
 // Engelse vertaling van het scherm (zie taal.js). Sleutel = de Nederlandse tekst zoals hij op het scherm staat.
 // patronen: {0}, {1}, ... staan voor namen en getallen die in de tekst zitten (die blijven zoals ze zijn).
 export const EXACT = {
+  'Updates': 'Updates',
+  'Melden aan': 'Notify on',
+  'Downloaden': 'Download',
+  'Niet meer melden voor deze versie': 'Don\'t notify me about this version again',
+  'Sluiten': 'Close',
   'Spotify geeft dit account geen muziek voor externe speakers (dit geldt voor nieuwere Spotify-accounts). Speel de muziek gewoon af in Spotify en laat LumiBeat meeluisteren via Geluidskaart: Luisteren aan.': 'Spotify does not give this account music for external speakers (this applies to newer Spotify accounts). Just play the music in Spotify and let LumiBeat listen along via Sound card: Listening on.',
   'pyserial ontbreekt (pip install pyserial)': 'pyserial is missing (pip install pyserial)',
   'Geluidskaart niet beschikbaar (sounddevice/PortAudio ontbreekt)': 'Sound card not available (sounddevice/PortAudio missing)',
@@ -301,6 +306,8 @@ export const EXACT = {
 };
 
 export const PATRONEN = [
+  ['LumiBeat {0} is beschikbaar —', 'LumiBeat {0} is available —'],
+  ['LumiBeat kijkt bij het starten (en daarna elke dag) bij GitHub of er een nieuwe versie is, en laat dat dan bovenin zien. Er wordt niets automatisch gedownload of geïnstalleerd. Versie nu: {0}.', 'When it starts (and then once a day), LumiBeat checks GitHub for a new version and shows it at the top. Nothing is downloaded or installed automatically. Current version: {0}.'],
   ['{0} is al in gebruik door een andere uitgang', '{0} is already used by another output'],
   ['geluidsapparaat \'{0}\' niet gevonden', 'sound device \'{0}\' not found'],
   ['MIDI-apparaat \'{0}\' niet gevonden', 'MIDI device \'{0}\' not found'],

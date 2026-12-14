@@ -79,6 +79,9 @@ def main():
         sys.exit("Eerst de app bouwen: python packaging/bouw.py windows")
     shutil.rmtree(LAYOUT, ignore_errors=True)
     shutil.copytree(APP, LAYOUT)
+    # vlag voor de app: dit is de Store-versie, dus niet zelf naar updates zoeken (de Store werkt de app bij)
+    with open(os.path.join(LAYOUT, "store.vlag"), "w", encoding="utf-8") as f:
+        f.write("Microsoft Store\n")
     assets = os.path.join(LAYOUT, "Assets")
     os.makedirs(assets, exist_ok=True)
     bron = os.path.join(HIER, "icoon.png")

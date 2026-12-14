@@ -91,6 +91,11 @@ function teken(el) {
       <p class="hint">${S.bibliotheek.aantal} lampen van ${S.bibliotheek.fabrikanten} merken, uit de
         <a href="https://open-fixture-library.org" target="_blank" rel="noopener">Open Fixture Library</a> (MIT-licentie)${S.bibliotheek.datum ? ', bijgewerkt ' + esc(S.bibliotheek.datum) : ''}.</p>
     </div>
+    ${S.instellingen.store ? '' : `<div class="blok"><h2>Updates</h2>
+      <p class="hint">LumiBeat kijkt bij het starten (en daarna elke dag) bij GitHub of er een nieuwe versie is, en laat dat dan bovenin zien.
+        Er wordt niets automatisch gedownload of geïnstalleerd. Versie nu: ${esc(S.versie)}.</p>
+      <div class="knoppen twee"><button data-update="1" class="${S.instellingen.update_check ? 'aan' : ''}">Melden aan</button>
+        <button data-update="0" class="${S.instellingen.update_check ? '' : 'aan'}">Uit</button></div></div>`}
     <div class="blok"><h2>LumiBeat steunen</h2>
       <p class="hint">LumiBeat is gratis en blijft gratis. Maakt hij je feest mooier? Trakteer de maker dan op een biertje.</p>
       <a class="knoplink primair" href="${DONEER}" target="_blank" rel="noopener">🍺 Trakteer op een biertje</a>
@@ -140,6 +145,7 @@ export default {
       const tk = e.target.closest('[data-taal]');
       if (tk) { await doe('/api/taal', { taal: tk.dataset.taal }); return laadState(true); }
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.update !== undefined) { await doe('/api/update', { check: b.dataset.update === '1' }); return laadState(true); }
       if (b.id === 'inExport') {
         try {
           const r = await fetch('/api/export'); const t = await r.text();
