@@ -60,6 +60,33 @@ Regels per soort lamp:
 2. Opbouwlijst.
 3. 3D-voorbeeld met live bundels. Three.js wordt meegeleverd, zodat het ook offline werkt.
 
+## Song-analyse (preview van het hele nummer)
+
+Idee van een Duitse lichttechnicus die zelf met Daslight stuurt. Hij kent de nummers niet en wil vooraf zien wat er komt.
+
+### Wat je ziet
+- **Energiegrafiek van het hele nummer**, met een lijn voor "nu" die meeloopt.
+- **Delen benoemd** (intro, opbouw, drop, break, outro), met een aftelling naar de volgende drop.
+- **Frase-raster** van 8, 16 en 32 maten: drops vallen bijna altijd op zo'n grens.
+- **Preview-modus zonder DMX:** alleen visualiseren, voor technici met een eigen lichttafel (Daslight, grandMA, Chamsys en dergelijke). Ook op een tweede scherm schermvullend, en op de telefoon.
+- **Bonus:** de auto-show weet dan precies waar de drops zitten.
+
+### Waar het nummer vandaan komt
+
+| Bron | Hoe LumiBeat het hele nummer kent | Vooraf? |
+|---|---|---|
+| **Spotify** (LumiBeat-speaker) | Nu 8 s vooruit. Uitzoeken of de speaker het hele nummer meteen kan ophalen en analyseren. | Ja, als dat lukt; anders 8 s |
+| **Virtual DJ** | OS2L geeft alleen BPM en beat. Daarom ook uitlezen welk bestand op welk deck geladen is (via de Network Control-plugin, of het "now playing"-bestand en de database van Virtual DJ). LumiBeat analyseert dat mp3/wav-bestand zelf vanaf de schijf. | **Ja**, zodra het nummer op een deck staat, dus ook het volgende nummer |
+| **rekordbox / Serato / Traktor** | Later. Ook daar staat het bestand op de schijf, en rekordbox heeft zelf al een frase-analyse. Uitzoeken hoe je ziet wat er geladen is. | Later |
+| **Eigen muziek in LumiBeat** (map of playlist afspelen) | Het bestand is er al | Ja |
+| **Microfoon / line-in** (DJ die we niet kunnen uitlezen) | Vooruitkijken kan niet. Wel: grafiek van de afgelopen minuut, plus het frase-raster als voorspelling ("drop waarschijnlijk over 12 s"). Later misschien nummerherkenning. | Alleen een voorspelling |
+
+Kan Spotify niet (geen Premium, een DJ draait), dan is **Virtual DJ** de beste route: daar zie je vooraf het hele nummer, en zelfs het volgende.
+
+### Uitzoeken
+- Werkt de Network Control-plugin van Virtual DJ op de gratis versie, en kun je ermee vragen welk bestand op welk deck staat?
+- Kan Daslight beat- of drop-signalen van LumiBeat ontvangen (OS2L, MIDI of MIDI clock)? Dan kan hun lichttafel synchroon lopen.
+
 ## Nog open uit de bugjacht (lage prioriteit)
 - Een opbouw zet soms lampen aan die een scène op dim 0 heeft staan.
 - "Volgende" in de laatste 7 seconden van een nummer slaat er twee over.
