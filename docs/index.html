@@ -3,12 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LumiBeat – light show on the beat</title>
-<meta name="description" content="LumiBeat drives your DMX lights automatically to the music. Free for Windows, Mac and Linux.">
-<meta property="og:title" content="LumiBeat">
-<meta property="og:description" content="Automatic light show on the beat. Free for Windows, Mac and Linux.">
+<title>LumiBeat – Free DMX Software: Automatic Light Show to Music</title>
+<meta name="description" content="Free DMX lighting software for Windows, Mac &amp; Linux. Your pars, moving heads and lasers follow the music automatically – via Spotify, Virtual DJ or a microphone.">
+<link rel="canonical" href="https://lumibeat.nl/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lumibeat.nl/">
+<meta property="og:site_name" content="LumiBeat">
+<meta property="og:title" content="LumiBeat – Free DMX Software: Automatic Light Show to Music">
+<meta property="og:description" content="Free DMX lighting software for Windows, Mac &amp; Linux. Your pars, moving heads and lasers follow the music automatically – via Spotify, Virtual DJ or a microphone.">
 <meta property="og:image" content="https://lumibeat.nl/img/live-en.jpg">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23111'/><circle cx='16' cy='16' r='7' fill='%23ffc400'/></svg>">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
@@ -394,7 +402,7 @@ function zetTaal(t, bewaar) {
   document.documentElement.lang = t;
   document.querySelectorAll('[data-taal]').forEach(b => b.classList.toggle('aan', b.dataset.taal === t));
   document.querySelectorAll('img[data-img]').forEach(i => { i.src = `img/${i.dataset.img}-${t}.jpg`; });
-  document.title = t === 'en' ? 'LumiBeat – light show on the beat' : 'LumiBeat – lichtshow op de beat';
+  document.title = t === 'en' ? 'LumiBeat – Free DMX Software: Automatic Light Show to Music' : 'LumiBeat – Gratis DMX-software: automatische lichtshow op muziek';
   if (bewaar) try { localStorage.setItem('lumibeat-taalkeuze', t); } catch (e) {}
 }
 // Standaard Engels; alleen als de bezoeker zelf op NL/EN klikt, onthouden we die keuze.
