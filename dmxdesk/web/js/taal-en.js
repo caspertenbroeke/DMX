@@ -1,6 +1,15 @@
 // Engelse vertaling van het scherm (zie taal.js). Sleutel = de Nederlandse tekst zoals hij op het scherm staat.
 // patronen: {0}, {1}, ... staan voor namen en getallen die in de tekst zitten (die blijven zoals ze zijn).
 export const EXACT = {
+  'AUTO-SHOW (AAN)': 'AUTO SHOW (ON)',
+  '(volgt het effect)': '(follows the effect)',
+  'Kanalen': 'Channels',
+  'Losse kanalen kun je instellen als alle gekozen lampen hetzelfde profiel hebben.': 'You can set individual channels when all selected lamps have the same profile.',
+  'Plek links→rechts / achter→voor': 'Position left→right / back→front',
+  'Belangrijk:': 'Important:',
+  'Via het netwerk naar een Art-Net-node. Leeg IP-adres = broadcast naar het hele netwerk. Art-Net-universes tellen vanaf 0.': 'Over the network to an Art-Net node. Empty IP address = broadcast to the whole network. Art-Net universes count from 0.',
+  'Via het netwerk (E1.31). Leeg IP-adres = multicast. sACN-universes tellen vanaf 1.': 'Over the network (E1.31). Empty IP address = multicast. sACN universes count from 1.',
+  'geen lampen': 'no lamps',
   'Max. bewegingssnelheid': 'Max. movement speed',
   'Max. bewegingssnelheid geldt voor alle moving heads: lager = rustiger, ook als het effect wisselt. 100 = geen grens.': 'Max. movement speed applies to all moving heads: lower = calmer, even when the effect changes. 100 = no limit.',
   'Het profiel': 'The profile',
@@ -313,6 +322,7 @@ export const EXACT = {
 };
 
 export const PATRONEN = [
+  ['Gebruikt door: {0}. Zet per kanaal wat het doet (zie de handleiding van de lamp).', 'Used by: {0|t}. Set what each channel does (see the lamp\'s manual).'],
   ['LumiBeat {0} is beschikbaar —', 'LumiBeat {0} is available —'],
   ['LumiBeat kijkt bij het starten (en daarna elke dag) bij GitHub of er een nieuwe versie is, en laat dat dan bovenin zien. Er wordt niets automatisch gedownload of geïnstalleerd. Versie nu: {0}.', 'When it starts (and then once a day), LumiBeat checks GitHub for a new version and shows it at the top. Nothing is downloaded or installed automatically. Current version: {0}.'],
   ['{0} is al in gebruik door een andere uitgang', '{0} is already used by another output'],
@@ -381,5 +391,5 @@ export const PATRONEN = [
 ];
 
 // woorden in teksten die verder niet vertaald zijn (bijv. namen van standaard-lamptypes)
-export const WOORDEN = { 'kanalen': 'channels', 'kanaal': 'channel', 'segmenten': 'segments', 'voorbeeld': 'example', 'animatielaser': 'animation laser',
+export const WOORDEN = { 'Generiek': 'Generic', 'Kanalen': 'Channels', 'kanalen': 'channels', 'kanaal': 'channel', 'segmenten': 'segments', 'voorbeeld': 'example', 'animatielaser': 'animation laser',
   'Rookmachine': 'Smoke machine', 'Strobe': 'Strobe' };
