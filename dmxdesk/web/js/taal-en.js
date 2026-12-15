@@ -1,6 +1,7 @@
 // Engelse vertaling van het scherm (zie taal.js). Sleutel = de Nederlandse tekst zoals hij op het scherm staat.
 // patronen: {0}, {1}, ... staan voor namen en getallen die in de tekst zitten (die blijven zoals ze zijn).
 export const EXACT = {
+  'Spotify geeft dit account geen muziek voor externe speakers (dit geldt voor nieuwere Spotify-accounts). Kies hieronder bij Muziek via: Spotify op deze computer. Dat werkt met elk account.': 'Spotify does not give this account music for external speakers (this applies to newer Spotify accounts). Below, under Music via, choose: Spotify on this computer. That works with any account.',
   'Spotify gevonden op deze computer, wacht op muziek': 'Spotify found on this computer, waiting for music',
   'Start Spotify op deze computer en speel een nummer af': 'Start Spotify on this computer and play a track',
   'Muziek via': 'Music via',

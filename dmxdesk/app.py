@@ -177,6 +177,9 @@ def main(argv=None):
         # eerste keer: in de desktop-app is LumiBeat meteen een Spotify-speaker; op de Pi (--server) doet raspotify dat
         with engine.lock:
             engine.data["spotify"]["aan"] = not args.server and spotify.beschikbaar()
+            if engine.data["spotify"]["aan"] and spotify.computer_beschikbaar():
+                # Windows: Spotify op deze computer opvangen werkt met elk Spotify-account (de speaker niet meer)
+                engine.data["spotify"]["bron"] = "computer"
             engine.gewijzigd()
     spotify.bijwerken()
     vdj.start()                       # Virtual DJ (OS2L): beat en knoppen van de DJ-software

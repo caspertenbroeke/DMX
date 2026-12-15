@@ -61,6 +61,8 @@ def speaker_pad():
 SLEUTEL_GEWEIGERD = ("Spotify geeft dit account geen muziek voor externe speakers (dit geldt voor nieuwere "
                      "Spotify-accounts). Speel de muziek gewoon af in Spotify en laat LumiBeat meeluisteren via "
                      "Geluidskaart: Luisteren aan.")
+SLEUTEL_GEWEIGERD_WINDOWS = ("Spotify geeft dit account geen muziek voor externe speakers (dit geldt voor nieuwere "
+                             "Spotify-accounts). Kies hieronder bij Muziek via: Spotify op deze computer. Dat werkt met elk account.")
 
 
 def lokaal_ip():
@@ -383,7 +385,7 @@ class SpotifySpeaker:
             if (self.fout or "").startswith("Spotify kon dit nummer niet laden"):
                 self.fout = ""
         elif soort == "onbeschikbaar":
-            if self.fout == SLEUTEL_GEWEIGERD:
+            if self.fout in (SLEUTEL_GEWEIGERD, SLEUTEL_GEWEIGERD_WINDOWS):
                 return
             # Spotify slaat het nummer over: de speaker kon het niet ophalen. De reden staat in het logboek.
             reden = next((r.split("]", 1)[-1].strip() for r in reversed(self.logboek)
@@ -686,7 +688,8 @@ class SpotifySpeaker:
             regel = regel.decode("utf-8", "replace").rstrip()
             self.logboek.append(regel)
             if "error audio key" in regel or "audio key error" in regel:
-                if self.fout != SLEUTEL_GEWEIGERD:
-                    self.fout = SLEUTEL_GEWEIGERD
+                melding = SLEUTEL_GEWEIGERD_WINDOWS if self.computer_beschikbaar() else SLEUTEL_GEWEIGERD
+                if self.fout != melding:
+                    self.fout = melding
                     self.status_bijwerken()
             print("[speaker]", regel, flush=True)        # ook in het logbestand: nodig om problemen te vinden
