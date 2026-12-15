@@ -130,26 +130,38 @@ fn test() -> Res<()> {
         }
     };
 
-    println!("\nZorg dat Spotify nu muziek afspeelt. De test duurt ongeveer 15 seconden.\n");
+    println!("\nZorg dat Spotify nu muziek afspeelt. De test duurt ongeveer 25 seconden.\n");
     std::thread::sleep(Duration::from_secs(2));
 
-    print!("1/3  Gewoon opvangen ............ ");
+    print!("1/5  Gewoon opvangen ............ ");
     let a = opvangen(hoofd, 4.0)?;
     println!("{}", niveau(a));
 
-    print!("2/3  Spotify gedempt (mute) ..... ");
+    print!("2/5  Spotify gedempt (mute) ..... ");
     unsafe { for r in &regelaars { let _ = r.SetMute(true, std::ptr::null()); } }
     let b = opvangen(hoofd, 4.0);
     terugzetten();
     let b = b?;
     println!("{}", niveau(b));
 
-    print!("3/3  Spotify-volume op 0 ........ ");
+    print!("3/5  Spotify-volume op 0 ........ ");
     unsafe { for r in &regelaars { let _ = r.SetMasterVolume(0.0, std::ptr::null()); } }
     let c = opvangen(hoofd, 4.0);
     terugzetten();
     let c = c?;
     println!("{}", niveau(c));
+    // route A2: Spotify heel zacht (onhoorbaar) en het opgevangen geluid weer versterken
+    let mut zacht = Vec::new();
+    for (stapnr, vol) in [(4, 0.01f32), (5, 0.001f32)] {
+        print!("{stapnr}/5  Spotify-volume op {:.1} % ..... ", vol * 100.0);
+        unsafe { for r in &regelaars { let _ = r.SetMasterVolume(vol, std::ptr::null()); } }
+        let x = opvangen(hoofd, 4.0);
+        terugzetten();
+        let x = x?;
+        let terug = if x > 0.0 { x / vol } else { 0.0 };
+        println!("{}  (x{} versterkt: {})", niveau(x), (1.0 / vol).round(), niveau(terug));
+        zacht.push((vol, terug));
+    }
     println!("\n(Spotify staat weer zoals het was.)\n");
 
     let hoorbaar = |x: f32| a > 0.0 && x > a * 0.5;
@@ -158,8 +170,10 @@ fn test() -> Res<()> {
     } else if hoorbaar(b) || hoorbaar(c) {
         println!("RESULTAAT: ROUTE A WERKT! LumiBeat kan Spotify opvangen terwijl Spotify zelf stil staat.");
         println!("           (gedempt: {}, volume 0: {})", if hoorbaar(b) { "ja" } else { "nee" }, if hoorbaar(c) { "ja" } else { "nee" });
+    } else if let Some((vol, _)) = zacht.iter().rev().find(|(_, t)| *t > a * 0.5 && *t < a * 2.0) {
+        println!("RESULTAAT: ROUTE A2 WERKT! Met Spotify op {:.1} % (onhoorbaar) vangt LumiBeat de muziek nog volledig op.", vol * 100.0);
     } else {
-        println!("RESULTAAT: route A werkt niet: als Spotify stil staat, vangt LumiBeat ook stilte op.");
+        println!("RESULTAAT: route A en A2 werken niet: als Spotify (bijna) stil staat, vangt LumiBeat te weinig op.");
     }
     println!("\nStuur dit hele venster (screenshot of kopie) naar Casper.");
     Ok(())
