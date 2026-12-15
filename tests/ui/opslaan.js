@@ -51,12 +51,13 @@ const check = (ok, tekst) => { if (!ok) fouten.push(tekst); };
   check((await foutToasts()).length === 0, 'Importeren: ' + (await foutToasts()).join(' | '));
   const prof = Object.entries((await state()).profielen).find(([, x]) => /Spot 7/.test(x.naam));
   check(!!prof, 'geïmporteerd profiel staat niet in de show');
-  await ga('patch');
+  // na de import: "Nu toevoegen aan je show" → Patch-wizard op "In deze show" met het nieuwe profiel al gekozen
   const voor2 = (await state()).fixtures.length;
-  await p.click('#ptNieuw'); await p.waitForTimeout(300);
-  await p.selectOption('#wzBron', 'show'); await p.dispatchEvent('#wzBron', 'change');
-  await p.fill('#wzZoek', 'Spot 7'); await p.waitForTimeout(500);
-  await p.locator('#wzLijst button').first().click(); await p.waitForTimeout(300);
+  await knop().click(); await p.waitForTimeout(1200);
+  check(p.url().endsWith('#patch'), 'niet naar de Patch gegaan: ' + p.url());
+  check(await p.locator('#wzBron').inputValue() === 'show', 'wizard staat niet op "In deze show"');
+  const gekozen = await p.locator('#wzLijst button.aan').innerText().catch(() => '');
+  check(/Spot 7/.test(gekozen), 'nieuw profiel niet voorgeselecteerd: ' + gekozen);
   await knop().click(); await p.waitForTimeout(400);
   await p.waitForTimeout(500);
   if (await p.locator('#ptOpslaan').isEnabled()) { await p.click('#ptOpslaan'); await p.waitForTimeout(700); }   // (de wizard slaat zelf al op)

@@ -85,7 +85,18 @@ async function importeren() {
     knoppen: [{ tekst: 'Annuleren' }, { tekst: 'Toevoegen', klasse: 'primair', actie: async d2 => {
       const gekozen = res.profielen.filter((_, i) => d2.el.querySelector(`[data-imp="${i}"]`).checked);
       for (const m of gekozen) { const id = nieuwId(m.profiel.naam); P[id] = m.profiel; keuze = id; }
-      if (gekozen.length) await opslaan();
+      if (!gekozen.length) return;
+      await opslaan();
+      const pid = keuze;
+      K.netGeimporteerd = pid;              // de Patch-wizard staat dan op "In deze show" met dit profiel
+      dialoog({
+        titel: 'Profiel toegevoegd',
+        html: `<p>Het profiel <b>${esc(P[pid]?.naam || pid)}</b> staat nu bij je profielen. Er staat nog geen lamp mee in je show:
+          voeg die toe in de Patch (daar kies je ook het DMX-adres).</p>`,
+        knoppen: [{ tekst: 'Later' }, { tekst: 'Nu toevoegen aan je show', klasse: 'primair', actie: () => {
+          K.wizardOpenen = true; location.hash = 'patch';
+        } }],
+      });
     } }],
   });
   return d;

@@ -103,6 +103,9 @@ async function opslaan() {
 function wizard() {
   const S = K.S;
   let keuze = null;      // {bron: 'bib'|'show', sleutel|pid, modi: [{modus, profiel}], modus: index}
+  // net een profiel geïmporteerd (Profielen → Importeren)? Dan "In deze show" met dat profiel al gekozen
+  let kiesPid = K.netGeimporteerd && S.profielen[K.netGeimporteerd] ? K.netGeimporteerd : null;
+  K.netGeimporteerd = null;
   const d = dialoog({
     titel: 'Lampen toevoegen', breed: true,
     html: `<div class="rij" style="margin-top:0">
@@ -125,6 +128,7 @@ function wizard() {
       lijst.innerHTML = res.map(([pid, p]) => `<button data-pid="${esc(pid)}"><span class="label-soort">${esc(S.soorten[p.soort] || p.soort)}</span>
         <span><b>${esc(p.naam)}</b> ${p.fabrikant ? `<span class="hint">${esc(p.fabrikant)}</span>` : ''}</span><small>${p.kanalen.length} kanalen</small></button>`).join('')
         || '<p class="hint" style="padding:10px">Niets gevonden.</p>';
+      if (kiesPid) { const b = lijst.querySelector(`[data-pid="${CSS.escape(kiesPid)}"]`); kiesPid = null; if (b) { b.click(); b.scrollIntoView({ block: 'nearest' }); } }
       return;
     }
     try {
@@ -175,6 +179,7 @@ function wizard() {
   keuzeEl.onclick = e => { const b = e.target.closest('[data-modus]'); if (b) { keuze.modus = Number(b.dataset.modus); tekenKeuze(); } };
   keuzeEl.onchange = e => { if (e.target.id === 'wzUniverse' || e.target.id === 'wzAantal') tekenKeuze(); };
   $('#wzZoek', d.el).oninput = zoek; $('#wzSoort', d.el).onchange = zoek; $('#wzBron', d.el).onchange = zoek;
+  if (kiesPid) $('#wzBron', d.el).value = 'show';
   zoek();
 
   async function toevoegen() {
@@ -221,6 +226,7 @@ export default {
       <div class="blok" id="ptTabel"></div><div class="blok" id="ptBeweging" style="margin-top:14px"></div>
       <div class="blok" id="ptTips" style="margin-top:14px"></div>`;
     teken();
+    if (K.wizardOpenen) { K.wizardOpenen = false; wizard(); }       // "Nu toevoegen aan je show" na een import
     el.onclick = async e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.bwtest) {
