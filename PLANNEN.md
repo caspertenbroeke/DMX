@@ -29,6 +29,12 @@ Gevolg: de speaker verbindt wel, maar Spotify slaat elk nummer over (gezien bij 
    - Eén knop: "Luister naar Spotify op deze computer".
 2. **Vooruitkijken zonder Spotify-speaker: "Muziek op deze computer (met vertraging)".** Spotify (of elke andere app) speelt stil af naar LumiBeat, en LumiBeat speelt hem een paar seconden later af via de speakers. Het licht weet dan vooraf wat er komt, net als nu met de speaker. Het analyseren en vertraagd afspelen zit al in de app (Doorgever); alleen de bron is nieuw. Voorwaarde: je mag het origineel niet óók horen.
    - **Mac (macOS 14.2+):** Core Audio "process tap" vangt het geluid van één app op en dempt die app tegelijk. Geen extra software. Oudere Macs: BlackHole.
+   - **Windows: GETEST op Caspers laptop (15 dec 2026) → route A2 werkt.**
+     - Process loopback vangt het geluid ná het app-volume op: mute of volume 0 geeft stilte (route A valt af).
+     - Spotify op 0,1 % in de volumemixer (onhoorbaar, -60 dB) komt wél volledig nauwkeurig binnen: de verhouding is exact -60,2 dB en 0 % van de samples staat op het 16-bit-raster, dus Windows mengt in float.
+     - LumiBeat versterkt het opgevangen geluid ×1000 en speelt het vertraagd af. Geen extra software nodig.
+     - Testprogramma: tools/audiotest.
+     - Nog regelen: het app-volume van Spotify bij het afsluiten of na een crash altijd terugzetten, en Spotify-processen die later starten ook meenemen.
    - **Windows, route A (voorkeur):** "process loopback" (Windows 10 2004+ / 11) vangt alleen Spotify op, en LumiBeat zet Spotify zelf op stil in de volumemixer. Onbekend: vangt Windows het geluid vóór of ná het app-volume op? **Eerst testen met een klein testprogramma op Caspers laptop.** Te bouwen in het Rust-hulpprogramma (bijvoorbeeld de wasapi-crate).
    - **Windows, route B (als A niet werkt):** Spotify via de volumemixer naar een andere uitgang sturen (VB-Cable, gratis, door de gebruiker zelf geïnstalleerd), met een installatiehulp.
    - **Windows, route C (afgevallen):** een eigen virtuele geluidskaart (driver); ondertekenen is te duur en te veel werk.
