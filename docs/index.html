@@ -128,6 +128,20 @@ h3{font:700 32px/1.15 var(--kop);letter-spacing:-.02em;margin:0 0 16px}
 .nodig p b{color:var(--tekst);font-weight:600}
 @media (max-width:760px){.stappen{grid-template-columns:1fr}.stappen>div,.stappen>div+div{padding:28px 0;border-left:0;border-top:1px solid var(--lijn)}.stappen>div:first-child{border-top:0}}
 
+
+/* uitleg-kaarten */
+.gidsen{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.gids{display:flex;flex-direction:column;gap:10px;padding:28px 26px;border-radius:16px;background:var(--vlak);border:1px solid var(--lijn);text-decoration:none;transition:border-color .15s,transform .15s}
+.gids:hover{border-color:var(--accent);transform:translateY(-2px)}
+.gids .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,196,0,.12);color:var(--accent);font:800 20px var(--kop)}
+.gids .ic.txt{font-size:13px;letter-spacing:.02em}
+.gids b{font:700 22px/1.2 var(--kop);letter-spacing:-.015em;color:var(--tekst)}
+.gids span.t{color:var(--zacht);font-size:16px;flex:1}
+.gids .lees{color:var(--accent);font:600 15px var(--kop)}
+@media (max-width:900px){.gidsen{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.gidsen{grid-template-columns:1fr}}
+.met ul a{text-decoration:none;border-bottom:1px solid transparent}
+.met ul a:hover{color:var(--accent);border-color:var(--accent)}
 /* download */
 #download{text-align:center}
 #download .kop{margin:0 auto 48px}
@@ -190,6 +204,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
   </a>
   <div class="menu">
     <a href="#functies"><span data-nl>Functies</span><span data-en>Features</span></a>
+    <a href="#uitleg"><span data-nl>Uitleg</span><span data-en>Guides</span></a>
     <a href="#hoe"><span data-nl>Zo werkt het</span><span data-en>How it works</span></a>
     <a href="#vragen"><span data-nl>Vragen</span><span data-en>FAQ</span></a>
   </div>
@@ -270,8 +285,25 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
 
 <div class="met"><div class="w">
   <small data-nl>Werkt met</small><small data-en>Works with</small>
-  <ul><li>Spotify</li><li>Virtual DJ</li><li>Enttec</li><li>Art-Net</li><li>sACN</li><li>USB-DMX</li></ul>
+  <ul><li><a href="spotify-dmx-lights.html">Spotify</a></li><li><a href="virtual-dj-dmx.html">Virtual DJ</a></li><li><a href="usb-dmx-interface-art-net.html">Enttec</a></li><li><a href="usb-dmx-interface-art-net.html">Art-Net</a></li><li><a href="usb-dmx-interface-art-net.html">sACN</a></li><li><a href="usb-dmx-interface-art-net.html">USB-DMX</a></li></ul>
 </div></div>
+
+<section id="uitleg"><div class="w">
+  <div class="kop">
+    <div class="oog" data-nl>Uitleg per onderwerp</div><div class="oog" data-en>Guides</div>
+    <h2 data-nl>Wat wil je aansturen?</h2><h2 data-en>What's your setup?</h2>
+    <p data-nl>Kies je muziek of je lampen en lees precies hoe het werkt.</p>
+    <p data-en>Pick your music or your lights and see exactly how it works.</p>
+  </div>
+  <div class="gidsen">
+    <a class="gids" href="virtual-dj-dmx.html"><span class="ic txt">VDJ</span><b data-nl>Virtual DJ</b><b data-en>Virtual DJ</b><span class="t" data-nl>Elke beat en de BPM rechtstreeks uit Virtual DJ via OS2L. Zo stel je het in.</span><span class="t" data-en>Every beat and the BPM straight from Virtual DJ via OS2L. How to set it up.</span><span class="lees" data-nl>Lees meer (Engels) →</span><span class="lees" data-en>Read more →</span></a>
+    <a class="gids" href="spotify-dmx-lights.html"><span class="ic">♪</span><b data-nl>Spotify</b><b data-en>Spotify</b><span class="t" data-nl>Licht dat Spotify volgt en de drop al ziet aankomen. Werkt ook met nieuwere accounts (Windows).</span><span class="t" data-en>Lights that follow Spotify and see the drop coming. Works with newer accounts too (Windows).</span><span class="lees" data-nl>Lees meer (Engels) →</span><span class="lees" data-en>Read more →</span></a>
+    <a class="gids" href="sound-to-light-dmx-software.html"><span class="ic">〰</span><b data-nl>Geluid naar licht</b><b data-en>Sound to light</b><span class="t" data-nl>Via microfoon, line-in of het geluid van je computer: rustig, opbouw, drop.</span><span class="t" data-en>Through a microphone, line-in or your computer's sound: calm, build-up, drop.</span><span class="lees" data-nl>Lees meer (Engels) →</span><span class="lees" data-en>Read more →</span></a>
+    <a class="gids" href="usb-dmx-interface-art-net.html"><span class="ic txt">DMX</span><b data-nl>USB-DMX, Art-Net & sACN</b><b data-en>USB-DMX, Art-Net & sACN</b><span class="t" data-nl>Welke kabel of node werkt, en wat je doet als een lamp niets doet.</span><span class="t" data-en>Which cable or node works, and what to do when a light does nothing.</span><span class="lees" data-nl>Lees meer (Engels) →</span><span class="lees" data-en>Read more →</span></a>
+    <a class="gids" href="moving-heads-lasers-dmx.html"><span class="ic">✦</span><b data-nl>Moving heads & lasers</b><b data-en>Moving heads & lasers</b><span class="t" data-nl>660 lampen, QLC+-import, bewegingsbereik per lamp, laserpatronen op de beat.</span><span class="t" data-en>660 fixtures, QLC+ import, movement limits per light, laser patterns on the beat.</span><span class="lees" data-nl>Lees meer (Engels) →</span><span class="lees" data-en>Read more →</span></a>
+    <a class="gids" href="dj-party-light-show-software.html"><span class="ic">★</span><b data-nl>Voor DJ's & feesten</b><b data-en>For DJs & parties</b><span class="t" data-nl>Telefoon als afstandsbediening, MIDI, rook op een timer, bal door de zaal.</span><span class="t" data-en>Phone as remote, MIDI, smoke on a timer, a ball of light across the room.</span><span class="lees" data-nl>Lees meer (Engels) →</span><span class="lees" data-en>Read more →</span></a>
+  </div>
+</div></section>
 
 <section id="hoe"><div class="w">
   <div class="kop">
