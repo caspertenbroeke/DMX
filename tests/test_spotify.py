@@ -136,7 +136,10 @@ def test_spotify_instellingen_worden_gecontroleerd():
     e = Engine(None)
     assert e.data["spotify"]["aan"] is None and e.data["spotify"]["voorsprong"] == 8.0
     nieuw = e.normaliseer({"versie": 3, "spotify": {"aan": True, "naam": "  Wagen   1 ", "voorsprong": 99}})
-    assert nieuw["spotify"] == {"aan": True, "naam": "Wagen 1", "apparaat": None, "voorsprong": 20.0, "zeroconf_poort": 0}
+    assert nieuw["spotify"] == {"aan": True, "naam": "Wagen 1", "apparaat": None, "voorsprong": 20.0, "zeroconf_poort": 0,
+                                "bron": "speaker"}
+    assert e.normaliseer({"versie": 4, "spotify": {"bron": "computer"}})["spotify"]["bron"] == "computer"
+    assert e.normaliseer({"versie": 4, "spotify": {"bron": "iets"}})["spotify"]["bron"] == "speaker"
     oud = e.normaliseer({"versie": 3, "spotify": {"aan": True, "voorsprong": 4.0}, "show": {"energie": {"aan": False}}})
     assert oud["spotify"]["voorsprong"] == 8.0 and oud["show"]["energie"]["aan"]     # eenmalig naar de nieuwe standaard
     assert "spotify" not in e.export()
