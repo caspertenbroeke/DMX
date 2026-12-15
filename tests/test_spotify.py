@@ -1,4 +1,5 @@
 import json
+import struct
 import sys
 import time
 import types
@@ -509,3 +510,42 @@ def test_muziek_op_deze_computer(tmp_path, monkeypatch):
     finally:
         e.data["spotify"]["aan"] = False
         sp.bijwerken()
+
+
+def _voorsprong_na_pauze(bijvullen):
+    """Realtime bron (zoals muziek op deze computer) met een pauze die pas na 0,35 s bekend is."""
+    import threading
+    a, uit = NepAnalyse(), NepUitgang()
+    d = bl.Doorgever(a, uit, voorsprong=1.0)
+    blok = struct.pack("<hh", 500, -500) * 1102                  # ~25 ms
+    levert, klaar = threading.Event(), threading.Event()
+    levert.set()
+
+    def lees():
+        while not levert.is_set() and not klaar.is_set():
+            time.sleep(0.01)
+        if klaar.is_set():
+            return b""
+        time.sleep(len(blok) / BPS)
+        return blok
+
+    t = threading.Thread(target=d.draai, args=(lees,), daemon=True)
+    t.start()
+    time.sleep(2.0)                        # 1 s voorvullen, 1 s spelen
+    levert.clear()                         # Spotify staat op pauze ...
+    time.sleep(0.35)                       # ... maar dat is pas na 0,35 s bekend (intussen speelt LumiBeat door)
+    d.pauzeer()
+    time.sleep(0.5)
+    levert.set()
+    d.hervat(bijvullen=bijvullen)
+    time.sleep(1.2)
+    vooruit = d.vooruit()
+    klaar.set()
+    t.join(3)
+    return vooruit
+
+
+def test_voorsprong_blijft_na_pauze_bij_realtime_bron():
+    zonder, met = _voorsprong_na_pauze(False), _voorsprong_na_pauze(True)
+    assert zonder < 0.8, zonder            # zo werd hij bij elke pauze ~0,35 s kleiner
+    assert met > 0.85, met                 # nu wordt hij eerst weer aangevuld

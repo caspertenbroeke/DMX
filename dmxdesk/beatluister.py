@@ -602,10 +602,15 @@ class Doorgever:
             self.cond.notify_all()
         self._verstuur()
 
-    def hervat(self):
+    def hervat(self, bijvullen=False):
+        """bijvullen: eerst de voorsprong weer helemaal klaarzetten voor het verder speelt. Voor een bron die precies in
+        realtime aanlevert (muziek op deze computer): die speelt na de pauze nog even door voordat de pauze bekend is,
+        en zonder bijvullen zou de voorsprong bij elke pauze wat kleiner worden."""
         with self.cond:
             self.gepauzeerd = False
             nu = time.time()
+            if bijvullen and not self.actief and self.in_rij < 0.97 * self.max_bytes:
+                self.vul_nodig, self.vul_tot, self.t_stil = True, float("inf"), nu
             if not self.actief and self.vul_nodig and not self.rij and (self.t_stil is None or nu > self.t_stil):
                 # tijdens de pauze leeggemaakt: het voorvullen begint pas nu
                 self.t_stil = nu

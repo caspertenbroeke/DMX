@@ -238,6 +238,7 @@ class SpotifySpeaker:
         self.verzoek = None              # play-request van wat er nu geladen wordt
         self.einde_van = None            # play-request waarvan het einde bereikt is (volgende = vanzelf)
         self.pauze = False
+        self.bron_computer = False        # muziek op deze computer (realtime aanvoer): na een pauze eerst bijvullen
         self.overgang = False            # vanzelf door naar het volgende nummer: wacht op 'speelt'
         self.b_start = None              # merkteken in de rij waar dat volgende nummer begint (nog niet gelijkgezet)
         self.gelijk = None               # 'overgang' of 'pauze': Spotify wordt gelijkgezet met wat je hoort
@@ -408,7 +409,7 @@ class SpotifySpeaker:
         elif soort == "speelt":
             if self.pauze and d is not None:
                 self.pauze = False
-                d.hervat()
+                d.hervat(bijvullen=self.bron_computer)
             sp["pos"], sp["pos_t"], sp["speelt"] = self._positie(), time.time(), True
             if self.overgang and m.get("verzoek") == self.verzoek:
                 self.overgang = False
@@ -581,6 +582,7 @@ class SpotifySpeaker:
         """Start de speaker en houdt hem draaiende (ook na een fout of als hij stopt)."""
         naam, apparaat, voorsprong, zc_poort, bron = cfg
         computer = bron == "computer"
+        self.bron_computer = computer
         wacht = 0
         while not stoppen.is_set():
             pad = opname_pad() if computer else speaker_pad()
