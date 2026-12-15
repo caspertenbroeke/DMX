@@ -31,6 +31,8 @@ from .beatluister import SR, Analyse, Doorgever
 
 BRON = "connect"      # naam van deze bron bij de beat-analyse (Spotify via de Pi heet "spotify")
 PROGRAMMA = "dmxdesk-spotify"
+OPNAME = "lumibeat-opname"   # "Muziek op deze computer": Spotify op deze computer opvangen (alleen Windows)
+OPNAME_APP = "Spotify.exe"
 COMMANDO_S = {"play", "pause", "playpause", "next", "prev", "volume", "seek", "shuffle", "repeat"}
 
 
@@ -71,6 +73,15 @@ def lokaal_ip():
         return None if ip.startswith(("127.", "0.")) else ip
     except OSError:
         return None
+
+
+def opname_pad():
+    """Het hulpprogramma dat Spotify op deze computer opvangt, of None (alleen op Windows meegeleverd)."""
+    naam = OPNAME + ".exe"
+    for pad in (os.environ.get("DMXDESK_OPNAME"), os.path.join(paden.pakket_map(), "bin", naam)):
+        if pad and os.path.isfile(pad):
+            return pad
+    return None
 
 
 def uitvoer_apparaten():
@@ -235,6 +246,10 @@ class SpotifySpeaker:
     def beschikbaar():
         return speaker_pad() is not None and sd is not None
 
+    @staticmethod
+    def computer_beschikbaar():
+        return opname_pad() is not None and sd is not None
+
     def status_bijwerken(self):
         self.engine.extra_status["spotify"] = self.status
 
@@ -245,6 +260,8 @@ class SpotifySpeaker:
             "beschikbaar": self.beschikbaar(),
             "aan": self.proc is not None and self.proc.poll() is None,
             "naam": cfg.get("naam"),
+            "bron": cfg.get("bron") or "speaker",
+            "computer_beschikbaar": self.computer_beschikbaar(),
             "verbonden": self.verbonden,
             "speelt": bool(d and d.speelt),
             "nummer": self.speler["naam"],
@@ -264,12 +281,13 @@ class SpotifySpeaker:
         with self.engine.lock:
             cfg = dict(self.engine.data.get("spotify") or {})
         gewenst = (cfg.get("naam"), cfg.get("apparaat"), float(cfg.get("voorsprong") or 0),
-                   int(cfg.get("zeroconf_poort") or 0)) if cfg.get("aan") else None
+                   int(cfg.get("zeroconf_poort") or 0), cfg.get("bron") or "speaker") if cfg.get("aan") else None
         with self.lock:
             draait = self.proc is not None and self.proc.poll() is None
             if draait and gewenst == self.huidig:
                 return
-            if draait and gewenst and self.huidig and (gewenst[0], gewenst[3]) == (self.huidig[0], self.huidig[3]):
+            if draait and gewenst and self.huidig and (gewenst[0], gewenst[3], gewenst[4]) == (
+                    self.huidig[0], self.huidig[3], self.huidig[4]):
                 # voorsprong of luidspreker anders: meteen toepassen, zonder de muziek en verbinding te onderbreken
                 if self.doorgever and gewenst[2] != self.huidig[2]:
                     self.doorgever.zet_voorsprong(gewenst[2])
@@ -559,23 +577,31 @@ class SpotifySpeaker:
     # ------------------------------------------------------------ draaien
     def _bewaak(self, cfg, stoppen):
         """Start de speaker en houdt hem draaiende (ook na een fout of als hij stopt)."""
-        naam, apparaat, voorsprong, zc_poort = cfg
+        naam, apparaat, voorsprong, zc_poort, bron = cfg
+        computer = bron == "computer"
         wacht = 0
         while not stoppen.is_set():
-            pad = speaker_pad()
+            pad = opname_pad() if computer else speaker_pad()
             if pad is None or sd is None:
-                self.fout = ("de Spotify-speaker ontbreekt in deze installatie" if pad is None
-                             else "geluidskaart niet beschikbaar (sounddevice/PortAudio ontbreekt)")
+                self.fout = ("geluidskaart niet beschikbaar (sounddevice/PortAudio ontbreekt)" if sd is None
+                             else "Spotify op deze computer opvangen kan alleen op Windows" if computer
+                             else "de Spotify-speaker ontbreekt in deze installatie")
                 self.status_bijwerken()
                 return
             cache = os.path.join(paden.gebruikers_map(), "spotify")
             os.makedirs(cache, exist_ok=True)
-            args = [pad, "--name", naam or "LumiBeat", "--cache", cache, "--volume", str(self.speler["volume"])]
-            if zc_poort:
-                args += ["--zeroconf-port", str(zc_poort)]
-            ip = lokaal_ip()
-            if ip:
-                args += ["--zeroconf-ip", ip]
+            ip = None
+            if computer:
+                # Spotify op deze computer: die gaat zelf onhoorbaar zacht, LumiBeat speelt hem vertraagd af
+                args = [pad, "--app", OPNAME_APP, "--herstel", os.path.join(cache, "opname-volume.txt"),
+                        "--volume", str(self.speler["volume"])]
+            else:
+                args = [pad, "--name", naam or "LumiBeat", "--cache", cache, "--volume", str(self.speler["volume"])]
+                if zc_poort:
+                    args += ["--zeroconf-port", str(zc_poort)]
+                ip = lokaal_ip()
+                if ip:
+                    args += ["--zeroconf-ip", ip]
             with self.lock:
                 if stoppen.is_set():
                     return
@@ -600,8 +626,9 @@ class SpotifySpeaker:
             print(f"Spotify-speaker '{naam}' gestart (voorsprong {voorsprong:g} s)", flush=True)
             threading.Thread(target=self._lees_logboek, args=(proc,), daemon=True, name="spotify-log").start()
             ander_netwerk = threading.Event()
-            threading.Thread(target=self._bewaak_netwerk, args=(proc, ip, ander_netwerk, stoppen), daemon=True,
-                             name="spotify-netwerk").start()
+            if not computer:
+                threading.Thread(target=self._bewaak_netwerk, args=(proc, ip, ander_netwerk, stoppen), daemon=True,
+                                 name="spotify-netwerk").start()
             try:
                 doorgever.draai(self._lezer(proc.stdout))
             except (OSError, ValueError):

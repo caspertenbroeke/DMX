@@ -1,6 +1,16 @@
 // Engelse vertaling van het scherm (zie taal.js). Sleutel = de Nederlandse tekst zoals hij op het scherm staat.
 // patronen: {0}, {1}, ... staan voor namen en getallen die in de tekst zitten (die blijven zoals ze zijn).
 export const EXACT = {
+  'Spotify gevonden op deze computer, wacht op muziek': 'Spotify found on this computer, waiting for music',
+  'Start Spotify op deze computer en speel een nummer af': 'Start Spotify on this computer and play a track',
+  'Muziek via': 'Music via',
+  'Spotify op deze computer': 'Spotify on this computer',
+  'Spotify-speaker': 'Spotify speaker',
+  'Speel muziek af in de': 'Play music in the',
+  'Spotify-app op deze computer': 'Spotify app on this computer',
+  '. LumiBeat zet Spotify zelf onhoorbaar zacht, hoort de muziek eerst en speelt hem': '. LumiBeat turns Spotify itself down to inaudible, hears the music first and plays it',
+  'af via de luidspreker hierboven: zo weet de lichtshow vooraf waar elke beat en drop valt. Werkt met elk Spotify-account. Pauze werkt meteen; bij een volgend nummer hoor je het vorige nog even uitspelen. Als LumiBeat stopt, staat Spotify weer op het oude volume.': 'through the speaker above: this way the light show knows in advance where every beat and drop falls. Works with any Spotify account. Pause works instantly; when you skip to the next track you\'ll still hear the previous one for a moment. When LumiBeat stops, Spotify goes back to its old volume.',
+  'Spotify op deze computer opvangen kan alleen op Windows': 'Capturing Spotify on this computer only works on Windows',
   'AUTO-SHOW (AAN)': 'AUTO SHOW (ON)',
   '(volgt het effect)': '(follows the effect)',
   'Kanalen': 'Channels',

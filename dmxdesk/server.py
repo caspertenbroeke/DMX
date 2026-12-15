@@ -423,7 +423,7 @@ class Handler(BaseHTTPRequestHandler):
         elif pad == "/api/spotify":
             with e.lock:
                 cfg = dict(e.data["spotify"])
-                cfg.update({k: body[k] for k in ("aan", "naam", "apparaat", "voorsprong", "zeroconf_poort") if k in body})
+                cfg.update({k: body[k] for k in ("aan", "naam", "apparaat", "voorsprong", "zeroconf_poort", "bron") if k in body})
                 e.data["spotify"] = schone_spotify(cfg)
                 e.gewijzigd()
             if a.spotify:

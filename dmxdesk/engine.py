@@ -123,7 +123,9 @@ AUTO_PER_SECTIE["break"] = AUTO_PER_SECTIE["opbouw"] = AUTO_PER_SECTIE["rustig"]
 AUTO_PER_SECTIE["druk"] = AUTO_PER_SECTIE["groove"]
 AUTO_PER_SECTIE["extreem"] = AUTO_PER_SECTIE["drop"]
 # Spotify-speaker (desktop-app): aan = None betekent "nog niet gekozen" (de app zet hem bij de eerste start aan)
-STANDAARD_SPOTIFY = {"aan": None, "naam": "LumiBeat", "apparaat": None, "voorsprong": 8.0, "zeroconf_poort": 0}
+STANDAARD_SPOTIFY = {"aan": None, "naam": "LumiBeat", "apparaat": None, "voorsprong": 8.0, "zeroconf_poort": 0,
+                     "bron": "speaker"}
+# bron: "speaker" = LumiBeat als Spotify-speaker (librespot); "computer" = Spotify op deze computer opvangen (Windows)
 
 
 def _past(oud, nieuw):
@@ -197,7 +199,8 @@ def schone_spotify(cfg):
             "naam": naam,
             "apparaat": str(cfg["apparaat"])[:200] if cfg.get("apparaat") else None,
             "voorsprong": round(_getal(cfg.get("voorsprong"), 8.0, 0.0, 20.0), 1),
-            "zeroconf_poort": _getal(cfg.get("zeroconf_poort"), 0, 0, 65535, int)}
+            "zeroconf_poort": _getal(cfg.get("zeroconf_poort"), 0, 0, 65535, int),
+            "bron": "computer" if cfg.get("bron") == "computer" else "speaker"}
 
 
 def bereik(v, laag, midden, hoog):

@@ -461,3 +461,48 @@ def test_doorgever_telt_gaten_als_de_aanvoer_te_laat_is():
     blokken = lees()
     d.draai(lambda: next(blokken, b""))
     assert d.gaten_recent() == 1
+
+
+NEP_OPNAME = """#!{python}
+# nep-lumibeat-opname: meldt Spotify gevonden, stuurt 1,5 s klikken (realtime) en meldt dan pauze
+import json, os, struct, sys, time
+json.dump(sys.argv[1:], open(os.environ["NEP_ARGS"], "w"))
+uit = sys.stdout.buffer
+def stuur(soort, inhoud):
+    uit.write(soort + struct.pack("<I", len(inhoud)) + inhoud); uit.flush()
+stuur(b"E", json.dumps({{"t": "klaar", "volume": 80}}).encode())
+stuur(b"E", json.dumps({{"t": "verbonden", "gebruiker": "", "app": "Spotify.exe"}}).encode())
+stuur(b"E", json.dumps({{"t": "speelt"}}).encode())
+data = struct.pack("<hh", 1000, -1000) * int(44100 * 1.5)    # doorlopend geluid
+stap = 4410 * 4
+for i in range(0, len(data), stap):
+    stuur(b"A", data[i:i + stap]); time.sleep(0.1)
+stuur(b"E", json.dumps({{"t": "pauze"}}).encode())
+sys.stdin.read()          # tot LumiBeat stopt
+"""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="nep-helper is een script met #!")
+def test_muziek_op_deze_computer(tmp_path, monkeypatch):
+    geschreven = nep_speaker(tmp_path, monkeypatch)
+    nep = tmp_path / "lumibeat-opname"
+    nep.write_text(NEP_OPNAME.format(python=sys.executable))
+    nep.chmod(0o755)
+    monkeypatch.setenv("DMXDESK_OPNAME", str(nep))
+    e = Engine(None)
+    e.data["spotify"].update(aan=True, bron="computer", voorsprong=0.5)
+    sp = spotify.SpotifySpeaker(e)
+    assert sp.computer_beschikbaar()
+    sp.bijwerken()
+    try:
+        assert wacht(lambda: (tmp_path / "args.json").exists())
+        args = json.loads((tmp_path / "args.json").read_text())
+        assert args[:2] == ["--app", "Spotify.exe"] and "--herstel" in args       # niet de speaker-argumenten
+        assert wacht(lambda: sp.verbonden)
+        assert wacht(lambda: any(l == 1000 and r == -1000 for _, l, r in geschreven), 6)   # het geluid komt (vertraagd) uit
+        st = sp.status()
+        assert st["bron"] == "computer" and st["computer_beschikbaar"]
+        assert wacht(lambda: sp.pauze, 6)                                           # pauze van de app → LumiBeat pauzeert
+    finally:
+        e.data["spotify"]["aan"] = False
+        sp.bijwerken()

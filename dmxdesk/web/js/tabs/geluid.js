@@ -18,6 +18,9 @@ function spotifyStatus(st, cfg) {
   if (st.speelt) return `<i class="dot ok"></i> Speelt${st.nummer ? `: <b>${esc(st.nummer)}</b>` : ''} · het licht hoort nu <b>${st.vooruit} s</b> vooruit (ingesteld ${cfg.voorsprong} s)`
     + (st.haperingen ? `<br><i class="dot half"></i> Geluidskaart haperde ${st.haperingen}× in de laatste minuut: de computer kon het even niet bijhouden.` : '')
     + (st.gaten ? `<br><i class="dot half"></i> Muziek ${st.gaten}× niet op tijd binnen in de laatste minuut (internet/wifi te traag of weg).` : '');
+  if (cfg.bron === 'computer') return st.verbonden
+    ? '<i class="dot half"></i> Spotify gevonden op deze computer, wacht op muziek'
+    : '<i class="dot half"></i> Start Spotify op deze computer en speel een nummer af';
   if (st.verbonden) return `<i class="dot half"></i> Verbonden met Spotify, wacht op muziek${st.nummer ? ` (laatst: ${esc(st.nummer)})` : ''}`;
   return `<i class="dot half"></i> Klaar: kies <b>${esc(cfg.naam)}</b> als speaker in de Spotify-app`;
 }
@@ -32,7 +35,10 @@ function spotify() {
     : `<div class="knoppen twee"><button data-spotify="aan" class="${cfg.aan ? 'aan' : ''}">SPEAKER AAN</button>
          <button data-spotify="uit" class="${!cfg.aan ? 'aan' : ''}">UIT</button></div>
        <p class="hint" id="glSpStatus">${spotifyStatus(st, cfg)}</p>
-       <div class="rij"><label>Naam in Spotify</label><input id="glSpNaam" value="${esc(cfg.naam)}" maxlength="40" style="flex:1"></div>
+       ${st.computer_beschikbaar ? `<div class="rij"><label>Muziek via</label><div class="knoppen twee" style="flex:1;margin:0">
+         <button data-spbron="computer" class="${cfg.bron === 'computer' ? 'aan' : ''}">Spotify op deze computer</button>
+         <button data-spbron="speaker" class="${cfg.bron !== 'computer' ? 'aan' : ''}">Spotify-speaker</button></div></div>` : ''}
+       ${cfg.bron === 'computer' ? '' : `<div class="rij"><label>Naam in Spotify</label><input id="glSpNaam" value="${esc(cfg.naam)}" maxlength="40" style="flex:1"></div>`}
        <div class="rij"><label>Afspelen via</label><select id="glSpUit" style="flex:1">
          <option value="">Standaard-luidspreker van het systeem</option>
          ${lijst.map(d => `<option value="${esc(d.naam)}" ${d.naam === cfg.apparaat ? 'selected' : ''}>${esc(d.naam)}</option>`).join('')}
@@ -40,12 +46,15 @@ function spotify() {
        </select><button class="stil" id="glSpVernieuw" title="Opnieuw zoeken">↻</button></div>
        <div class="rij"><label>Licht vooruit</label><input type="range" min="0" max="20" step="0.5" value="${cfg.voorsprong}" id="glSpVoor">
          <span class="waarde">${cfg.voorsprong} s</span></div>
-       <p class="hint">Open Spotify op je telefoon of computer (zelfde wifi), tik op het speaker-icoon en kies <b>${esc(cfg.naam)}</b>,
+       ${cfg.bron === 'computer' ? `<p class="hint">Speel muziek af in de <b>Spotify-app op deze computer</b>. LumiBeat zet Spotify zelf onhoorbaar zacht,
+         hoort de muziek eerst en speelt hem <b>${cfg.voorsprong} seconden later</b> af via de luidspreker hierboven: zo weet de lichtshow vooraf
+         waar elke beat en drop valt. Werkt met elk Spotify-account. Pauze werkt meteen; bij een volgend nummer hoor je het vorige nog
+         even uitspelen. Als LumiBeat stopt, staat Spotify weer op het oude volume.</p>` : `<p class="hint">Open Spotify op je telefoon of computer (zelfde wifi), tik op het speaker-icoon en kies <b>${esc(cfg.naam)}</b>,
          net als bij Sonos. LumiBeat hoort de muziek eerst en speelt hem <b>${cfg.voorsprong} seconden later</b> af (na het kiezen van
          een nummer duurt het dus even voor je iets hoort): zo weet de lichtshow vooraf
          waar elke beat en drop valt en bouwt hij op naar de drop. Pauze, volgende nummer en volume werken toch meteen,
          in Spotify én met de speler onderin (of op je telefoon: tabblad Muziek). Spotify Premium is nodig (geldt voor elke Spotify-speaker).
-         ${S.systeem.platform === 'win32' ? 'Windows vraagt de eerste keer of <b>dmxdesk-spotify</b> het netwerk mag gebruiken: kies <b>Toestaan</b> (privé-netwerk).' : ''}</p>`;
+         ${S.systeem.platform === 'win32' ? 'Windows vraagt de eerste keer of <b>dmxdesk-spotify</b> het netwerk mag gebruiken: kies <b>Toestaan</b> (privé-netwerk).' : ''}</p>`}`;
 }
 
 async function laadApparaten() {
@@ -143,6 +152,7 @@ export default {
     el.onclick = async e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.spotify) return doe('/api/spotify', { aan: b.dataset.spotify === 'aan' });
+      if (b.dataset.spbron) return doe('/api/spotify', { bron: b.dataset.spbron, aan: true });
       if (b.id === 'glSpVernieuw') { uitvoer = null; spotify(); return laadUitvoer(); }
       if (b.dataset.audio) {
         await doe('/api/audio', { aan: b.dataset.audio === 'aan', apparaat: $('#glApparaat') ? $('#glApparaat').value : K.S.audio.apparaat });

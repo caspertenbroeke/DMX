@@ -12,6 +12,11 @@ datas = [(os.path.join(PKG, "web"), "dmxdesk/web"), (os.path.join(PKG, "data"), 
 SPEAKER = os.environ.get("DMXDESK_SPEAKER_BOUW") or os.path.join(
     ROOT, "spotify-speaker", "target", "release", "dmxdesk-spotify.exe" if IS_WIN else "dmxdesk-spotify")
 binaries = [(SPEAKER, "dmxdesk/bin")] if os.path.isfile(SPEAKER) else []
+# "Muziek op deze computer" (alleen Windows): lumibeat-opname, gebouwd in dezelfde map als de speaker
+OPNAME = os.path.join(os.path.dirname(SPEAKER), "lumibeat-opname.exe")
+if IS_WIN and os.path.isfile(OPNAME):
+    binaries.append((OPNAME, "dmxdesk/bin"))
+print("Opname (muziek op deze computer):", OPNAME if IS_WIN and os.path.isfile(OPNAME) else "niet meegenomen")
 print("Spotify-speaker:", SPEAKER if binaries else "NIET gevonden - de app wordt gebouwd zonder Spotify-speaker")
 verborgen = ["serial.tools.list_ports", "mido.backends.rtmidi", "qrcode.image.svg"]
 try:                                   # Virtual DJ (OS2L) vindt LumiBeat via zeroconf
