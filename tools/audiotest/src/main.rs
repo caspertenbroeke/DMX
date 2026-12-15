@@ -66,6 +66,23 @@ fn sessies(pids: &[u32]) -> Res<Vec<ISimpleAudioVolume>> {
 
 /// Vang `sec` seconden het geluid van proces `pid` (met kinderen) op; geeft het gemiddelde niveau (RMS).
 fn opvangen(pid: u32, sec: f32) -> Res<f32> {
+    let x = samples(pid, sec)?;
+    Ok(rms(&x))
+}
+
+fn rms(x: &[f32]) -> f32 {
+    if x.is_empty() { return 0.0; }
+    (x.iter().map(|v| (*v as f64) * (*v as f64)).sum::<f64>() / x.len() as f64).sqrt() as f32
+}
+
+/// Deel van de samples (niet nul) dat precies op het 16-bit-raster ligt: ~0 = nauwkeurig (float), ~1 = afgerond.
+fn op_raster(x: &[f32]) -> f32 {
+    let niet_nul: Vec<&f32> = x.iter().filter(|v| v.abs() > 1e-9).collect();
+    if niet_nul.is_empty() { return 1.0; }
+    niet_nul.iter().filter(|v| { let s = ***v as f64 * 32768.0; (s - s.round()).abs() < 1e-3 }).count() as f32 / niet_nul.len() as f32
+}
+
+fn samples(pid: u32, sec: f32) -> Res<Vec<f32>> {
     let formaat = WaveFormat::new(32, 32, SampleType::Float, 48000, 2, None);
     let mut client = AudioClient::new_application_loopback_client(pid, true)?;
     client.initialize_client(&formaat, Direction::Capture,
@@ -73,7 +90,7 @@ fn opvangen(pid: u32, sec: f32) -> Res<f32> {
     let gebeurtenis = client.set_get_eventhandle()?;
     let opname = client.get_audiocaptureclient()?;
     let mut rij: VecDeque<u8> = VecDeque::new();
-    let (mut som, mut n) = (0f64, 0u64);
+    let mut uit: Vec<f32> = Vec::new();
     client.start_stream()?;
     let einde = Instant::now() + Duration::from_secs_f32(sec);
     while Instant::now() < einde {
@@ -81,15 +98,13 @@ fn opvangen(pid: u32, sec: f32) -> Res<f32> {
             opname.read_from_device_to_deque(&mut rij)?;
             while rij.len() >= 4 {
                 let b = [rij.pop_front().unwrap(), rij.pop_front().unwrap(), rij.pop_front().unwrap(), rij.pop_front().unwrap()];
-                let v = f32::from_le_bytes(b) as f64;
-                som += v * v;
-                n += 1;
+                uit.push(f32::from_le_bytes(b));
             }
         }
         let _ = gebeurtenis.wait_for_event(200);
     }
     client.stop_stream()?;
-    Ok(if n == 0 { 0.0 } else { (som / n as f64).sqrt() as f32 })
+    Ok(uit)
 }
 
 fn niveau(rms: f32) -> String {
@@ -150,17 +165,27 @@ fn test() -> Res<()> {
     terugzetten();
     let c = c?;
     println!("{}", niveau(c));
-    // route A2: Spotify heel zacht (onhoorbaar) en het opgevangen geluid weer versterken
+    // route A2: Spotify heel zacht (onhoorbaar); afwisselend vol/zacht meten op hetzelfde stuk muziek
     let mut zacht = Vec::new();
     for (stapnr, vol) in [(4, 0.01f32), (5, 0.001f32)] {
-        print!("{stapnr}/5  Spotify-volume op {:.1} % ..... ", vol * 100.0);
-        unsafe { for r in &regelaars { let _ = r.SetMasterVolume(vol, std::ptr::null()); } }
-        let x = opvangen(hoofd, 4.0);
+        print!("{stapnr}/5  Spotify op {:.1} % (10x wisselen) ", vol * 100.0);
+        let (mut verh, mut raster) = (Vec::new(), Vec::new());
+        for _ in 0..10 {
+            unsafe { for r in &regelaars { let _ = r.SetMasterVolume(oud[0].1, std::ptr::null()); } }
+            std::thread::sleep(Duration::from_millis(120));
+            let v = samples(hoofd, 0.35)?;
+            unsafe { for r in &regelaars { let _ = r.SetMasterVolume(vol, std::ptr::null()); } }
+            std::thread::sleep(Duration::from_millis(120));
+            let z = samples(hoofd, 0.35)?;
+            if rms(&v) > 0.001 && rms(&z) > 0.0 { verh.push(rms(&z) / rms(&v)); raster.push(op_raster(&z)); }
+            print!(".");
+        }
         terugzetten();
-        let x = x?;
-        let terug = if x > 0.0 { x / vol } else { 0.0 };
-        println!("{}  (x{} versterkt: {})", niveau(x), (1.0 / vol).round(), niveau(terug));
-        zacht.push((vol, terug));
+        verh.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let mediaan = verh.get(verh.len() / 2).copied().unwrap_or(0.0);
+        let r = if raster.is_empty() { 1.0 } else { raster.iter().sum::<f32>() / raster.len() as f32 };
+        println!(" verhouding {}, afgerond: {:.0} %", niveau(mediaan), r * 100.0);
+        zacht.push((vol, mediaan, r));
     }
     println!("\n(Spotify staat weer zoals het was.)\n");
 
@@ -170,10 +195,11 @@ fn test() -> Res<()> {
     } else if hoorbaar(b) || hoorbaar(c) {
         println!("RESULTAAT: ROUTE A WERKT! LumiBeat kan Spotify opvangen terwijl Spotify zelf stil staat.");
         println!("           (gedempt: {}, volume 0: {})", if hoorbaar(b) { "ja" } else { "nee" }, if hoorbaar(c) { "ja" } else { "nee" });
-    } else if let Some((vol, _)) = zacht.iter().rev().find(|(_, t)| *t > a * 0.5 && *t < a * 2.0) {
-        println!("RESULTAAT: ROUTE A2 WERKT! Met Spotify op {:.1} % (onhoorbaar) vangt LumiBeat de muziek nog volledig op.", vol * 100.0);
+    } else if let Some((vol, verh, _)) = zacht.iter().rev().find(|(_, v, r)| *v > 0.0 && *r < 0.05) {
+        println!("RESULTAAT: ROUTE A2 WERKT! Met Spotify op {:.1} % (onhoorbaar, {}) komt de muziek nauwkeurig binnen;", vol * 100.0, niveau(*verh));
+        println!("           LumiBeat kan hem dan weer versterken zonder kwaliteitsverlies.");
     } else {
-        println!("RESULTAAT: route A en A2 werken niet: als Spotify (bijna) stil staat, vangt LumiBeat te weinig op.");
+        println!("RESULTAAT: route A en A2 werken niet: het zachte geluid komt afgerond (16-bit) of niet binnen.");
     }
     println!("\nStuur dit hele venster (screenshot of kopie) naar Casper.");
     Ok(())
