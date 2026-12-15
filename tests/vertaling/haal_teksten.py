@@ -22,7 +22,7 @@ def fragmenten(bron):
                 j += 2 if bron[j] == "\\" else 1
             uit.append(bron[i + 1:j]); i = j + 1; continue
         if c == "`":
-            j, buf, diepte = i + 1, "", 0
+            j, buf = i + 1, ""
             while j < n and bron[j] != "`":
                 if bron.startswith("${", j):
                     buf += "\x00"; d = 1; j += 2

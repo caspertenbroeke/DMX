@@ -100,3 +100,47 @@ def test_lijsten_opslaan_via_http(server):
     assert post(basis + "/api/uitgangen", {"soort": "usb"})[0] == 400
     assert post(basis + "/api/fixtures", [1, 2])[0] == 400
     assert post(basis + "/api/show", [1])[0] == 400
+
+
+def test_elk_endpoint_met_de_body_van_de_frontend(server):
+    """Bugronde: de bodies die dmxdesk/web/js echt stuurt. Geen enkele mag een serverfout (500) geven."""
+    basis, e = server
+    mh = next(f["id"] for f in e.data["fixtures"] if e.data["profielen"][f["profiel"]]["soort"] == "moving")
+    verzoeken = [
+        ("/api/actie", {"soort": "auto"}), ("/api/actie", {"soort": "blackout"}), ("/api/actie", {"soort": "blackout"}),
+        ("/api/actie", {"soort": "freeze"}), ("/api/actie", {"soort": "freeze"}), ("/api/actie", {"soort": "scene_los"}),
+        ("/api/actie", {"soort": "tempo", "arg": 2}), ("/api/tap", {}),
+        ("/api/show", {"master": 80}), ("/api/show", {"groepen": {"Pars": 70}}), ("/api/show", {"kleur": {"modus": "regenboog"}}),
+        ("/api/show", {"kleur": {"modus": "vast", "palet": ["#ff0000"]}}), ("/api/show", {"intensiteit": {"modus": "puls"}}),
+        ("/api/show", {"energie": {"contrast": 65, "aan": True}}), ("/api/show", {"looks": {"modus": "wissel"}}),
+        ("/api/show", {"lagen": {"Pars": {"eigen": True}}}), ("/api/show", {"lagen": {"Pars": {"kleur": {"snelheid": 2}}}}),
+        ("/api/scene", {"actie": "opslaan", "naam": "Bugronde laag", "inhoud": "effecten", "laag": "Pars"}),
+        ("/api/show", {"lagen": {"Pars": None}}), ("/api/show", {"max_beweging": 40}),
+        ("/api/palet", {"palet": ["#ff0000", "#0000ff"]}), ("/api/palet", {"palet": None}),
+        ("/api/programmer", {"fixtures": [mh], "waarden": {"pan": 30, "tilt": 40, "dim": 100}}),
+        ("/api/programmer", {"actie": "wissen", "fixtures": [mh]}), ("/api/programmer", {"actie": "wissen"}),
+        ("/api/beweging", {"fixture": mh, "waarden": {"pan_min": 10}}),
+        ("/api/scene", {"actie": "opslaan", "naam": "Bugronde", "inhoud": "effecten"}),
+        ("/api/scene", {"actie": "laden", "naam": "Bugronde"}), ("/api/scene", {"actie": "loslaten"}),
+        ("/api/bal-cues", {"groep": "Pars", "beats": 16}), ("/api/cue", {"actie": "start", "naam": "Bal"}),
+        ("/api/cue", {"actie": "volgende"}), ("/api/cue", {"actie": "vorige"}), ("/api/cue", {"actie": "pauze"}),
+        ("/api/cue", {"actie": "stop"}), ("/api/scene", {"actie": "verwijderen", "naam": "Bugronde"}),
+        ("/api/lichtman", {"actie": "opbouw"}), ("/api/lichtman", {"actie": "drop"}), ("/api/lichtman", {"actie": "vergeet"}),
+        ("/api/fader", {"id": 1, "waarde": 50}), ("/api/zoek", {"fixture": mh}),
+        ("/api/naam", {"naam": "Bugronde-show"}), ("/api/taal", {"taal": "en"}), ("/api/taal", {"taal": "nl"}),
+        ("/api/update", {"check": False}), ("/api/update", {"check": True}), ("/api/update", {"negeer": "9.9.9"}),
+        ("/api/pin", {"pin": ""}), ("/api/audio", {"aan": False, "apparaat": None}),
+        ("/api/spotify", {"naam": "LumiBeat"}), ("/api/spotify", {"voorsprong": 6}),
+        ("/api/midi", {"koppelingen": {}}), ("/api/lijn", {"aantal": 4, "profiel": "drgb_4", "groep": "Lijn"}),
+        ("/api/patch-hulp", {"lampen": [{"soort": "par", "aantal": 2, "profiel": "drgb_4", "groep": "Pars", "y": 68}],
+                             "vervangen": False}),
+        ("/api/profielen", e.data["profielen"]), ("/api/cuelijsten", e.data["cuelijsten"]),
+    ]
+    fouten = []
+    for pad, body in verzoeken:
+        code, antwoord = post(basis + pad, body)
+        # (in de test is er geen speaker, geluidskaart of MIDI: daar mag een 400 met uitleg komen)
+        verwacht_400 = pad in ("/api/zoek", "/api/audio", "/api/spotify", "/api/midi") or body == {"actie": "vergeet"}
+        if code >= 500 or (code >= 400 and not verwacht_400):
+            fouten.append(f"{pad} {json.dumps(body)[:80]} → {code} {antwoord}")
+    assert not fouten, "\n".join(fouten)
