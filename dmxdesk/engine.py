@@ -105,6 +105,8 @@ STANDAARD_SHOW = {
                 "sfeer": "normaal"},
     "groepen": {},
     "lagen": {},           # groep -> {"eigen": bool, "kleur", "intensiteit", "beweging"}: eigen patronen per laag
+    # rookmachines op een timer (tabblad Rook): per machine elke … s, zo lang, zoveel %; tegelijk of om de beurt
+    "rook": {"aan": False, "modus": "samen", "machines": {}},
     "max_beweging": 100,   # max. snelheid van pan/tilt (moving heads) in %: 100 = geen grens, lager = rustiger
     "attributen": {},      # functie (patroon, rotatie, …) -> {"modus", "elke", "keuzes"}
 }
@@ -204,6 +206,26 @@ def schone_spotify(cfg):
             "bron": "computer" if cfg.get("bron") == "computer" else "speaker"}
 
 
+ROOK_STANDAARD = {"aan": True, "elke": 60.0, "duur": 5.0, "hoeveel": 100}
+
+
+def schone_rook(cfg):
+    """Instellingen van de rook-timers controleren (tabblad Rook)."""
+    cfg = cfg if isinstance(cfg, dict) else {}
+    machines = {}
+    for fid, m in list((cfg.get("machines") or {}).items())[:64] if isinstance(cfg.get("machines"), dict) else []:
+        if not isinstance(m, dict):
+            continue
+        machines[str(_getal(fid, 0, 0, 10 ** 6, int))] = {
+            "aan": bool(m.get("aan", True)),
+            "elke": round(_getal(m.get("elke"), 60.0, 5.0, 3600.0), 1),
+            "duur": round(_getal(m.get("duur"), 5.0, 0.5, 120.0), 1),
+            "hoeveel": _getal(m.get("hoeveel"), 100, 1, 100, int),
+        }
+    return {"aan": bool(cfg.get("aan")), "modus": "wisselen" if cfg.get("modus") == "wisselen" else "samen",
+            "machines": machines}
+
+
 def bereik(v, laag, midden, hoog):
     """0..1 (0,5 = midden) naar een DMX-waarde: van min via het midden naar max."""
     if midden is None:
@@ -300,6 +322,8 @@ class Engine:
         self._eff_f, self._eff_offset, self._eff_laatste = None, 0.0, None
         self.scene_actief, self.scene_vorig = None, {}
         self.programmer = {}             # str(fixture-id) -> {"dim", "kleur", "pan", "tilt", "kanalen"}
+        self.rook_test = {}               # fixture-id -> tot wanneer 'Nu testen' rookt
+        self._rook_ids = set()            # de rookmachines in de patch (voor 'om de beurt')
         self._beweging_pos = {}          # fixture-id -> (pan, tilt, tijd) van het vorige frame (max. bewegingssnelheid)
         self.cue = None                  # {"lijst", "stap", "start", "pauze"}
         self.bij_uitgangen = []          # functies die aangeroepen worden als de uitgangen wijzigen
@@ -347,6 +371,7 @@ class Engine:
         data["faders"] = self.schone_faders(data["faders"])
         data["uitgangen"] = self.schone_uitgangen(data["uitgangen"])
         data["spotify"] = schone_spotify(data["spotify"])
+        data["show"]["rook"] = schone_rook(data["show"].get("rook"))
         if int(geladen.get("versie", 1)) < 3:
             self.profielen_bijwerken(data["profielen"])
         if int(geladen.get("versie", 1)) < 4:
@@ -1606,6 +1631,16 @@ class Engine:
                 if fn == fd["functie"] and w > uit[i]:
                     uit[i] = w
 
+        # rook-timer (tabblad Rook): hoogste waarde wint, net als bij de faders
+        if inf["rook"]:
+            self._rook_ids.add(fid)
+            r = self.rook_timer(fid, nu)
+            if r > 0:
+                w = byte(r * 255)
+                for i, fn in enumerate(functies):
+                    if fn == "smoke" and w > uit[i]:
+                        uit[i] = w
+
         # 6. vasthoudknoppen
         flits = (hold["strobe"] or self.drop_nu) and fx.get("strobe", True)
         if (flits or hold["blinder"]) and fx.get("strobe", True):
@@ -1805,6 +1840,35 @@ class Engine:
                 f()
             except Exception as e:  # een kapotte uitgang mag de rest niet tegenhouden
                 print("Uitgangen bijwerken mislukt:", e, flush=True)
+
+    def zet_rook(self, cfg):
+        with self.lock:
+            self.data["show"]["rook"] = schone_rook(cfg)
+            self.gewijzigd()
+
+    def rook_testen(self, fid, sec=None):
+        """Eén rookmachine nu even laten roken (knop 'Nu testen'), zo lang als zijn timer-duur."""
+        with self.lock:
+            m = self.data["show"]["rook"]["machines"].get(str(int(fid)), ROOK_STANDAARD)
+            self.rook_test[int(fid)] = time.time() + float(sec or m["duur"])
+
+    def rook_timer(self, fid, nu):
+        """Hoeveel rook (0..1) machine fid nu van zijn timer moet geven (0 = niet)."""
+        cfg = self.data["show"].get("rook") or {}
+        if nu < self.rook_test.get(fid, 0.0):
+            return cfg.get("machines", {}).get(str(fid), ROOK_STANDAARD)["hoeveel"] / 100.0
+        if not cfg.get("aan"):
+            return 0.0
+        m = cfg["machines"].get(str(fid), ROOK_STANDAARD)
+        if not m["aan"]:
+            return 0.0
+        offset = 0.0
+        if cfg.get("modus") == "wisselen":     # om de beurt: de machines verdelen de periode
+            beurt = sorted(int(k) for k, x in cfg["machines"].items() if x["aan"] and int(k) in self._rook_ids)
+            beurt = beurt or [fid]
+            if fid in beurt:
+                offset = beurt.index(fid) * m["elke"] / len(beurt)
+        return m["hoeveel"] / 100.0 if (nu - offset) % m["elke"] < m["duur"] else 0.0
 
     def zet_hold(self, smoke=False, strobe=False, blinder=False):
         nu = time.time()

@@ -220,3 +220,48 @@ def test_max_beweging_via_api_show():
     e = Engine(None)
     e.wijzig_show({"max_beweging": 40})
     assert e.data["show"]["max_beweging"] == 40
+
+
+def _rook_waarde(e, fid):
+    f = next(x for x in e.data["fixtures"] if x["id"] == fid)
+    fn = [k["functie"] for k in e.data["profielen"][f["profiel"]]["kanalen"]]
+    return e.frames[f["universe"]][f["adres"] - 1 + fn.index("smoke")]
+
+
+def test_rook_timers_tegelijk_en_om_de_beurt():
+    e = Engine(None)
+    rook = next(f for f in e.data["fixtures"] if f["profiel"] == "rook_1")
+    tweede = dict(rook, id=99, naam="Rook 2", adres=rook["adres"] + 1)
+    e.zet_fixtures(e.data["fixtures"] + [tweede])
+    a, b = rook["id"], 99
+    m = {"aan": True, "elke": 20, "duur": 4, "hoeveel": 50}
+    e.zet_rook({"aan": True, "modus": "samen", "machines": {str(a): m, str(b): m}})
+    e.render(1000.0)                                                     # 1000 % 20 = 0: begin van de periode
+    assert _rook_waarde(e, a) == _rook_waarde(e, b) == byte_van(50)      # tegelijk, 50 %
+    e.render(1006.0)
+    assert _rook_waarde(e, a) == _rook_waarde(e, b) == 0                 # na 4 s weer uit
+    e.zet_rook({"aan": True, "modus": "wisselen", "machines": {str(a): m, str(b): m}})
+    e.render(1000.0)
+    assert _rook_waarde(e, a) > 0 and _rook_waarde(e, b) == 0            # om de beurt: eerst a ...
+    e.render(1011.0)
+    assert _rook_waarde(e, a) == 0 and _rook_waarde(e, b) > 0            # ... halverwege de periode b
+    e.zet_rook({"aan": False, "modus": "samen", "machines": {str(a): m}})
+    e.render(1000.0)
+    assert _rook_waarde(e, a) == 0                                       # timers uit
+    e.rook_testen(a)                                                     # 'Nu testen' werkt ook met timers uit
+    import time
+    e.render(time.time())
+    assert _rook_waarde(e, a) == byte_van(50)
+
+
+def byte_van(procent):
+    from dmxdesk.engine import byte
+    return byte(procent / 100 * 255)          # zelfde afronding als de engine
+
+
+def test_rook_instellingen_worden_gecontroleerd():
+    from dmxdesk.engine import schone_rook
+    r = schone_rook({"aan": 1, "modus": "raar", "machines": {"8": {"elke": 1, "duur": 999, "hoeveel": 500}, "x": 5}})
+    assert r["aan"] is True and r["modus"] == "samen"
+    assert r["machines"]["8"] == {"aan": True, "elke": 5.0, "duur": 120.0, "hoeveel": 100}
+    assert schone_rook(None) == {"aan": False, "modus": "samen", "machines": {}}

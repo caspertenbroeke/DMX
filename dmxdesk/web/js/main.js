@@ -12,8 +12,9 @@ import uitgangen from './tabs/uitgangen.js';
 import geluid from './tabs/geluid.js';
 import monitor from './tabs/monitor.js';
 import instellingen from './tabs/instellingen.js';
+import rook from './tabs/rook.js';
 
-const TABS = [simpel, live, effecten, programmer, scenes, podium, null, patch, profielen, uitgangen, geluid, monitor, null, instellingen];
+const TABS = [simpel, live, effecten, rook, programmer, scenes, podium, null, patch, profielen, uitgangen, geluid, monitor, null, instellingen];
 const inhoud = $('#inhoud');
 let huidig = null, uitgesteld = false;
 

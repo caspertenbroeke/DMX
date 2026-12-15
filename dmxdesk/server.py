@@ -404,6 +404,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.stuur(200, e.zet_beweging(body.get("fixture"), body.get("waarden") or {}))
         elif pad == "/api/zoek":
             e.identificeer(body.get("fixture"), float(body.get("seconden") or 4))
+        elif pad == "/api/rook":
+            # rook-timers (tabblad Rook): {"actie": "test", "fixture": id} = nu even roken, anders de instellingen
+            if body.get("actie") == "test":
+                e.rook_testen(body["fixture"])
+            else:
+                e.zet_rook(body)
         elif pad == "/api/update":
             # {"check": false} = niet meer naar nieuwe versies zoeken; {"negeer": "2.3.0"} = deze versie niet meer melden
             with e.lock:
