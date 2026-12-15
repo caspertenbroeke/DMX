@@ -104,6 +104,7 @@ STANDAARD_SHOW = {
     "energie": {"aan": True, "flits_bij_drop": True, "opbouw_voor_drop": True, "contrast": 70, "strobe": True},
     "groepen": {},
     "lagen": {},           # groep -> {"eigen": bool, "kleur", "intensiteit", "beweging"}: eigen patronen per laag
+    "max_beweging": 100,   # max. snelheid van pan/tilt (moving heads) in %: 100 = geen grens, lager = rustiger
     "attributen": {},      # functie (patroon, rotatie, …) -> {"modus", "elke", "keuzes"}
 }
 EFFECT_SLEUTELS = ("kleur", "intensiteit", "beweging", "looks", "attributen", "lagen")
@@ -295,6 +296,7 @@ class Engine:
         self._eff_f, self._eff_offset, self._eff_laatste = None, 0.0, None
         self.scene_actief, self.scene_vorig = None, {}
         self.programmer = {}             # str(fixture-id) -> {"dim", "kleur", "pan", "tilt", "kanalen"}
+        self._beweging_pos = {}          # fixture-id -> (pan, tilt, tijd) van het vorige frame (max. bewegingssnelheid)
         self.cue = None                  # {"lijst", "stap", "start", "pauze"}
         self.bij_uitgangen = []          # functies die aangeroepen worden als de uitgangen wijzigen
         self.extra_status = {}           # audio, midi: door andere onderdelen bijgehouden
@@ -1388,6 +1390,26 @@ class Engine:
             self.voorbeeld = voorbeeld
             return frames
 
+    @staticmethod
+    def beweging_per_seconde(limiet):
+        """Hoeveel DMX-stappen (0-255) pan/tilt per seconde mogen veranderen bij deze grens (%); None = geen grens.
+        100 % = vrij, 50 % ≈ 2,8 s voor de hele slag, 5 % ≈ 9 s."""
+        if limiet >= 100:
+            return None
+        return 255.0 / (0.3 + 9.7 * (1.0 - limiet / 100.0) ** 2)
+
+    def begrens_beweging(self, fid, pan_v, tilt_v, nu, limiet):
+        """Max. bewegingssnelheid: pan/tilt mogen per frame maar een beperkte stap maken (ook zichtbaar in de simulatie)."""
+        vorige = self._beweging_pos.get(fid)
+        per_s = self.beweging_per_seconde(limiet)
+        if vorige is not None and per_s is not None:
+            vp, vt, vnu = vorige
+            stap = per_s * clamp(nu - vnu, 0.0, 0.25)
+            pan_v = vp + clamp(pan_v - vp, -stap, stap)
+            tilt_v = vt + clamp(tilt_v - vt, -stap, stap)
+        self._beweging_pos[fid] = (pan_v, tilt_v, nu)
+        return pan_v, tilt_v
+
     def fixture_waarden(self, fx, inf, index, beat, nu, show, master, menging, faders, hold, test):
         kanalen, functies, kop_van = inf["kanalen"], inf["functies"], inf["kop_van"]
         fid = fx["id"]
@@ -1476,6 +1498,8 @@ class Engine:
         t = 1.0 - stand.tilt if fx.get("tilt_omkeren") else stand.tilt
         pan_v = bereik(p, fx.get("pan_min", 0), fx.get("pan_midden"), fx.get("pan_max", 255))
         tilt_v = bereik(t, fx.get("tilt_min", 0), fx.get("tilt_midden"), fx.get("tilt_max", 255))
+        limiet = clamp(_getal(show.get("max_beweging"), 100, 0, 100), 5, 100)
+        pan_v, tilt_v = self.begrens_beweging(fid, pan_v, tilt_v, nu, limiet)
         pan16 = int(clamp(pan_v, 0, 255) / 255.0 * 65535)
         tilt16 = int(clamp(tilt_v, 0, 255) / 255.0 * 65535)
 
@@ -1506,6 +1530,9 @@ class Engine:
                 v = tilt16 >> 8
             elif fn == "tilt_fine":
                 v = tilt16 & 255
+            elif fn == "snelheid" and limiet < 100:
+                # pan/tilt-snelheidskanaal van de lamp (0 = snelst): rustiger naarmate de grens lager staat
+                v = max(v, (1.0 - limiet / 100.0) * 255)
             elif fn == "schakelaar":
                 v = v if M * max(stand.E.values()) > 0.02 else 0
             uit.append(byte(v))

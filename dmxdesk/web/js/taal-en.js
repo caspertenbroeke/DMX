@@ -1,6 +1,8 @@
 // Engelse vertaling van het scherm (zie taal.js). Sleutel = de Nederlandse tekst zoals hij op het scherm staat.
 // patronen: {0}, {1}, ... staan voor namen en getallen die in de tekst zitten (die blijven zoals ze zijn).
 export const EXACT = {
+  'Max. bewegingssnelheid': 'Max. movement speed',
+  'Max. bewegingssnelheid geldt voor alle moving heads: lager = rustiger, ook als het effect wisselt. 100 = geen grens.': 'Max. movement speed applies to all moving heads: lower = calmer, even when the effect changes. 100 = no limit.',
   'Het profiel': 'The profile',
   'staat nu bij je profielen. Er staat nog geen lamp mee in je show: voeg die toe in de Patch (daar kies je ook het DMX-adres).': 'is now in your profiles. There\'s no lamp with it in your show yet: add one in the Patch (where you also choose the DMX address).',
   'Profiel toegevoegd': 'Profile added',

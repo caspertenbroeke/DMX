@@ -176,3 +176,47 @@ def test_namen_die_de_app_maakt_volgen_de_taal(monkeypatch):
     assert groep == "Line" and "Ball white" in scenes and "Ball" in e.data["cuelijsten"]
     e.zet_taal("nl")                                               # zelf gekozen taal gaat voor
     assert e.naam("Bal wit") == "Bal wit"
+
+
+def _pan_kanaal(e, fid):
+    f = next(x for x in e.data["fixtures"] if x["id"] == fid)
+    fn = [k["functie"] for k in e.data["profielen"][f["profiel"]]["kanalen"]]
+    return f, fn
+
+
+def test_max_bewegingssnelheid_begrenst_pan_en_tilt():
+    e = Engine(None)
+    f, fn = _pan_kanaal(e, 5)                                            # Moving head 1
+    adres = f["adres"] - 1
+    pan = lambda: e.frames[f["universe"]][adres + fn.index("pan")]
+    e.data["show"]["max_beweging"] = 30
+    e.programmer["5"] = {"pan": 0, "tilt": 50, "dim": 100}
+    e.render(100.0)
+    begin = pan()
+    e.programmer["5"]["pan"] = 100                                       # in één keer naar de andere kant
+    e.render(100.025)                                                    # één frame later (40 fps)
+    stap = pan() - begin
+    max_stap = Engine.beweging_per_seconde(30) * 0.025
+    assert 0 < stap <= max_stap + 1, (stap, max_stap)
+    for i in range(2, 400):                                              # komt er uiteindelijk wel
+        e.render(100.0 + i * 0.025)
+    assert pan() >= 250
+    if "snelheid" in fn:                                                 # het snelheidskanaal van de lamp gaat mee
+        assert e.frames[f["universe"]][adres + fn.index("snelheid")] >= int(0.7 * 255) - 1
+
+
+def test_max_bewegingssnelheid_100_is_vrij():
+    e = Engine(None)
+    f, fn = _pan_kanaal(e, 5)
+    adres = f["adres"] - 1
+    e.programmer["5"] = {"pan": 0, "tilt": 50, "dim": 100}
+    e.render(10.0)
+    e.programmer["5"]["pan"] = 100
+    e.render(10.025)
+    assert e.frames[f["universe"]][adres + fn.index("pan")] >= 250       # standaard: meteen, zoals voorheen
+
+
+def test_max_beweging_via_api_show():
+    e = Engine(None)
+    e.wijzig_show({"max_beweging": 40})
+    assert e.data["show"]["max_beweging"] == 40

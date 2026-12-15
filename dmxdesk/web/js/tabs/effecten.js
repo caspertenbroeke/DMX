@@ -133,6 +133,8 @@ function teken(el) {
       ${schuif('beweging.spreiding', 'Spreiding', c.beweging.spreiding)}
       ${schuif('beweging.pan', 'Midden pan', c.beweging.pan)}
       ${schuif('beweging.tilt', 'Midden tilt', c.beweging.tilt)}
+      ${schuif('max_beweging', 'Max. bewegingssnelheid', K.S.show.max_beweging ?? 100, 5, 100)}
+      <p class="hint">Max. bewegingssnelheid geldt voor alle moving heads: lager = rustiger, ook als het effect wisselt. 100 = geen grens.</p>
     </div>`}
 
     ${lichtmanBlok(s)}
