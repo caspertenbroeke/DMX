@@ -101,7 +101,8 @@ STANDAARD_SHOW = {
              "bpm_min": 75, "bpm_max": 220, "snel_herkennen": True},
     # de lichtman (show volgt de muziek): contrast 0 = doet bijna niets, 100 = rustig heel rustig en drops heel wild
     # strobe: bij de 2e/3e drop van een hard nummer een paar tellen strobe, en in 'Extreem!' af en toe een klap
-    "energie": {"aan": True, "flits_bij_drop": True, "opbouw_voor_drop": True, "contrast": 70, "strobe": True},
+    "energie": {"aan": True, "flits_bij_drop": True, "opbouw_voor_drop": True, "contrast": 70, "strobe": True,
+                "sfeer": "normaal"},
     "groepen": {},
     "lagen": {},           # groep -> {"eigen": bool, "kleur", "intensiteit", "beweging"}: eigen patronen per laag
     "max_beweging": 100,   # max. snelheid van pan/tilt (moving heads) in %: 100 = geen grens, lager = rustiger
@@ -936,6 +937,25 @@ class Engine:
     def eigen_lagen(self):
         return sorted(n for n, lg in (self.data["show"].get("lagen") or {}).items() if lg.get("eigen"))
 
+    # sfeer (Simpel-scherm): de hele show rustiger of wilder, bovenop wat de lichtman per stuk van het nummer doet
+    SFEER = {
+        "rustig": dict(stap=2.0, kleur_stap=2.0, zacht=0.4, dim=0.7, bew_snel=1.8, bew_groot=0.7, punch=0.3),
+        "feest": dict(stap=0.5, kleur_stap=0.6, zacht=-1.0, dim=1.15, bew_snel=0.6, bew_groot=1.15, punch=1.6),
+    }
+
+    @classmethod
+    def sfeer_toepassen(cls, prof, sfeer):
+        f = cls.SFEER.get(sfeer)
+        if not f or not prof:
+            return prof
+        p = dict(prof)
+        for k in ("stap", "kleur_stap", "bew_snel", "bew_groot"):
+            p[k] = p[k] * f[k]
+        p["zacht"] = clamp(p["zacht"] + f["zacht"], 0.0, 1.0)
+        p["dim"] = clamp(p["dim"] * f["dim"], 0.0, 1.0)
+        p["punch"] = clamp(p["punch"] * f["punch"] + (0.15 if sfeer == "feest" else 0.0), 0.0, 1.0)
+        return p
+
     def lichtman_toepassen(self, show, beat, nu):
         """De lichtman bepaalt per moment hoe snel, fel en wild de show is; per laag met de eigen patronen."""
         cfg_e = show["energie"]
@@ -947,6 +967,8 @@ class Engine:
             st = {"sectie": "pauze", "kick": 0.0, "e": 0.0, "niveau": 0.0, "opbouw": None, "drop_t": None,
                   "extreem": False, "flits": False, "gat": False, "profiel": dict(profiel("rustig", None, contrast))}
             st["profiel"]["dim"] *= 0.6
+        if st:
+            st = dict(st, profiel=self.sfeer_toepassen(st["profiel"], cfg_e.get("sfeer", "normaal")))
         self.lm = st
         dt = 0.0 if self.lm_t is None else clamp(nu - self.lm_t, 0.0, 0.5)
         self.lm_t = nu

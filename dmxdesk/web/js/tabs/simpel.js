@@ -6,10 +6,11 @@ import { huidigeTaal } from '../taal.js';
 
 let podium = null, houdAf = null;
 
+// [sleutel, naam, uitleg, wissel elke … beats]; de sfeer zelf zit in de engine (Engine.SFEER)
 const SFEREN = [
-  ['rustig', 'Rustig', 'Zacht en sfeervol, weinig geknipper', 35, 64],
-  ['normaal', 'Normaal', 'Volgt de muziek, los bij een drop', 65, 32],
-  ['feest', 'Feest!', 'Alles eruit: snel, fel, strobe bij drops', 95, 16],
+  ['rustig', 'Rustig', 'Zacht en sfeervol: langzaam, gedimd, geen strobe', 64],
+  ['normaal', 'Normaal', 'Volgt de muziek, los bij een drop', 32],
+  ['feest', 'Feest!', 'Alles eruit: snel, fel, strobe bij drops', 16],
 ];
 const PALETTEN = [
   ['auto', 'Automatisch', null],
@@ -39,7 +40,7 @@ const lampTekst = () => { const n = K.S.fixtures.length;
   return `${n} lamp${n === 1 ? '' : 'en'} ingesteld${isDemo() ? ' (voorbeeld: nog niet jouw lampen)' : ''}.`; };
 const DEMO_EN = { Rookmachine: 'Smoke machine' };
 const isDemo = () => K.S.fixtures.length === DEMO.length && K.S.fixtures.every((f, i) => f.naam === DEMO[i] || f.naam === DEMO_EN[DEMO[i]]);
-const sfeerNu = s => (s.energie.contrast ?? 70) < 50 ? 'rustig' : (s.energie.contrast ?? 70) < 85 ? 'normaal' : 'feest';
+const sfeerNu = s => s.energie.sfeer || 'normaal';
 const paletNu = s => { const p = JSON.stringify(s.auto.palet || null); return (PALETTEN.find(([, , c]) => JSON.stringify(c) === p) || [''])[0]; };
 
 function muziekTekst(st) {
@@ -159,8 +160,9 @@ export default {
         const aan = !(s.auto.aan && s.energie.aan);
         await doe('/api/show', aan ? { auto: { aan: true }, energie: { aan: true } } : { auto: { aan: false } });
       } else if (b.dataset.sfeer) {
-        const [, , , wild, elke] = SFEREN.find(x => x[0] === b.dataset.sfeer);
-        await doe('/api/show', { energie: { contrast: wild, aan: true }, auto: { elke } });
+        const [sfeer, , , elke] = SFEREN.find(x => x[0] === b.dataset.sfeer);
+        await doe('/api/show', { energie: { sfeer, contrast: 70, aan: true, flits_bij_drop: sfeer !== 'rustig', strobe: sfeer === 'feest' },
+          auto: { elke } });
       } else if (b.dataset.palet) {
         await doe('/api/palet', { palet: (PALETTEN.find(x => x[0] === b.dataset.palet) || [])[2] || null });
       } else if (b.dataset.lm) return doe('/api/lichtman', { actie: b.dataset.lm });

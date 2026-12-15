@@ -357,3 +357,18 @@ def test_helderheid_per_laag_en_in_de_scene():
     assert 95 < frame[lijn["adres"] - 1] < 110 and frame[par["adres"] - 1] == 255     # 40% alleen voor de lijn
     e.scene_opslaan("Lijn zacht", "effecten", laag="Lijn")
     assert e.data["scenes"]["Lijn zacht"]["effecten"]["lagen"]["Lijn"]["intensiteit"]["helderheid"] == 40
+
+
+def test_sfeer_rustig_normaal_feest_in_de_goede_volgorde():
+    """Rustig moet rustiger zijn dan Normaal, en Normaal rustiger dan Feest, in elk stuk van een nummer."""
+    for sectie in ("rustig", "groove", "druk", "drop"):
+        basis = profiel(sectie, None, 0.7)
+        r, n, f = (Engine.sfeer_toepassen(basis, s) for s in ("rustig", "normaal", "feest"))
+        assert r["stap"] > n["stap"] > f["stap"], sectie                  # hoger = langzamer wisselen
+        assert r["bew_snel"] > n["bew_snel"] > f["bew_snel"], sectie
+        assert r["dim"] < n["dim"] or n["dim"] == 1.0, sectie
+        assert r["dim"] <= n["dim"] <= f["dim"], sectie
+        assert r["punch"] <= n["punch"] <= f["punch"], sectie
+    e = Engine(None)
+    e.wijzig_show({"energie": {"sfeer": "rustig"}})
+    assert e.data["show"]["energie"]["sfeer"] == "rustig"
