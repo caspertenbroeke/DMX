@@ -25,6 +25,11 @@ futures-util = { version = "0.3", default-features = false }
 [target.'cfg(target_os = "macos")'.dependencies]
 librespot-discovery = { version = "=0.8.0", default-features = false, features = ["with-libmdns", "with-dns-sd"] }
 
+# lumibeat-opname (src/bin): "Muziek op deze computer", alleen op Windows
+[target.'cfg(windows)'.dependencies]
+wasapi = "=0.28.0"
+windows = { version = "0.62", features = ["Win32_Media_Audio", "Win32_System_Com", "Win32_System_Diagnostics_ToolHelp", "Win32_Foundation", "Win32_UI_Input_KeyboardAndMouse", "Win32_Devices_FunctionDiscovery", "Win32_UI_Shell_PropertiesSystem"] }
+
 [profile.release]
 opt-level = 3
 lto = "thin"
