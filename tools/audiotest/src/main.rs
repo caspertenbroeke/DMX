@@ -205,7 +205,88 @@ fn test() -> Res<()> {
     Ok(())
 }
 
+/// 16-bit stereo WAV (48 kHz) schrijven, met versterking en begrenzing.
+fn schrijf_wav(pad: &std::path::Path, x: &[f32], versterking: f32) -> Res<()> {
+    use std::io::Write;
+    let data: Vec<u8> = x.iter()
+        .flat_map(|v| (((v * versterking).clamp(-1.0, 1.0) * 32767.0).round() as i16).to_le_bytes()).collect();
+    let mut f = std::fs::File::create(pad)?;
+    let (sr, kan, bits) = (48000u32, 2u16, 16u16);
+    f.write_all(b"RIFF")?; f.write_all(&(36 + data.len() as u32).to_le_bytes())?; f.write_all(b"WAVEfmt ")?;
+    f.write_all(&16u32.to_le_bytes())?; f.write_all(&1u16.to_le_bytes())?; f.write_all(&kan.to_le_bytes())?;
+    f.write_all(&sr.to_le_bytes())?; f.write_all(&(sr * kan as u32 * bits as u32 / 8).to_le_bytes())?;
+    f.write_all(&(kan * bits / 8).to_le_bytes())?; f.write_all(&bits.to_le_bytes())?;
+    f.write_all(b"data")?; f.write_all(&(data.len() as u32).to_le_bytes())?; f.write_all(&data)?;
+    Ok(())
+}
+
+/// Opname om te luisteren: 10 s gewoon, en 10 s met Spotify op 0,1 % die weer versterkt wordt.
+fn opname() -> Res<()> {
+    println!("LumiBeat geluidstest: zo klinkt het straks\n==========================================\n");
+    let _ = initialize_mta();
+    let spotify = processen("Spotify.exe");
+    if spotify.is_empty() {
+        println!("Spotify draait niet. Start Spotify, zet een nummer aan en start deze test opnieuw.");
+        return Ok(());
+    }
+    let pids: Vec<u32> = spotify.iter().map(|p| p.0).collect();
+    let hoofd = spotify.iter().find(|(_, ouder)| !pids.contains(ouder)).map(|p| p.0).unwrap_or(pids[0]);
+    let regelaars = sessies(&pids)?;
+    if regelaars.is_empty() {
+        println!("Spotify speelt niets af. Zet een nummer aan en start de test opnieuw.");
+        return Ok(());
+    }
+    let oud: Vec<f32> = regelaars.iter().map(|r| unsafe { r.GetMasterVolume().unwrap_or(1.0) }).collect();
+    let zet = |v: Option<f32>| unsafe { for (r, o) in regelaars.iter().zip(&oud) { let _ = r.SetMasterVolume(v.unwrap_or(*o), std::ptr::null()); } };
+    let map = std::env::current_exe()?.parent().map(|p| p.to_path_buf()).unwrap_or_default();
+    const ZACHT: f32 = 0.001;
+
+    println!("Zorg dat Spotify nu muziek afspeelt. De test duurt ongeveer 30 seconden.\n");
+    std::thread::sleep(Duration::from_secs(2));
+    print!("Versterking meten (Spotify wisselt even tussen hard en zacht) ");
+    let mut verh = Vec::new();
+    for _ in 0..6 {
+        zet(None); std::thread::sleep(Duration::from_millis(120));
+        let v = samples(hoofd, 0.35)?;
+        zet(Some(ZACHT)); std::thread::sleep(Duration::from_millis(120));
+        let z = samples(hoofd, 0.35)?;
+        if rms(&v) > 0.001 && rms(&z) > 0.0 { verh.push(rms(&z) / rms(&v)); }
+        print!(".");
+    }
+    zet(None);
+    verh.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let versterking = verh.get(verh.len() / 2).map(|v| 1.0 / v).unwrap_or(1.0 / ZACHT);
+    println!(" x{:.0}", versterking);
+
+    print!("1/2  10 s opnemen, gewoon ................. ");
+    let a = samples(hoofd, 10.0)?;
+    schrijf_wav(&map.join("1-origineel.wav"), &a, 1.0)?;
+    println!("klaar");
+    print!("2/2  10 s opnemen, Spotify op 0,1 % ........ ");
+    zet(Some(ZACHT));
+    let b = samples(hoofd, 10.0);
+    zet(None);
+    let b = b?;
+    schrijf_wav(&map.join("2-via-lumibeat.wav"), &b, versterking)?;
+    println!("klaar (x{:.0} versterkt)", versterking);
+    println!("\n(Spotify staat weer zoals het was.)\n");
+    println!("De bestanden staan in: {}", map.display());
+    println!("  1-origineel.wav     = zoals je Spotify nu hoort");
+    println!("  2-via-lumibeat.wav  = zoals LumiBeat het straks afspeelt");
+    let _ = std::process::Command::new("explorer").arg(&map).spawn();
+    Ok(())
+}
+
 fn main() {
+    if let Err(e) = opname() {
+        println!("\nFOUT: {e}");
+        println!("Stuur dit venster (screenshot) naar Casper.");
+    }
+    wacht_op_enter();
+}
+
+#[allow(dead_code)]
+fn route_test() {
     if let Err(e) = test() {
         println!("\nFOUT: {e}");
         println!("Stuur dit venster (screenshot) naar Casper.");
