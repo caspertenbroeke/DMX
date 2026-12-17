@@ -129,6 +129,24 @@ h3{font:700 32px/1.15 var(--kop);letter-spacing:-.02em;margin:0 0 16px}
 @media (max-width:760px){.stappen{grid-template-columns:1fr}.stappen>div,.stappen>div+div{padding:28px 0;border-left:0;border-top:1px solid var(--lijn)}.stappen>div:first-child{border-top:0}}
 
 
+/* aankondiging starter kit */
+.aankondiging{display:block;background:linear-gradient(90deg,rgba(255,196,0,.16),rgba(255,196,0,.06));border-bottom:1px solid rgba(255,196,0,.3);text-decoration:none;font-size:15px}
+.aankondiging .w{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;padding-top:10px;padding-bottom:10px;text-align:center}
+.aankondiging b{background:var(--accent);color:#09090b;font:800 12px var(--kop);letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.aankondiging u{color:var(--accent);text-decoration:none;font-weight:600;white-space:nowrap}
+.aankondiging:hover u{text-decoration:underline}
+nav .menu a.nieuw{color:var(--accent)}
+/* updates per e-mail in het bedankt-venster */
+.updates{border-top:1px solid var(--lijn);padding-top:18px;margin:4px 0 18px}
+.updates .upd-kop{color:var(--tekst)!important;font-weight:600;margin:0 0 10px!important}
+.upd-rij{display:flex;gap:8px}
+.upd-rij input{flex:1;min-width:0;font:500 16px Inter,sans-serif;color:var(--tekst);background:#0c0c0f;border:1px solid var(--lijn2);border-radius:999px;padding:11px 16px;outline:none}
+.upd-rij input:focus{border-color:var(--accent)}
+.upd-rij .knop{padding:11px 18px}
+.updates .upd-klein{font-size:13px;margin:8px 0 0!important}
+.updates .upd-klein a{color:var(--zacht)}
+.updates .upd-melding{font-size:14px;margin:6px 0 0!important;min-height:1em}
+@media (max-width:480px){.upd-rij{flex-direction:column}}
 /* uitleg-kaarten */
 .gidsen{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .gids{display:flex;flex-direction:column;gap:10px;padding:28px 26px;border-radius:16px;background:var(--vlak);border:1px solid var(--lijn);text-decoration:none;transition:border-color .15s,transform .15s}
@@ -207,12 +225,14 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
     <a href="#uitleg"><span data-nl>Uitleg</span><span data-en>Guides</span></a>
     <a href="#hoe"><span data-nl>Zo werkt het</span><span data-en>How it works</span></a>
     <a href="#vragen"><span data-nl>Vragen</span><span data-en>FAQ</span></a>
+    <a href="starter-kit.html" class="nieuw">Starter Kit</a>
   </div>
   <div class="rechts">
     <div class="taal"><button data-taal="nl">NL</button><span>/</span><button data-taal="en">EN</button></div>
     <a class="knop klein" href="#download">Download</a>
   </div>
 </div></nav>
+<a class="aankondiging" href="starter-kit.html"><span class="w"><b data-en>New</b><b data-nl>Nieuw</b><span data-en>The LumiBeat Starter Kit is coming: a DMX dongle + 4 LED pars, ready to go.</span><span data-nl>De LumiBeat Starter Kit komt eraan: een DMX-dongle + 4 LED-pars, direct klaar.</span><u data-en>Join the waitlist →</u><u data-nl>Op de wachtlijst →</u></span></a>
 
 <header class="hero" id="top"><div class="w">
   <div class="label"><i></i><span data-nl>Gratis · Windows, Mac en Linux</span><span data-en>Free · Windows, Mac and Linux</span></div>
@@ -413,6 +433,16 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
     </ol>
     <p data-en>Seeing a warning when opening it? The steps are under the download buttons.</p>
     <p data-nl>Krijg je een waarschuwing bij het openen? De stappen staan onder de downloadknoppen.</p>
+    <form class="updates" id="updatesForm" novalidate>
+      <p class="upd-kop" data-en>Want an email when there's a new version or the Starter Kit is available?</p>
+      <p class="upd-kop" data-nl>Een mailtje als er een nieuwe versie is of als de Starter Kit er is?</p>
+      <div class="upd-rij">
+        <input type="email" id="updEmail" autocomplete="email" placeholder="you@example.com" aria-label="Email">
+        <button class="knop geel" type="submit"><span data-en>Keep me posted</span><span data-nl>Hou me op de hoogte</span></button>
+      </div>
+      <p class="upd-klein"><span data-en>Optional. No spam, unsubscribe any time. <a href="privacy.html">Privacy</a></span><span data-nl>Niet verplicht. Geen spam, afmelden kan altijd. <a href="privacy.html">Privacy</a></span></p>
+      <p class="upd-melding" id="updMelding" role="status"></p>
+    </form>
     <div class="steun" id="bedanktSteun" hidden>
       <p data-en>LumiBeat is free and will stay free. If it makes your party better, you can buy me a beer.</p>
       <p data-nl>LumiBeat is gratis en blijft gratis. Maakt hij je feest mooier? Trakteer me dan op een biertje.</p>
@@ -427,6 +457,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
   <span><a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/caspertenbroeke/DMX/releases">Releases</a> · <a href="code-signing.html">Code signing policy</a> · <a href="https://github.com/caspertenbroeke/DMX">Source code (MIT)</a></span>
 </div></footer>
 
+<script src="aanmelden.js"></script>
 <script>
 // Donatielink (Ko-fi, Tikkie, PayPal). Leeg = blok verborgen.
 const DONEER = 'https://ko-fi.com/caspertenbroeke';
@@ -445,6 +476,16 @@ try { taal = localStorage.getItem('lumibeat-taalkeuze') || 'en'; } catch (e) {}
 zetTaal(taal);
 document.querySelectorAll('[data-taal]').forEach(b => b.onclick = () => zetTaal(b.dataset.taal, true));
 
+document.getElementById('updatesForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nl = document.documentElement.lang === 'nl';
+  const m = document.getElementById('updMelding'), email = document.getElementById('updEmail').value.trim();
+  if (!window.LumiBeatAanmelden || !LumiBeatAanmelden.geldig(email)) { m.style.color = '#ff6b6b'; m.textContent = nl ? 'Vul een geldig e-mailadres in.' : 'Please enter a valid email address.'; return; }
+  try {
+    await LumiBeatAanmelden.aanmelden({ email, type: 'updates na download', taal: document.documentElement.lang, opmerking: '' });
+    e.target.innerHTML = '<p class="upd-kop">' + (nl ? 'Top, je hoort van ons! ✓' : "Great, we'll keep you posted! ✓") + '</p>';
+  } catch (err) { m.style.color = '#ff6b6b'; m.textContent = nl ? 'Dat lukte niet, probeer het later opnieuw.' : "That didn't work, please try again later."; }
+});
 if (DONEER) { document.getElementById('doneer').hidden = false; document.getElementById('doneerKnop').href = DONEER; }
 
 // Na een klik op een downloadknop: download laten starten en een bedankvenster tonen (met de donatieknop).
