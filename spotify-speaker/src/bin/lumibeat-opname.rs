@@ -6,7 +6,7 @@
 //! vooraf wat er komt, met elk Spotify-account en zonder extra software.
 //!
 //! Spreekt hetzelfde protocol als dmxdesk-spotify op stdout: per bericht 1 byte soort + u32 lengte (LE) + inhoud.
-//!   'A' = geluid (16-bit stereo 44,1 kHz, little endian), 'E' = gebeurtenis (JSON).
+//!   'A' = geluid (16-bit stereo, little endian, met dither; samplerate = --sr), 'E' = gebeurtenis (JSON).
 //! Commando's op stdin (één per regel): play, pause, playpause, next, prev (als mediatoetsen), volume <0-100>.
 //! Gaat stdin dicht (LumiBeat is weg), dan zet hij het volume van de app terug en stopt hij.
 //!
@@ -45,7 +45,8 @@ mod win {
 
     /// Zo zacht zet LumiBeat de app (onhoorbaar, -60 dB); het geluid wordt met 1/ZACHT weer versterkt.
     const ZACHT: f32 = 0.001;
-    const SR: u32 = 44100;
+    /// Standaard-samplerate; LumiBeat geeft de echte mee (--sr), die van de luidspreker, zodat Windows niets hoeft om te rekenen.
+    const SR: u32 = 48000;
     /// Zo lang geen geluid van de app (de app speelt niets af) = pauze.
     const STIL_IS_PAUZE: Duration = Duration::from_millis(350);
 
@@ -218,14 +219,26 @@ mod win {
         STOP.store(true, Ordering::SeqCst);
     }
 
+    /// Snelle pseudo-willekeurige getallen 0..1 voor de dither (xorshift).
+    struct Ruis(u64);
+
+    impl Ruis {
+        fn volgende(&mut self) -> f32 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            (self.0 >> 40) as f32 / (1u64 << 24) as f32
+        }
+    }
+
     struct Opname {
         client: AudioClient,
         gebeurtenis: wasapi::Handle,
         opname: wasapi::AudioCaptureClient,
     }
 
-    fn open_opname(pid: u32) -> Res<Opname> {
-        let formaat = WaveFormat::new(32, 32, SampleType::Float, SR as usize, 2, None);
+    fn open_opname(pid: u32, sr: u32) -> Res<Opname> {
+        let formaat = WaveFormat::new(32, 32, SampleType::Float, sr as usize, 2, None);
         let mut client = AudioClient::new_application_loopback_client(pid, true)?;
         client.initialize_client(&formaat, Direction::Capture,
             StreamMode::EventsShared { autoconvert: true, buffer_duration_hns: 0 }, None)?;
@@ -241,6 +254,7 @@ mod win {
         let app = arg("--app").unwrap_or_else(|| "Spotify.exe".into());
         let herstel = arg("--herstel").map(std::path::PathBuf::from);
         let volume = arg("--volume").and_then(|v| v.parse::<u32>().ok()).unwrap_or(80).min(100);
+        let sr = arg("--sr").and_then(|v| v.parse::<u32>().ok()).filter(|v| (8000..=192000).contains(v)).unwrap_or(SR);
 
         env_logger::Builder::new().filter_level(log::LevelFilter::Info).target(env_logger::Target::Stderr).init();
         let _ = initialize_mta();
@@ -257,6 +271,7 @@ mod win {
         let mut laatste_geluid = Instant::now();
         let mut volgende_scan = Instant::now();
         let mut rij: VecDeque<u8> = VecDeque::new();
+        let mut ruis = Ruis(0x9E37_79B9_7F4A_7C15);
 
         while !STOP.load(Ordering::SeqCst) {
             // elke halve seconde: staat de app er (nog), en staan al zijn sessies zacht?
@@ -277,7 +292,7 @@ mod win {
                 if opname.as_ref().map(|(p, _)| Some(*p)) != Some(hoofd) {
                     opname = None;
                     if let Some(p) = hoofd {
-                        match open_opname(p) {
+                        match open_opname(p, sr) {
                             Ok(o) => opname = Some((p, o)),
                             Err(e) => log::warn!("opname van {app} lukt niet: {e}"),
                         }
@@ -314,7 +329,9 @@ mod win {
                 let mut uit = Vec::with_capacity(rij.len() / 2);
                 while rij.len() >= 4 {
                     let b = [rij.pop_front().unwrap(), rij.pop_front().unwrap(), rij.pop_front().unwrap(), rij.pop_front().unwrap()];
-                    let v = (f32::from_le_bytes(b) * versterking).clamp(-1.0, 1.0);
+                    // naar 16-bit met TPDF-dither: de afrondingsruis wordt dan onhoorbare ruis in plaats van vervorming
+                    let d = (ruis.volgende() - ruis.volgende()) / 32768.0;
+                    let v = (f32::from_le_bytes(b) * versterking + d).clamp(-1.0, 1.0);
                     uit.extend_from_slice(&((v * 32767.0).round() as i16).to_le_bytes());
                 }
                 if !uit.is_empty() {

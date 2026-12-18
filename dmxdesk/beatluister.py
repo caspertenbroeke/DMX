@@ -490,11 +490,12 @@ class Doorgever:
 
     BPS = SR * FRAME_BYTES      # bytes per seconde
 
-    def __init__(self, analyse, uitgang, voorsprong=0.0, melding=None, reset_na_gat=True):
+    def __init__(self, analyse, uitgang, voorsprong=0.0, melding=None, reset_na_gat=True, sr=SR):
         """melding: functie die aangeroepen wordt als 'speelt' of 'fout' verandert (voor een statusscherm).
         reset_na_gat: na een pauze in de aanvoer opnieuw beginnen met luisteren (raspotify/MPD: dan is het
         vaak een ander nummer). De eigen Spotify-speaker meldt zelf wanneer er echt iets nieuws komt."""
         self.a, self.uitgang, self.melding = analyse, uitgang, melding
+        self.BPS = int(sr) * FRAME_BYTES    # (muziek op deze computer: de samplerate van de luidspreker, bijv. 48 kHz)
         self.reset_na_gat = reset_na_gat
         self.gepauzeerd = False
         self.gespeeld = 0            # bytes die al naar de geluidskaart zijn gegaan

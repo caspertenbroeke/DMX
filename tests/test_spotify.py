@@ -223,12 +223,14 @@ def nep_speaker(tmp_path, monkeypatch, lengte=None):
     monkeypatch.setattr(spotify.paden, "gebruikers_map", lambda: str(tmp_path))
 
     geschreven = []                                  # (tijd, links, rechts) van alles wat naar de luidspreker ging
+    samplerates = nep_speaker.samplerates = []        # met welke samplerate de luidspreker geopend werd
 
     class NepStream:
         latency = 0.02
 
         def __init__(self, **kw):
-            assert kw["samplerate"] == bl.SR and kw["channels"] == 2 and kw["dtype"] == "int16"
+            assert kw["samplerate"] in (bl.SR, 48000) and kw["channels"] == 2 and kw["dtype"] == "int16"
+            samplerates.append(kw["samplerate"])
 
         def start(self):
             pass
@@ -477,7 +479,8 @@ def stuur(soort, inhoud):
 stuur(b"E", json.dumps({{"t": "klaar", "volume": 80}}).encode())
 stuur(b"E", json.dumps({{"t": "verbonden", "gebruiker": "", "app": "Spotify.exe"}}).encode())
 stuur(b"E", json.dumps({{"t": "speelt"}}).encode())
-data = struct.pack("<hh", 1000, -1000) * int(44100 * 1.5)    # doorlopend geluid
+sr = int(sys.argv[sys.argv.index("--sr") + 1])
+data = struct.pack("<hh", 1000, -1000) * int(sr * 1.5)    # doorlopend geluid, op de samplerate van LumiBeat
 stap = 4410 * 4
 for i in range(0, len(data), stap):
     stuur(b"A", data[i:i + stap]); time.sleep(0.1)
@@ -503,11 +506,13 @@ def test_muziek_op_deze_computer(tmp_path, monkeypatch):
         args = json.loads((tmp_path / "args.json").read_text())
         assert args[:2] == ["--app", "Spotify.exe"] and "--herstel" in args       # niet de speaker-argumenten
         assert args[args.index("--volume") + 1] == "100"                          # neutraal: zo hard als Spotify zelf
+        assert args[args.index("--sr") + 1] == "48000"                            # die van de luidspreker (geen omrekenen)
         assert wacht(lambda: sp.verbonden)
         assert wacht(lambda: any(l == 1000 and r == -1000 for _, l, r in geschreven), 6)   # het geluid komt (vertraagd) uit
         st = sp.status()
         assert st["bron"] == "computer" and st["computer_beschikbaar"]
         assert wacht(lambda: sp.pauze, 6)                                           # pauze van de app → LumiBeat pauzeert
+        assert nep_speaker.samplerates and set(nep_speaker.samplerates) == {48000}   # afspelen op 48 kHz
     finally:
         e.data["spotify"]["aan"] = False
         sp.bijwerken()
@@ -550,3 +555,21 @@ def test_voorsprong_blijft_na_pauze_bij_realtime_bron():
     zonder, met = _voorsprong_na_pauze(False), _voorsprong_na_pauze(True)
     assert zonder < 0.8, zonder            # zo werd hij bij elke pauze ~0,35 s kleiner
     assert met > 0.85, met                 # nu wordt hij eerst weer aangevuld
+
+
+def test_analyse_krijgt_44100_bij_afspelen_op_48000():
+    """Muziek op deze computer speelt op 48 kHz af; de beat-analyse krijgt een mono kopie op 44,1 kHz."""
+    gekregen = []
+
+    class NepAnalyseMono:
+        def voer_mono(self, mono, t):
+            gekregen.append(len(mono))
+
+        def reset(self):
+            pass
+
+    a = spotify.AnalyseOpAndereSamplerate(NepAnalyseMono(), 48000)
+    seconde = struct.pack("<hh", 1000, -1000) * 48000
+    for i in range(0, len(seconde), 4801 * 4 + 2):           # rare blokgroottes (halve frames)
+        a.voer(seconde[i:i + 4801 * 4 + 2], 0.0)
+    assert abs(sum(gekregen) - 44100) <= 2

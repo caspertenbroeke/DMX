@@ -65,6 +65,42 @@ SLEUTEL_GEWEIGERD_WINDOWS = ("Spotify geeft dit account geen muziek voor externe
                              "Spotify-accounts). Kies hieronder bij Muziek via: Spotify op deze computer. Dat werkt met elk account.")
 
 
+class AnalyseOpAndereSamplerate:
+    """Voor muziek op deze computer: afspelen gebeurt op de samplerate van de luidspreker (bijv. 48 kHz, dan hoeft
+    Windows niets om te rekenen en klinkt het als het origineel); de beat-analyse krijgt een mono kopie op 44,1 kHz."""
+
+    def __init__(self, analyse, sr):
+        from .audio import Herbemonsteraar
+        self.analyse, self.omzetten, self.rest = analyse, Herbemonsteraar(sr), b""
+
+    def voer(self, data, t_nu):
+        data = self.rest + data
+        n = len(data) - len(data) % 4
+        self.rest = data[n:]
+        if n:
+            stereo = np.frombuffer(data[:n], dtype="<i2").astype(np.float32).reshape(-1, 2)
+            mono = self.omzetten(stereo.mean(axis=1) / 32768.0)
+            if len(mono):
+                self.analyse.voer_mono(mono, t_nu)
+
+    def reset(self):
+        self.rest = b""
+        self.analyse.reset()
+
+    def __getattr__(self, naam):
+        return getattr(self.analyse, naam)
+
+
+def uitvoer_samplerate(apparaat):
+    """De samplerate waarop deze luidspreker zelf draait (meestal 48 kHz op Windows); 48000 als onbekend."""
+    try:
+        nr = _zoek_uitvoer(apparaat)
+        sr = int(sd.query_devices(nr if nr is not None else sd.default.device[1])["default_samplerate"])
+        return sr if 8000 <= sr <= 192000 else 48000
+    except Exception:
+        return 48000
+
+
 def lokaal_ip():
     """IPv4-adres van de netwerkkaart met de route naar buiten (het echte wifi/LAN), of None (geen route).
     Er wordt niets verstuurd: een UDP-socket 'verbinden' kiest alleen de route."""
@@ -123,8 +159,8 @@ def versterking(procent):
 class GeluidskaartUitgang:
     """Afspelen via de geluidskaart van deze computer (PortAudio), met het volume van de speler."""
 
-    def __init__(self, apparaat=None, volume=100):
-        self.apparaat, self.stream = apparaat, None
+    def __init__(self, apparaat=None, volume=100, sr=SR):
+        self.apparaat, self.stream, self.sr = apparaat, None, int(sr)
         self.haperingen = deque(maxlen=200)
         self._vorige_t = None       # wanneer de geluidskaart even niets had (tikjes, kraken)
         self.gain = self._gain_oud = versterking(volume)
@@ -153,7 +189,7 @@ class GeluidskaartUitgang:
                 hoog = float(sd.query_devices(nr if nr is not None else sd.default.device[1])["default_high_output_latency"])
             except Exception:
                 hoog = 0.1
-            self.stream = sd.RawOutputStream(samplerate=SR, channels=2, dtype="int16", device=nr,
+            self.stream = sd.RawOutputStream(samplerate=self.sr, channels=2, dtype="int16", device=nr,
                                              latency=max(0.1, hoog))
             self._vorige_t = None
             self.stream.start()
@@ -457,7 +493,7 @@ class SpotifySpeaker:
         if d.vooruit() < 1.0:
             return
         self.gelijk = "pauze"                   # Spotify terug naar waar je bent; bij 'verder' vult hij opnieuw
-        self._stuur(f"seek {self._positie() + int(d.bezig * 1000 / Doorgever.BPS)}")
+        self._stuur(f"seek {self._positie() + int(d.bezig * 1000 / getattr(d, 'BPS', Doorgever.BPS))}")
 
     def _gespoeld(self, pos):
         d, gelijk, merk = self.doorgever, self.gelijk, self.b_start
@@ -478,7 +514,7 @@ class SpotifySpeaker:
     def _positie(self):
         d = self.doorgever
         gespeeld = (d.gespeeld - self.gespeeld_bij) if d else 0
-        return int(self.pos_basis + gespeeld / Doorgever.BPS * 1000)
+        return int(self.pos_basis + gespeeld / getattr(self.doorgever, "BPS", Doorgever.BPS) * 1000)
 
     def _leeg(self, pauze_houden=False):
         d = self.doorgever
@@ -582,6 +618,7 @@ class SpotifySpeaker:
         """Start de speaker en houdt hem draaiende (ook na een fout of als hij stopt)."""
         naam, apparaat, voorsprong, zc_poort, bron = cfg
         computer = bron == "computer"
+        sr = SR
         self.bron_computer = computer
         wacht = 0
         while not stoppen.is_set():
@@ -598,8 +635,9 @@ class SpotifySpeaker:
             if computer:
                 # Spotify op deze computer: die gaat zelf onhoorbaar zacht, LumiBeat speelt hem vertraagd af
                 # volume 100 = neutraal: het klinkt dan net zo hard als Spotify zelf (het volume regel je in Spotify)
+                sr = uitvoer_samplerate(apparaat)       # die van de luidspreker: dan hoeft Windows niets om te rekenen
                 args = [pad, "--app", OPNAME_APP, "--herstel", os.path.join(cache, "opname-volume.txt"),
-                        "--volume", "100"]
+                        "--volume", "100", "--sr", str(sr)]
             else:
                 args = [pad, "--name", naam or "LumiBeat", "--cache", cache, "--volume", str(self.speler["volume"])]
                 if zc_poort:
@@ -618,9 +656,12 @@ class SpotifySpeaker:
                     proc = None
                     self.fout = f"de Spotify-speaker start niet: {e}"
                 if proc is not None:
-                    self.uitgang = GeluidskaartUitgang(apparaat, self.speler["volume"])
-                    doorgever = Doorgever(Analyse(BRON, zender=self.engine.beat_bericht), self.uitgang, voorsprong,
-                                          melding=self.status_bijwerken, reset_na_gat=False)
+                    self.uitgang = GeluidskaartUitgang(apparaat, self.speler["volume"], sr=sr)
+                    analyse = Analyse(BRON, zender=self.engine.beat_bericht)
+                    if sr != SR:
+                        analyse = AnalyseOpAndereSamplerate(analyse, sr)
+                    doorgever = Doorgever(analyse, self.uitgang, voorsprong, melding=self.status_bijwerken,
+                                          reset_na_gat=False, sr=sr)
                     self.proc, self.doorgever = proc, doorgever
                 self.status_bijwerken()
             if proc is None:
