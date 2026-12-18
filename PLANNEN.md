@@ -35,6 +35,7 @@ Gevolg: de speaker verbindt wel, maar Spotify slaat elk nummer over (gezien bij 
      - LumiBeat versterkt het opgevangen geluid ×1000 en speelt het vertraagd af. Geen extra software nodig.
      - Testprogramma: tools/audiotest.
      - **Luistertest (15 dec 2026):** opname van Spotify op 0,1 % ×1000 versterkt klinkt volgens Casper "exact hetzelfde als het origineel".
+     - **Volume (18 dec 2026, 2.3.1):** de versterking is oud volume in de volumemixer ÷ 0,1 %, en het LumiBeat-volume staat neutraal (100). Daarvoor klonk het via LumiBeat ~4 dB harder en feller dan Spotify zelf (video van een gebruiker).
      - Nog regelen: het app-volume van Spotify bij het afsluiten of na een crash altijd terugzetten, en Spotify-processen die later starten ook meenemen.
    - **Windows, route A (voorkeur):** "process loopback" (Windows 10 2004+ / 11) vangt alleen Spotify op, en LumiBeat zet Spotify zelf op stil in de volumemixer. Onbekend: vangt Windows het geluid vóór of ná het app-volume op? **Eerst testen met een klein testprogramma op Caspers laptop.** Te bouwen in het Rust-hulpprogramma (bijvoorbeeld de wasapi-crate).
    - **Windows, route B (als A niet werkt):** Spotify via de volumemixer naar een andere uitgang sturen (VB-Cable, gratis, door de gebruiker zelf geïnstalleerd), met een installatiehulp.
