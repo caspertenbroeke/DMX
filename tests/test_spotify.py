@@ -502,6 +502,7 @@ def test_muziek_op_deze_computer(tmp_path, monkeypatch):
         assert wacht(lambda: (tmp_path / "args.json").exists())
         args = json.loads((tmp_path / "args.json").read_text())
         assert args[:2] == ["--app", "Spotify.exe"] and "--herstel" in args       # niet de speaker-argumenten
+        assert args[args.index("--volume") + 1] == "100"                          # neutraal: zo hard als Spotify zelf
         assert wacht(lambda: sp.verbonden)
         assert wacht(lambda: any(l == 1000 and r == -1000 for _, l, r in geschreven), 6)   # het geluid komt (vertraagd) uit
         st = sp.status()

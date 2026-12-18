@@ -597,8 +597,9 @@ class SpotifySpeaker:
             ip = None
             if computer:
                 # Spotify op deze computer: die gaat zelf onhoorbaar zacht, LumiBeat speelt hem vertraagd af
+                # volume 100 = neutraal: het klinkt dan net zo hard als Spotify zelf (het volume regel je in Spotify)
                 args = [pad, "--app", OPNAME_APP, "--herstel", os.path.join(cache, "opname-volume.txt"),
-                        "--volume", str(self.speler["volume"])]
+                        "--volume", "100"]
             else:
                 args = [pad, "--name", naam or "LumiBeat", "--cache", cache, "--volume", str(self.speler["volume"])]
                 if zc_poort:

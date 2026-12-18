@@ -150,6 +150,14 @@ mod win {
             }
         }
 
+        /// Het volume dat de app had voordat LumiBeat hem zacht zette (1.0 als nog niets bekend is).
+        fn oud_volume(&self) -> f32 {
+            if self.oud.is_empty() {
+                return 1.0;
+            }
+            self.oud.values().map(|(_, v)| *v).fold(0.0f32, f32::max).clamp(0.01, 1.0)
+        }
+
         fn terugzetten(&mut self) {
             for (_, (v, oud)) in self.oud.drain() {
                 unsafe { let _ = v.SetMasterVolume(oud, std::ptr::null()); }
@@ -241,7 +249,8 @@ mod win {
         gebeurtenis(serde_json::json!({"t": "klaar", "volume": volume}));
         std::thread::spawn(lees_commandos);
 
-        let versterking = 1.0 / ZACHT;
+        // zo hard als de app zelf klonk: zijn oude volume in de volumemixer, gedeeld door ZACHT
+        let mut versterking = 1.0 / ZACHT;
         let mut opname: Option<(u32, Opname)> = None;
         let mut gevonden = false;
         let mut speelt = false;
@@ -263,6 +272,7 @@ mod win {
                 }
                 if !pids.is_empty() {
                     volumes.zacht_zetten(&pids);
+                    versterking = volumes.oud_volume() / ZACHT;
                 }
                 if opname.as_ref().map(|(p, _)| Some(*p)) != Some(hoofd) {
                     opname = None;
