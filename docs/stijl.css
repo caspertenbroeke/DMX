@@ -5,6 +5,7 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:76p
 body{margin:0;overflow-x:clip;background:var(--zwart);color:var(--tekst);font:400 18px/1.6 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
 a{color:var(--geel);text-underline-offset:.18em}
+[hidden]{display:none!important}
 img{max-width:100%;height:auto;display:block}
 em{font-style:normal}
 .w{max-width:1340px;margin:0 auto;padding:0 40px}

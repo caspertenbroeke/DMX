@@ -4,6 +4,7 @@
 
 - **Website:** https://lumibeat.nl
 - **Download:** [latest version](https://github.com/caspertenbroeke/DMX/releases/latest)
+- **Like it?** LumiBeat is free, but a lot of time goes into it. [Buy me a beer](https://ko-fi.com/caspertenbroeke)
 - **Found a bug or have an idea?** [Open an issue](https://github.com/caspertenbroeke/DMX/issues) or email info@lumibeat.nl
 
 This repository holds the website (`docs/`) and the downloads. LumiBeat is free to use, also at paid events, but it is not open source: see the [licence](LICENSE).

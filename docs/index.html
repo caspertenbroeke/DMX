@@ -60,7 +60,13 @@
 .klein{font-size:15.5px;line-height:1.5}
 .vragen{padding:120px 0}
 .vragen .w{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:36px 64px;align-items:start}
-.maker{padding:0 0 120px}
+.maker{padding:120px 0}
+.steunblok{padding:96px 0 104px}
+.steunblok .w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px 90px;align-items:end}
+.steunblok p{font-size:22px;line-height:1.5;margin:0 0 26px;max-width:32em}
+.zelf{width:min(560px,100%)}.zelf b{display:block;font-size:19px;line-height:1.35;margin-bottom:14px}
+.zelf>div{display:flex;gap:10px}.zelf .knop{flex:1;width:auto;padding:17px 8px;font-size:18px}
+#zelfHier .zelf{margin-top:30px}
 .maker p{font-size:clamp(21px,2.2vw,28px);line-height:1.45;max-width:35em;margin:26px 0 0}
 .bedankt{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.75)}
 .bedankt[hidden]{display:none}
@@ -68,7 +74,9 @@
 .bedankt-doos h3{font-size:40px;margin:0 30px 10px 0}
 .bedankt-doos p{color:var(--zacht);margin:0 0 14px}
 .bedankt-doos ol{margin:0 0 20px;padding-left:22px}
-.bedankt-doos .steun,.updates{border-top:1px solid var(--lijn);padding-top:18px;margin:4px 0 18px}
+.bedankt-doos .steun{background:var(--geel);color:var(--zwart);padding:18px 20px 20px;margin:4px 0 20px}
+.bedankt-doos .steun p{color:inherit}
+.updates{border-top:1px solid var(--lijn);padding-top:18px;margin:4px 0 18px}
 .bedankt-sluit{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;color:var(--zacht);font-size:28px;line-height:1;cursor:pointer}
 .updates .upd-kop{color:var(--tekst);font-weight:600;margin:0 0 10px}
 .upd-rij{display:flex;gap:8px;flex-wrap:wrap}
@@ -77,11 +85,11 @@
 .updates .upd-klein,.updates .upd-melding{font-size:14px;margin:8px 0 0}
 .updates .upd-klein a{color:inherit}
 @media (max-width:900px){
-  .twee,.plan,.prijs .w,.vragen .w{grid-template-columns:minmax(0,1fr);gap:36px}
+  .twee,.plan,.prijs .w,.vragen .w,.steunblok .w{grid-template-columns:minmax(0,1fr);gap:36px}
   .twee,.plan,.een,.sluit{margin-top:100px}
   .plan .beeld{margin-right:0}
   .werk{padding-top:84px}.sluit{margin-bottom:90px}
-  .prijs{padding:70px 0 80px}.vragen{padding:84px 0}.maker{padding-bottom:84px}
+  .prijs{padding:70px 0 80px}.vragen{padding:84px 0}.maker{padding:84px 0}.steunblok{padding:70px 0 76px}
 }
 @media (max-width:760px){
   .hero{padding-top:30px}
@@ -105,7 +113,7 @@
   <div class="menu">
     <a class="breed" href="#functies"><span data-en>What it does</span><span data-nl>Wat het doet</span></a>
     <a class="breed" href="#download"><span data-en>Price and download</span><span data-nl>Prijs en download</span></a>
-    <a href="starter-kit.html">Starter Kit</a>
+    <a href="https://ko-fi.com/caspertenbroeke" target="_blank" rel="noopener" data-goatcounter-click="doneer-menu"><span data-en>Donate</span><span data-nl>Doneren</span></a>
   </div>
   <div class="taal"><button data-taal="nl" lang="nl" aria-label="Nederlands">NL</button><button data-taal="en" lang="en" aria-label="English">EN</button></div>
 </div></nav>
@@ -115,8 +123,10 @@
   <h1 data-en>LumiBeat runs your DMX lights to the music.</h1><h1 data-nl>LumiBeat stuurt je DMX-lampen op de muziek.</h1>
   <div class="onder">
     <p data-en>Software for your laptop. It hears the beat, the build-up and the drop, and changes the lights by itself.</p><p data-nl>Software voor je laptop. Hij hoort de beat, de opbouw en de drop, en stuurt daar zelf het licht op.</p>
-    <div class="doe"><a class="knop hoofdknop" id="hoofdDownload" href="#download"><span data-en>Go to the downloads</span><span data-nl>Naar de downloads</span></a>
+    <div class="doe"><a class="knop hoofdknop" id="hoofdDownload" data-goatcounter-click="download-knop" href="#download"><span data-en>Go to the downloads</span><span data-nl>Naar de downloads</span></a>
     <small data-en>Free. No account needed.</small><small data-nl>Gratis. Geen account nodig.</small></div>
+    <div class="zelf" hidden><b data-en>LumiBeat runs on a computer. Send yourself the link:</b><b data-nl>LumiBeat draait op een computer. Stuur de link naar jezelf:</b>
+      <div><a class="knop" data-zelf="mail" data-goatcounter-click="zelf-mail" href="#">Mail</a><a class="knop" data-zelf="whatsapp" data-goatcounter-click="zelf-whatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a><button class="knop" data-zelf="kopieer" data-goatcounter-click="zelf-kopieer"><span data-en>Copy</span><span data-nl>Kopieer</span></button></div></div>
   </div>
 </div>
 <picture><source media="(max-width:760px)" srcset="img/show-klein.jpg" width="900" height="1042"><img class="show" src="img/show.jpg" width="2400" height="1250" fetchpriority="high" data-alt-en="A tent with moving heads crossing over the DJ in orange, pink and blue, seen from the dance floor" data-alt-nl="Een tent waar moving heads in oranje, roze en blauw kruisen boven de DJ, gezien vanaf de dansvloer" alt="A tent with moving heads crossing over the DJ in orange, pink and blue, seen from the dance floor"></picture>
@@ -157,11 +167,12 @@
   <div>
     <h2 data-en>Free to download.</h2><h2 data-nl>Gratis te downloaden.</h2>
     <p data-en>No account, no ads. You do need a USB-DMX cable and lights with a DMX input. Don’t have those yet? The <a href="starter-kit.html">Starter Kit</a> is on its way. You can also try LumiBeat without lights.</p><p data-nl>Geen account, geen reclame. Je hebt wel een USB-DMX-kabel nodig en lampen met een DMX-ingang. Nog niet in huis? De <a href="starter-kit.html">Starter Kit</a> komt eraan. Uitproberen kan ook zonder lampen.</p>
+    <div id="zelfHier"></div>
     <ul class="os">
-      <li><a id="dl-windows" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Windows</b><span class="eis">Windows 10 <span data-en>or</span><span data-nl>of</span> 11</span><span class="v"></span></a></li>
-      <li><a id="dl-mac" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Mac</b><span class="eis"><span data-en>M1 or newer</span><span data-nl>M1 of nieuwer</span></span><span class="v"></span></a></li>
-      <li id="macIntel" hidden><a id="dl-mac-intel" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Mac</b><span class="eis"><span data-en>older, with Intel chip</span><span data-nl>ouder, met Intel-chip</span></span><span class="v"></span></a></li>
-      <li><a id="dl-linux" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Linux</b><span class="eis">x86-64</span><span class="v"></span></a></li>
+      <li><a id="dl-windows" data-goatcounter-click="download-windows" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Windows</b><span class="eis">Windows 10 <span data-en>or</span><span data-nl>of</span> 11</span><span class="v"></span></a></li>
+      <li><a id="dl-mac" data-goatcounter-click="download-mac" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Mac</b><span class="eis"><span data-en>M1 or newer</span><span data-nl>M1 of nieuwer</span></span><span class="v"></span></a></li>
+      <li id="macIntel" hidden><a id="dl-mac-intel" data-goatcounter-click="download-mac-intel" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Mac</b><span class="eis"><span data-en>older, with Intel chip</span><span data-nl>ouder, met Intel-chip</span></span><span class="v"></span></a></li>
+      <li><a id="dl-linux" data-goatcounter-click="download-linux" href="https://github.com/caspertenbroeke/DMX/releases/latest"><b>Linux</b><span class="eis">x86-64</span><span class="v"></span></a></li>
     </ul>
     <p class="klein" data-en><b>Strobe light</b> can trigger seizures in people with photosensitive epilepsy. Warn your audience and use it briefly. By downloading you agree to the <a href="license.html">licence</a>.</p><p class="klein" data-nl><b>Stroboscooplicht</b> kan een aanval uitlokken bij mensen met fotosensitieve epilepsie. Waarschuw je publiek en gebruik het kort. Door te downloaden ga je akkoord met de <a href="license.html#nl">licentie</a>.</p>
   </div>
@@ -187,10 +198,15 @@
   </div>
 </div></section>
 
+<section class="steunblok geel" id="steun"><div class="w">
+  <h2 data-en>Free, but not made in an evening.</h2><h2 data-nl>Gratis, maar niet in één avond gemaakt.</h2>
+  <div><p data-en>I put a lot of time into LumiBeat. Did it make your party better? Then buy me a beer. You choose the amount, and it helps me keep working on it.</p><p data-nl>Ik steek veel tijd in LumiBeat. Maakte hij je feest mooier? Trakteer me dan op een biertje. Je kiest zelf het bedrag, en zo kan ik eraan blijven werken.</p>
+  <a class="knop" href="https://ko-fi.com/caspertenbroeke" target="_blank" rel="noopener" data-goatcounter-click="doneer-blok"><span data-en>Buy me a beer</span><span data-nl>Trakteer op een biertje</span></a></div>
+</div></section>
+
 <section class="maker"><div class="w">
   <h2 data-en>Made by Casper ten Broeke</h2><h2 data-nl>Gemaakt door Casper ten Broeke</h2>
   <p data-en>LumiBeat started as the lighting of a carnival float. Used it at your party, or stuck on something? Email me at <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a>. I’d love to see a photo.</p><p data-nl>LumiBeat begon als het licht van een carnavalswagen. Heb je hem op je feest gebruikt, of loop je vast? Mail me op <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a>. Een foto erbij vind ik helemaal leuk.</p>
-  <p id="doneer"><span data-en>Want to say thanks? <a class="doneer" href="#" target="_blank" rel="noopener">Buy me a beer</a>.</span><span data-nl>Wil je iets terugdoen? <a class="doneer" href="#" target="_blank" rel="noopener">Trakteer op een biertje</a>.</span></p>
 </div></section>
 </main>
 
@@ -212,6 +228,11 @@
     </ol>
     <p data-en>Seeing a warning when opening it? <a href="#onbekend">Here is what to do.</a></p>
     <p data-nl>Krijg je een waarschuwing bij het openen? <a href="#onbekend">Zo open je hem toch.</a></p>
+    <div class="steun" id="bedanktSteun" hidden>
+      <p data-en><b>LumiBeat is free. I do put a lot of time into it.</b> Buy me a beer now, or after your first party.</p>
+      <p data-nl><b>LumiBeat is gratis. Ik steek er wel veel tijd in.</b> Trakteer me nu op een biertje, of na je eerste feest.</p>
+      <a class="knop" id="bedanktDoneer" data-goatcounter-click="doneer-na-download" href="#" target="_blank" rel="noopener"><span data-en>Buy me a beer</span><span data-nl>Trakteer op een biertje</span></a>
+    </div>
     <form class="updates" id="updatesForm" novalidate>
       <p class="upd-kop" data-en>Want an email when there's a new version or the Starter Kit is available?</p>
       <p class="upd-kop" data-nl>Een mailtje als er een nieuwe versie is of als de Starter Kit er is?</p>
@@ -222,17 +243,12 @@
       <p class="upd-klein"><span data-en>Optional. With this button you agree that we email you about this. Unsubscribe any time. <a href="privacy.html#email">Privacy policy</a></span><span data-nl>Niet verplicht. Met deze knop vind je het goed dat we je hierover mailen. Afmelden kan altijd. <a href="privacy.html#nl">Privacybeleid</a></span></p>
       <p class="upd-melding" id="updMelding" role="status"></p>
     </form>
-    <div class="steun" id="bedanktSteun" hidden>
-      <p data-en>LumiBeat is free to use. If it makes your party better, you can buy me a beer.</p>
-      <p data-nl>LumiBeat kun je gratis gebruiken. Maakt hij je feest mooier? Trakteer me dan op een biertje.</p>
-      <a class="knop licht" id="bedanktDoneer" href="#" target="_blank" rel="noopener"><span data-en>Buy me a beer</span><span data-nl>Trakteer op een biertje</span></a>
-    </div>
   </div>
 </div>
 
 <footer><div class="w">
   <div class="links"><a href="virtual-dj-dmx.html">Virtual DJ</a><a href="spotify-dmx-lights.html">Spotify</a><a href="sound-to-light-dmx-software.html">Sound to light</a><a href="usb-dmx-interface-art-net.html">USB-DMX &amp; Art-Net</a><a href="moving-heads-lasers-dmx.html">Moving heads &amp; lasers</a><a href="dj-party-light-show-software.html">For DJs &amp; parties</a></div>
-  <div class="links"><a href="#vragen"><span data-en>Questions</span><span data-nl>Vragen</span></a><a href="privacy.html">Privacy</a><a href="terms.html"><span data-en>Terms</span><span data-nl>Voorwaarden</span></a><a href="license.html"><span data-en>Licence</span><span data-nl>Licentie</span></a><a href="https://github.com/caspertenbroeke/DMX/releases">Releases</a><a href="https://github.com/caspertenbroeke/DMX/issues"><span data-en>Report a bug</span><span data-nl>Fout melden</span></a></div>
+  <div class="links"><a href="#vragen"><span data-en>Questions</span><span data-nl>Vragen</span></a><a href="privacy.html">Privacy</a><a href="terms.html"><span data-en>Terms</span><span data-nl>Voorwaarden</span></a><a href="license.html"><span data-en>Licence</span><span data-nl>Licentie</span></a><a href="https://github.com/caspertenbroeke/DMX/releases">Releases</a><a href="https://github.com/caspertenbroeke/DMX/issues"><span data-en>Report a bug</span><span data-nl>Fout melden</span></a><a href="/starter-kit.html">Starter Kit</a><a href="https://ko-fi.com/caspertenbroeke" target="_blank" rel="noopener" data-goatcounter-click="doneer-voet"><span data-en>Donate</span><span data-nl>Doneren</span></a></div>
   <div class="kleinelet">© 2026 Casper ten Broeke. <span data-en>Spotify, Virtual DJ, Ableton, Traktor, Serato, rekordbox, Enttec, Philips Hue, Nanoleaf and other names are trademarks of their owners. LumiBeat is not affiliated with or endorsed by them.</span><span data-nl>Spotify, Virtual DJ, Ableton, Traktor, Serato, rekordbox, Enttec, Philips Hue, Nanoleaf en andere namen zijn merken van hun eigenaars. LumiBeat hoort daar niet bij.</span></div>
 </div></footer>
 
@@ -252,8 +268,9 @@ function zetTaal(t, bewaar) {
 // Standaard Engels; alleen als de bezoeker zelf op NL/EN klikt, onthouden we die keuze.
 let taal = 'en';
 try { taal = localStorage.getItem('lumibeat-taalkeuze') || 'en'; } catch (e) {}
+if (new URLSearchParams(location.search).get('taal') === 'nl') taal = 'nl';
 zetTaal(taal);
-document.querySelectorAll('[data-taal]').forEach(b => b.onclick = () => zetTaal(b.dataset.taal, true));
+document.querySelectorAll('[data-taal]').forEach(b => b.onclick = () => { zetTaal(b.dataset.taal, true); zelfLinks(); });
 
 document.getElementById('updatesForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -265,7 +282,23 @@ document.getElementById('updatesForm').addEventListener('submit', async e => {
     e.target.innerHTML = '<p class="upd-kop">' + (nl ? 'Top, je hoort van ons! ✓' : "Great, we'll keep you posted! ✓") + '</p>';
   } catch (err) { m.style.color = '#ff6b6b'; m.textContent = nl ? 'Dat lukte niet, probeer het later opnieuw.' : "That didn't work, please try again later."; }
 });
-if (DONEER) document.querySelectorAll('.doneer').forEach(a => a.href = DONEER); else document.getElementById('doneer').hidden = true;
+// Op een telefoon of tablet kun je niet installeren: dan de link naar jezelf sturen (er wordt niets bewaard).
+const mobiel = /iPhone|iPad|Android/i.test(navigator.userAgent) || (/Mac/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+if (mobiel) {
+  document.querySelector('.hero .doe').hidden = true;
+  const zelf = document.querySelector('.zelf'); zelf.hidden = false;
+  document.getElementById('zelfHier').append(zelf.cloneNode(true));
+}
+function zelfLinks() {
+  const nl = document.documentElement.lang === 'nl', url = 'https://lumibeat.nl/?ref=zelf-gestuurd' + (nl ? '&taal=nl' : '');
+  const tekst = nl ? 'LumiBeat, om op je computer te openen: ' : 'LumiBeat, to open on your computer: ';
+  document.querySelectorAll('[data-zelf=mail]').forEach(a => a.href = 'mailto:?subject=LumiBeat&body=' + encodeURIComponent(tekst + url));
+  document.querySelectorAll('[data-zelf=whatsapp]').forEach(a => a.href = 'https://wa.me/?text=' + encodeURIComponent(tekst + url));
+  document.querySelectorAll('[data-zelf=kopieer]').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(url); b.textContent = nl ? 'Gekopieerd' : 'Copied'; } catch (e) { prompt(nl ? 'Kopieer deze link:' : 'Copy this link:', url); }
+  });
+}
+zelfLinks();
 
 // Na een klik op een downloadknop: download laten starten en een bedankvenster tonen (met de donatieknop).
 const bedankt = document.getElementById('bedankt');
