@@ -16,9 +16,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 :root{--bg:#09090b;--vlak:#111114;--lijn:rgba(255,255,255,.08);--tekst:#f4f4f5;--zacht:#a1a1aa;--accent:#ffc400;--kop:"Inter Tight",Inter,system-ui,sans-serif}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -57,6 +55,10 @@ img.shot{border-radius:12px;border:1px solid var(--lijn);margin:18px 0;max-width
 .gl a.nu{background:var(--accent);color:#0a0a0a;border-color:var(--accent)}
 footer{border-top:1px solid var(--lijn);margin-top:60px;padding:28px 0 40px;font-size:14px;color:var(--zacht)}
 footer a{color:var(--zacht)}footer .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:6px}
+.overslaan{position:absolute;left:-9999px}.overslaan:focus{left:12px;top:12px;z-index:99;background:#ffc400;color:#111;padding:10px 16px;border-radius:8px}
+.kleinelet{font-size:13px;color:var(--zacht);line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -65,7 +67,7 @@ footer a{color:var(--zacht)}footer .links{display:flex;flex-wrap:wrap;gap:6px 16
   <span class="vul"></span>
   <a class="knop klein" href="/#download">Download</a>
 </div></nav>
-<div class="gl"><div class="w"><a href="/virtual-dj-dmx.html">Virtual DJ</a><a href="/spotify-dmx-lights.html">Spotify</a><a href="/sound-to-light-dmx-software.html">Sound to light</a><a href="/usb-dmx-interface-art-net.html" class="nu">USB-DMX &amp; Art-Net</a><a href="/moving-heads-lasers-dmx.html">Moving heads &amp; lasers</a><a href="/dj-party-light-show-software.html">For DJs &amp; parties</a></div></div>
+<div class="gl" role="navigation" aria-label="Guides"><div class="w"><a href="/virtual-dj-dmx.html">Virtual DJ</a><a href="/spotify-dmx-lights.html">Spotify</a><a href="/sound-to-light-dmx-software.html">Sound to light</a><a href="/usb-dmx-interface-art-net.html" class="nu">USB-DMX &amp; Art-Net</a><a href="/moving-heads-lasers-dmx.html">Moving heads &amp; lasers</a><a href="/dj-party-light-show-software.html">For DJs &amp; parties</a></div></div>
 <main class="w">
 <header>
   <span class="label">DMX interfaces</span>
@@ -103,8 +105,8 @@ footer a{color:var(--zacht)}footer .links{display:flex;flex-wrap:wrap;gap:6px 16
 </main>
 <footer><div class="w">
   <div class="links"><a href="/">LumiBeat home</a> <a href="/virtual-dj-dmx.html">Virtual DJ</a> <a href="/spotify-dmx-lights.html">Spotify</a> <a href="/sound-to-light-dmx-software.html">Sound to light</a> <a href="/usb-dmx-interface-art-net.html">USB-DMX &amp; Art-Net</a> <a href="/moving-heads-lasers-dmx.html">Moving heads &amp; lasers</a> <a href="/dj-party-light-show-software.html">For DJs &amp; parties</a></div>
-  <span>© 2026 LumiBeat · <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a> · <a href="/privacy.html">Privacy</a> · <a href="/license.html">Licence</a></span>
+  <span>© 2026 LumiBeat · <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/license.html">Licence</a><br><span class="kleinelet">Spotify, Virtual DJ, Ableton, Traktor, Serato, rekordbox, Enttec and other names are trademarks of their owners. LumiBeat is not affiliated with or endorsed by them.</span></span>
 </div></footer>
-<script data-goatcounter="https://lumibeat.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://lumibeat.goatcounter.com/count" async src="/count.js"></script>
 </body>
 </html>

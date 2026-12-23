@@ -17,9 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 :root{
   --bg:#09090b;--vlak:#111114;--lijn:rgba(255,255,255,.08);--lijn2:rgba(255,255,255,.14);
@@ -212,9 +210,14 @@ footer .onderwerpen{flex-basis:100%}
 html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
 @media (max-width:760px){nav .menu{display:none}nav .knop.klein{display:none}}
 .melding.let-op{color:var(--tekst);border:1px solid var(--lijn2);border-radius:12px;padding:14px 18px;max-width:720px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:6px}
+.overslaan{position:absolute;left:-9999px}.overslaan:focus{left:12px;top:12px;z-index:99;background:#ffc400;color:#111;padding:10px 16px;border-radius:8px}
+.kleinelet{font-size:13px;color:var(--zacht);line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<a class="overslaan" href="#functies"><span data-en>Skip to content</span><span data-nl>Naar de inhoud</span></a>
 
 <nav><div class="w">
   <a class="merk" href="#top" aria-label="LumiBeat">
@@ -228,12 +231,13 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
     <a href="starter-kit.html" class="nieuw">Starter Kit</a>
   </div>
   <div class="rechts">
-    <div class="taal"><button data-taal="nl">NL</button><span>/</span><button data-taal="en">EN</button></div>
+    <div class="taal"><button data-taal="nl" lang="nl" aria-label="Nederlands">NL</button><span aria-hidden="true">/</span><button data-taal="en" lang="en" aria-label="English">EN</button></div>
     <a class="knop klein" href="#download">Download</a>
   </div>
 </div></nav>
-<a class="aankondiging" href="starter-kit.html"><span class="w"><b data-en>New</b><b data-nl>Nieuw</b><span data-en>The LumiBeat Starter Kit is coming: a DMX dongle + 4 LED pars, ready to go.</span><span data-nl>De LumiBeat Starter Kit komt eraan: een DMX-dongle + 4 LED-pars, direct klaar.</span><u data-en>Join the waitlist →</u><u data-nl>Op de wachtlijst →</u></span></a>
 
+<main>
+<a class="aankondiging" href="starter-kit.html"><span class="w"><b data-en>New</b><b data-nl>Nieuw</b><span data-en>The LumiBeat Starter Kit is coming: a DMX dongle + 4 LED pars, ready to go.</span><span data-nl>De LumiBeat Starter Kit komt eraan: een DMX-dongle + 4 LED-pars, direct klaar.</span><u data-en>Join the waitlist →</u><u data-nl>Op de wachtlijst →</u></span></a>
 <header class="hero" id="top"><div class="w">
   <div class="label"><i></i><span data-nl>Gratis · Windows, Mac en Linux</span><span data-en>Free · Windows, Mac and Linux</span></div>
   <h1 data-nl>Licht dat <em>meeleeft</em> met je muziek.</h1>
@@ -246,13 +250,13 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
       <span data-nl>Gratis downloaden</span><span data-en>Download free</span></a>
     <a class="knop groot rand" href="#functies"><span data-nl>Bekijk wat het doet</span><span data-en>See what it does</span></a>
   </div>
-  <div class="scherm"><img src="img/live-en.jpg" data-img="live" alt="LumiBeat" width="1440" height="900"></div>
+  <div class="scherm"><img src="img/live-en.jpg" data-img="live" data-alt-en="The Live screen of LumiBeat: the stage with coloured lights, scenes and the strobe, smoke and drop buttons" data-alt-nl="Het Live-scherm van LumiBeat: het podium met gekleurde lampen, scènes en de knoppen voor strobe, rook en drop" alt="The Live screen of LumiBeat: the stage with coloured lights, scenes and the strobe, smoke and drop buttons" width="1440" height="900"></div>
 </div></header>
 
 <div class="cijfers"><div class="w">
   <div><b>8 sec</b><span data-nl>vooruit kijken in Spotify</span><span data-en>Spotify look-ahead</span></div>
   <div><b>40 fps</b><span data-nl>vloeiende lichtsturing</span><span data-en>smooth light output</span></div>
-  <div><b>2 min</b><span data-nl>van installeren tot show</span><span data-en>from install to show</span></div>
+  <div><b>2290</b><span data-nl>lampen in de bibliotheek</span><span data-en>lights in the library</span></div>
   <div><b>€0</b><span data-nl>geen account, geen reclame</span><span data-en>no account, no ads</span></div>
 </div></div>
 
@@ -274,7 +278,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
         <li data-nl>Strobe, rook en drop onder je vinger</li><li data-en>Strobe, smoke and drop at your fingertips</li>
       </ul>
     </div>
-    <div class="foto"><img src="img/simpel-en.jpg" data-img="simpel" alt="" loading="lazy" width="1440" height="900"></div>
+    <div class="foto"><img src="img/simpel-en.jpg" data-img="simpel" data-alt-en="The Simple screen: a big AUTO button, moods and colour palettes" data-alt-nl="Het scherm Simpel: een grote AUTO-knop, sferen en kleurpaletten" alt="The Simple screen: a big AUTO button, moods and colour palettes" loading="lazy" width="1440" height="900"></div>
   </div>
 
   <div class="rij om">
@@ -286,21 +290,21 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
       <ul>
         <li data-nl>Spotify, met elk account (Windows en Mac)</li><li data-en>Spotify, with any account (Windows and Mac)</li>
         <li data-nl>Virtual DJ, Traktor, Serato, rekordbox en djay (OS2L en Ableton Link)</li><li data-en>Virtual DJ, Traktor, Serato, rekordbox and djay (OS2L and Ableton Link)</li>
-        <li data-nl>Nieuw: sleep je nummers voor vanavond erin en LumiBeat kent alle drops al</li><li data-en>New: drop in tonight's tracks and LumiBeat already knows every drop</li>
+        <li data-nl>Nieuw: sleep je nummers voor vanavond erin en LumiBeat weet al waar de drops zitten</li><li data-en>New: drop in tonight's tracks and LumiBeat already knows where the drops are</li>
         <li data-nl>Of gewoon via de microfoon</li><li data-en>Or simply through the microphone</li>
       </ul>
     </div>
-    <div class="foto"><img src="img/nummers-en.jpg" data-img="nummers" alt="" loading="lazy" width="1440" height="900"></div>
+    <div class="foto"><img src="img/nummers-en.jpg" data-img="nummers" data-alt-en="The Tracks screen: three songs with their build-ups and drops marked" data-alt-nl="Het scherm Nummers: drie nummers waarin de opbouwen en drops zijn aangegeven" alt="The Tracks screen: three songs with their build-ups and drops marked" loading="lazy" width="1440" height="900"></div>
   </div>
 
   <div class="rij">
     <div class="tekst">
       <div class="nr">03</div>
       <h3 data-nl>Je telefoon is de afstandsbediening.</h3><h3 data-en>Your phone is the remote.</h3>
-      <p data-nl>Laptop achter de bar, jij op de dansvloer. Scan de QR-code en je hebt de belangrijkste knoppen in je hand. Beveiligd met een pincode.</p>
-      <p data-en>Laptop behind the bar, you on the dance floor. Scan the QR code and the important buttons are in your hand. Protected with a PIN.</p>
+      <p data-nl>Laptop achter de bar, jij op de dansvloer. Scan de QR-code en je hebt de belangrijkste knoppen in je hand. Zet er een pincode op als er meer mensen op je wifi zitten.</p>
+      <p data-en>Laptop behind the bar, you on the dance floor. Scan the QR code and the important buttons are in your hand. Set a PIN if other people use your Wi-Fi.</p>
     </div>
-    <div class="foto tel"><img src="img/telefoon-en.jpg" data-img="telefoon" alt="" loading="lazy"></div>
+    <div class="foto tel"><img src="img/telefoon-en.jpg" data-img="telefoon" data-alt-en="The phone remote with big buttons for smoke, strobe, blinder, blackout, build-up and drop" data-alt-nl="De telefoonbediening met grote knoppen voor rook, strobe, blinder, blackout, opbouw en drop" alt="The phone remote with big buttons for smoke, strobe, blinder, blackout, build-up and drop" loading="lazy"></div>
   </div>
 
   <div class="rij om">
@@ -314,7 +318,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
         <li data-nl>Afvinken op je telefoon tijdens het opbouwen</li><li data-en>Tick off each light on your phone while building</li>
       </ul>
     </div>
-    <div class="foto"><img src="img/lichtplan-en.jpg" data-img="lichtplan" alt="" loading="lazy" width="1440" height="900"></div>
+    <div class="foto"><img src="img/lichtplan-en.jpg" data-img="lichtplan" data-alt-en="The lighting plan: a tent with lights on trusses and a build list" data-alt-nl="Het lichtplan: een tent met lampen aan trussen en een opbouwlijst" alt="The lighting plan: a tent with lights on trusses and a build list" loading="lazy" width="1440" height="900"></div>
   </div>
 </div></section>
 
@@ -343,7 +347,7 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
 <section id="hoe"><div class="w">
   <div class="kop">
     <div class="oog" data-nl>Zo werkt het</div><div class="oog" data-en>How it works</div>
-    <h2 data-nl>Binnen twee minuten licht.</h2><h2 data-en>Lights in two minutes.</h2>
+    <h2 data-nl>In drie stappen licht.</h2><h2 data-en>Lights in three steps.</h2>
   </div>
   <div class="stappen">
     <div><div class="nr">01</div><b data-nl>Installeer</b><b data-en>Install</b>
@@ -365,9 +369,9 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
 <section id="download"><div class="w">
   <div class="kop">
     <div class="oog">Download</div>
-    <h2 data-nl>Gratis. Voor altijd.</h2><h2 data-en>Free. For good.</h2>
-    <p data-nl>Geen account, geen proefperiode, geen reclame.</p>
-    <p data-en>No account, no trial, no ads.</p>
+    <h2 data-nl>Gratis te downloaden.</h2><h2 data-en>Free to download.</h2>
+    <p data-nl>Geen account en geen reclame.</p>
+    <p data-en>No account and no ads.</p>
   </div>
   <a class="knop groot geel hoofdknop" id="hoofdDownload" href="https://github.com/caspertenbroeke/DMX/releases/latest">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>
@@ -385,6 +389,8 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
   <p class="melding" data-nl>Verwijderen: Windows → Instellingen → Apps → LumiBeat → Verwijderen. Mac: sleep LumiBeat uit Apps naar de prullenmand. Linux: verwijder de map.</p>
   <p class="melding" data-en>Seeing a warning that the app is unknown? On Windows: "More info", then "Run anyway". On Mac: open the app once, then go to System Settings → Privacy &amp; Security and click "Open Anyway" at the bottom.</p>
   <p class="melding" data-en>Uninstall: Windows → Settings → Apps → LumiBeat → Uninstall. Mac: drag LumiBeat from Applications to the Bin. Linux: delete the folder.</p>
+  <p class="melding" data-nl><b>Stroboscooplicht</b> kan een aanval uitlokken bij mensen met fotosensitieve epilepsie. Waarschuw je publiek vooraf en gebruik het kort. Door te downloaden ga je akkoord met de <a href="license.html#nl">licentie</a>.</p>
+  <p class="melding" data-en><b>Strobe light</b> can trigger seizures in people with photosensitive epilepsy. Warn your audience beforehand and use it briefly. By downloading you agree to the <a href="license.html">licence</a>.</p>
 </div></section>
 
 <section id="vragen" style="border-top:1px solid var(--lijn)"><div class="w faq">
@@ -400,13 +406,15 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
       <p data-en>Yes. A Pro version with extras may come later, but the free version stays.</p></details>
     <details><summary><span data-nl>Heb ik Spotify Premium nodig?</span><span data-en>Do I need Spotify Premium?</span></summary>
       <p data-nl>Nee, niet als je op Windows of Mac "Spotify op deze computer" kiest: dat werkt met elk account. Alleen voor LumiBeat als Spotify-speaker heb je Premium nodig.</p>
-      <p data-en>Not if you choose "Spotify on this computer" on Windows or Mac: that works with any account. You only need Premium to use LumiBeat as a Spotify speaker.</p></details>
+      <p data-en>Not if you choose "Spotify on this computer" on Windows or Mac: that works with any account. You only need Premium to use LumiBeat as a Spotify speaker.</p>
+      <p data-nl>Let op: volgens de voorwaarden van Spotify is het alleen voor persoonlijk gebruik. Draai je muziek in een zaak of op een openbaar feest, dan heb je een zakelijke muziekdienst of eigen muziek nodig, en meestal een licentie van Buma/Stemra en Sena.</p>
+      <p data-en>Note: Spotify's terms only allow personal use. For music in a business or at a public event you need a business music service or your own music, and usually a licence from the music rights organisations in your country.</p></details>
     <details id="spotify-werkt-niet"><summary><span data-nl>De Spotify-speaker slaat elk nummer over. Wat nu?</span><span data-en>The Spotify speaker skips every track. What now?</span></summary>
       <p data-nl>Dat ligt aan Spotify, niet aan je computer. Sinds 2024/2025 geeft Spotify nieuwere accounts geen toegang meer tot externe speakers zoals die van LumiBeat. Oudere accounts werken nog wel. LumiBeat verbindt dan wel, maar Spotify slaat elk nummer na een paar seconden over. Er is op dit moment geen oplossing via de speaker.</p>
-      <p data-nl><b>Op Windows en Mac (Mac vanaf versie 2.5.0 en macOS 14.2):</b> kies bij Geluid → Spotify → Muziek via: <b>Spotify op deze computer</b>. Je speelt de muziek gewoon af in de Spotify-app op je laptop; LumiBeat zet Spotify onhoorbaar zacht, hoort de muziek eerst en speelt hem een paar seconden later af. Werkt met elk Spotify-account, zonder extra programma's en zonder kwaliteitsverlies. Op de Mac vraagt macOS één keer toestemming; dit is daar nog nieuw, dus <a href="mailto:info@lumibeat.nl">laat het weten</a> als er iets niet goed gaat.</p>
+      <p data-nl><b>Op Windows en Mac (Mac vanaf versie 2.5.0 en macOS 14.2):</b> kies bij Geluid → Spotify → Muziek via: <b>Spotify op deze computer</b>. Je speelt de muziek gewoon af in de Spotify-app op je laptop; LumiBeat zet Spotify onhoorbaar zacht, hoort de muziek eerst en speelt hem een paar seconden later af. Werkt met elk Spotify-account, zonder extra programma's. Op de Mac vraagt macOS één keer toestemming; dit is daar nog nieuw, dus <a href="mailto:info@lumibeat.nl">laat het weten</a> als er iets niet goed gaat.</p>
       <p data-nl><b>Op Linux en oudere Macs:</b> speel de muziek gewoon af in de Spotify-app op je computer en zet in LumiBeat bij Geluid → Geluidskaart <b>Luisteren aan</b>. Op een oudere Mac heb je daarvoor het gratis programma <a href="https://existential.audio/blackhole/">BlackHole</a> nodig.</p>
       <p data-en>That's on Spotify's side, not your computer. Since 2024/2025, Spotify no longer gives newer accounts access to external speakers like LumiBeat's. Older accounts still work. LumiBeat connects, but Spotify skips every track after a few seconds. There is currently no fix through the speaker.</p>
-      <p data-en><b>On Windows and Mac (Mac from version 2.5.0 and macOS 14.2):</b> under Sound → Spotify → Music via, choose <b>Spotify on this computer</b>. Just play the music in the Spotify app on your laptop; LumiBeat turns Spotify down to inaudible, hears the music first and plays it a few seconds later. Works with any Spotify account, with no extra software and no loss in quality. On the Mac, macOS asks for permission once; it's still new there, so <a href="mailto:info@lumibeat.nl">let us know</a> if something isn't right.</p>
+      <p data-en><b>On Windows and Mac (Mac from version 2.5.0 and macOS 14.2):</b> under Sound → Spotify → Music via, choose <b>Spotify on this computer</b>. Just play the music in the Spotify app on your laptop; LumiBeat turns Spotify down to inaudible, hears the music first and plays it a few seconds later. Works with any Spotify account, with no extra software. On the Mac, macOS asks for permission once; it's still new there, so <a href="mailto:info@lumibeat.nl">let us know</a> if something isn't right.</p>
       <p data-en><b>On Linux and older Macs:</b> just play the music in the Spotify app on your computer and in LumiBeat turn on <b>Listening</b> under Sound → Sound card. On an older Mac you need the free tool <a href="https://existential.audio/blackhole/">BlackHole</a> for that.</p></details>
     <details><summary><span data-nl>Welke lampen werken?</span><span data-en>Which lights work?</span></summary>
       <p data-nl>Elke lamp met een DMX-ingang: pars, LED-bars, movingheads, strobes, lasers en rookmachines. Er zitten 2290 lampen in de bibliotheek. Staat de jouwe er niet bij, dan lees je zijn GDTF- of QLC+-bestand in of maak je zelf een profiel.</p>
@@ -427,6 +435,8 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
   <h2 data-nl>Heeft LumiBeat je feest mooier gemaakt?</h2><h2 data-en>Did LumiBeat make your party better?</h2>
   <div class="acties"><a class="knop groot rand" id="doneerKnop" href="#" target="_blank" rel="noopener"><span data-nl>Trakteer op een biertje</span><span data-en>Buy me a beer</span></a></div>
 </div></section>
+
+</main>
 
 <div class="bedankt" id="bedankt" hidden role="dialog" aria-modal="true" aria-labelledby="bedanktTitel">
   <div class="bedankt-doos">
@@ -450,15 +460,15 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
       <p class="upd-kop" data-en>Want an email when there's a new version or the Starter Kit is available?</p>
       <p class="upd-kop" data-nl>Een mailtje als er een nieuwe versie is of als de Starter Kit er is?</p>
       <div class="upd-rij">
-        <input type="email" id="updEmail" autocomplete="email" placeholder="you@example.com" aria-label="Email">
+        <input type="email" id="updEmail" autocomplete="email" required placeholder="you@example.com" aria-label="Email" aria-describedby="updMelding">
         <button class="knop geel" type="submit"><span data-en>Keep me posted</span><span data-nl>Hou me op de hoogte</span></button>
       </div>
-      <p class="upd-klein"><span data-en>Optional. No spam, unsubscribe any time. <a href="privacy.html">Privacy</a></span><span data-nl>Niet verplicht. Geen spam, afmelden kan altijd. <a href="privacy.html">Privacy</a></span></p>
+      <p class="upd-klein"><span data-en>Optional. With this button you agree that we email you about this. Unsubscribe any time. <a href="privacy.html#email">Privacy policy</a></span><span data-nl>Niet verplicht. Met deze knop vind je het goed dat we je hierover mailen. Afmelden kan altijd. <a href="privacy.html#nl">Privacybeleid</a></span></p>
       <p class="upd-melding" id="updMelding" role="status"></p>
     </form>
     <div class="steun" id="bedanktSteun" hidden>
-      <p data-en>LumiBeat is free and will stay free. If it makes your party better, you can buy me a beer.</p>
-      <p data-nl>LumiBeat is gratis en blijft gratis. Maakt hij je feest mooier? Trakteer me dan op een biertje.</p>
+      <p data-en>LumiBeat is free to use. If it makes your party better, you can buy me a beer.</p>
+      <p data-nl>LumiBeat kun je gratis gebruiken. Maakt hij je feest mooier? Trakteer me dan op een biertje.</p>
       <a class="knop groot geel" id="bedanktDoneer" href="#" target="_blank" rel="noopener"><span data-en>🍺 Buy me a beer</span><span data-nl>🍺 Trakteer op een biertje</span></a>
     </div>
   </div>
@@ -466,8 +476,9 @@ html[lang=nl] [data-en],html[lang=en] [data-nl]{display:none!important}
 
 <footer><div class="w">
   <span class="onderwerpen"><a href="virtual-dj-dmx.html">Virtual DJ (OS2L)</a> · <a href="spotify-dmx-lights.html">Spotify</a> · <a href="sound-to-light-dmx-software.html">Sound to light</a> · <a href="usb-dmx-interface-art-net.html">USB-DMX &amp; Art-Net</a> · <a href="moving-heads-lasers-dmx.html">Moving heads &amp; lasers</a> · <a href="dj-party-light-show-software.html">For DJs &amp; parties</a></span>
-  <span>© 2026 LumiBeat</span>
-  <span><a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/caspertenbroeke/DMX/releases">Releases</a> · <a href="/license.html">Licence</a></span>
+  <span>© 2026 LumiBeat, <span data-en>made by</span><span data-nl>gemaakt door</span> Casper ten Broeke</span>
+  <span><a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a> · <a href="privacy.html"><span data-en>Privacy</span><span data-nl>Privacy</span></a> · <a href="terms.html"><span data-en>Terms</span><span data-nl>Voorwaarden</span></a> · <a href="/license.html"><span data-en>Licence</span><span data-nl>Licentie</span></a> · <a href="https://github.com/caspertenbroeke/DMX/releases">Releases</a></span>
+  <span class="kleinelet"><span data-en>Spotify, Virtual DJ, Ableton, Traktor, Serato, rekordbox, Enttec and other names are trademarks of their owners. LumiBeat is not affiliated with or endorsed by them.</span><span data-nl>Spotify, Virtual DJ, Ableton, Traktor, Serato, rekordbox, Enttec en andere namen zijn merken van hun eigenaars. LumiBeat hoort daar niet bij.</span></span>
 </div></footer>
 
 <script src="aanmelden.js"></script>
@@ -478,8 +489,8 @@ const REPO = 'caspertenbroeke/DMX';
 
 function zetTaal(t, bewaar) {
   document.documentElement.lang = t;
-  document.querySelectorAll('[data-taal]').forEach(b => b.classList.toggle('aan', b.dataset.taal === t));
-  document.querySelectorAll('img[data-img]').forEach(i => { i.src = `img/${i.dataset.img}-${t}.jpg`; });
+  document.querySelectorAll('[data-taal]').forEach(b => { b.classList.toggle('aan', b.dataset.taal === t); b.setAttribute('aria-pressed', b.dataset.taal === t); });
+  document.querySelectorAll('img[data-img]').forEach(i => { i.src = `img/${i.dataset.img}-${t}.jpg`; i.alt = i.dataset[t === 'nl' ? 'altNl' : 'altEn']; });
   document.title = t === 'en' ? 'LumiBeat – Free DMX Software: Automatic Light Show to Music' : 'LumiBeat – Gratis DMX-software: automatische lichtshow op muziek';
   if (bewaar) try { localStorage.setItem('lumibeat-taalkeuze', t); } catch (e) {}
 }
@@ -504,10 +515,18 @@ if (DONEER) { document.getElementById('doneer').hidden = false; document.getElem
 // Na een klik op een downloadknop: download laten starten en een bedankvenster tonen (met de donatieknop).
 const bedankt = document.getElementById('bedankt');
 if (DONEER) { document.getElementById('bedanktSteun').hidden = false; document.getElementById('bedanktDoneer').href = DONEER; }
-function sluitBedankt() { bedankt.hidden = true; }
+let terugNaar = null;
+function sluitBedankt() { bedankt.hidden = true; terugNaar?.focus(); }
 document.getElementById('bedanktSluit').onclick = sluitBedankt;
 bedankt.addEventListener('click', e => { if (e.target === bedankt) sluitBedankt(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bedankt.hidden) sluitBedankt(); });
+document.addEventListener('keydown', e => {
+  if (bedankt.hidden) return;
+  if (e.key === 'Escape') return sluitBedankt();
+  if (e.key !== 'Tab') return;                          // met Tab binnen het venster blijven
+  const l = [...bedankt.querySelectorAll('a[href],button,input')].filter(x => x.offsetParent), eerste = l[0], laatste = l[l.length - 1];
+  if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); }
+  else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
+});
 document.querySelectorAll('#hoofdDownload, #dl-windows, #dl-mac, #dl-linux').forEach(a => a.addEventListener('click', e => {
   const href = a.getAttribute('href') || '';
   if (!/github\.com\/.+\/releases/.test(href)) return;
@@ -515,7 +534,7 @@ document.querySelectorAll('#hoofdDownload, #dl-windows, #dl-mac, #dl-linux').for
     e.preventDefault();
     window.open(href, '_blank', 'noopener');
   }
-  setTimeout(() => { bedankt.hidden = false; document.getElementById('bedanktSluit').focus(); }, 400);
+  terugNaar = a; setTimeout(() => { bedankt.hidden = false; document.getElementById('bedanktSluit').focus(); }, 400);
 }));
 
 const ua = navigator.userAgent;
@@ -555,6 +574,6 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => r.ok ? r
 const openVraag = () => { const d = document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') d.open = true; };
 addEventListener('hashchange', openVraag); openVraag();
 </script>
-<script data-goatcounter="https://lumibeat.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://lumibeat.goatcounter.com/count" async src="/count.js"></script>
 </body>
 </html>

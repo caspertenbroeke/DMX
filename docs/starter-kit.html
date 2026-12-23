@@ -16,9 +16,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 :root{--bg:#09090b;--vlak:#111114;--vlak2:#16161a;--lijn:rgba(255,255,255,.08);--lijn2:rgba(255,255,255,.14);--tekst:#f4f4f5;--zacht:#a1a1aa;--accent:#ffc400;--kop:"Inter Tight",Inter,system-ui,sans-serif}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -106,13 +104,17 @@ footer a{color:var(--zacht)}
   .stappen{grid-template-columns:1fr}
   .lijst{grid-template-columns:1fr;padding:24px}
 }
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:6px}
+.overslaan{position:absolute;left:-9999px}.overslaan:focus{left:12px;top:12px;z-index:99;background:#ffc400;color:#111;padding:10px 16px;border-radius:8px}
+.kleinelet{font-size:13px;color:var(--zacht);line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <nav><div class="w">
   <a class="merk" href="/" aria-label="LumiBeat home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#17171c"/><path d="M25 13h14l13 41H12z" fill="#ffc400" opacity=".18"/><rect x="23" y="7" width="18" height="9" rx="3" fill="#ffc400"/><g style="mix-blend-mode:screen"><circle cx="23" cy="44" r="10" fill="#ff3b30"/><circle cx="41" cy="44" r="10" fill="#0a84ff"/><circle cx="32" cy="34" r="10" fill="#30d158"/></g></svg>LumiBeat</a>
   <span class="vul"></span>
-  <div class="taal"><button data-taal="nl">NL</button><span>/</span><button data-taal="en">EN</button></div>
+  <div class="taal"><button data-taal="nl" lang="nl" aria-label="Nederlands">NL</button><span aria-hidden="true">/</span><button data-taal="en" lang="en" aria-label="English">EN</button></div>
   <a class="knop klein" href="#aanmelden"><span data-en>Join the waitlist</span><span data-nl>Op de wachtlijst</span></a>
 </div></nav>
 
@@ -145,7 +147,7 @@ footer a{color:var(--zacht)}
     <div class="ding"><div class="ic">⚡</div><b data-en>USB-DMX dongle</b><b data-nl>USB-DMX-dongle</b><span data-en>Plug into your laptop. LumiBeat finds it by itself.</span><span data-nl>In je laptop steken. LumiBeat vindt hem vanzelf.</span></div>
     <div class="ding"><div class="ic">4×</div><b data-en>LED pars</b><b data-nl>LED-pars</b><span data-en>Colour-mixing pars, already set up in LumiBeat.</span><span data-nl>Kleurenpars, al klaargezet in LumiBeat.</span></div>
     <div class="ding"><div class="ic">⇄</div><b data-en>DMX cables</b><b data-nl>DMX-kabels</b><span data-en>Everything to connect the pars to each other.</span><span data-nl>Alles om de pars aan elkaar te koppelen.</span></div>
-    <div class="ding"><div class="ic">∞</div><b data-en>LumiBeat</b><b data-nl>LumiBeat</b><span data-en>The software stays free – for everyone.</span><span data-nl>De software blijft gratis – voor iedereen.</span></div>
+    <div class="ding"><div class="ic">∞</div><b data-en>LumiBeat</b><b data-nl>LumiBeat</b><span data-en>Free to download, with or without the kit.</span><span data-nl>Gratis te downloaden, met of zonder kit.</span></div>
   </div>
 </section>
 
@@ -164,8 +166,8 @@ footer a{color:var(--zacht)}
     <div>
       <h2 data-en>Be the first to know</h2>
       <h2 data-nl>Hoor het als eerste</h2>
-      <p class="sub" data-en>Leave your email and we'll let you know as soon as the Starter Kit is available. One email when it's ready – no spam.</p>
-      <p class="sub" data-nl>Laat je e-mail achter, dan hoor je het zodra de Starter Kit er is. Eén mail als hij klaar is – geen spam.</p>
+      <p class="sub" data-en>Leave your email and we'll let you know as soon as the Starter Kit is available. You're not ordering anything and there's no obligation.</p>
+      <p class="sub" data-nl>Laat je e-mail achter, dan hoor je het zodra de Starter Kit er is. Je bestelt nog niets en je zit nergens aan vast.</p>
       <p class="klein-tekst" data-en>Already have lights? <a href="/#download">Download LumiBeat for free</a>.</p>
       <p class="klein-tekst" data-nl>Heb je al lampen? <a href="/#download">Download LumiBeat gratis</a>.</p>
     </div>
@@ -198,7 +200,7 @@ footer a{color:var(--zacht)}
 </main>
 
 <footer><div class="w">
-  <a href="/">LumiBeat home</a> · <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a> · <a href="/privacy.html">Privacy</a> · <a href="/license.html">Licence</a>
+  <a href="/">LumiBeat home</a> · <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html"><span data-en>Terms</span><span data-nl>Voorwaarden</span></a> · <a href="/license.html"><span data-en>Licence</span><span data-nl>Licentie</span></a>
 </div></footer>
 
 <script src="/aanmelden.js"></script>
@@ -237,6 +239,6 @@ document.getElementById('wachtlijst').addEventListener('submit', async e => {
   }
 });
 </script>
-<script data-goatcounter="https://lumibeat.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://lumibeat.goatcounter.com/count" async src="/count.js"></script>
 </body>
 </html>

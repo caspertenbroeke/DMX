@@ -16,9 +16,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 :root{--bg:#09090b;--vlak:#111114;--lijn:rgba(255,255,255,.08);--tekst:#f4f4f5;--zacht:#a1a1aa;--accent:#ffc400;--kop:"Inter Tight",Inter,system-ui,sans-serif}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -57,6 +55,10 @@ img.shot{border-radius:12px;border:1px solid var(--lijn);margin:18px 0;max-width
 .gl a.nu{background:var(--accent);color:#0a0a0a;border-color:var(--accent)}
 footer{border-top:1px solid var(--lijn);margin-top:60px;padding:28px 0 40px;font-size:14px;color:var(--zacht)}
 footer a{color:var(--zacht)}footer .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:6px}
+.overslaan{position:absolute;left:-9999px}.overslaan:focus{left:12px;top:12px;z-index:99;background:#ffc400;color:#111;padding:10px 16px;border-radius:8px}
+.kleinelet{font-size:13px;color:var(--zacht);line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -65,7 +67,7 @@ footer a{color:var(--zacht)}footer .links{display:flex;flex-wrap:wrap;gap:6px 16
   <span class="vul"></span>
   <a class="knop klein" href="/#download">Download</a>
 </div></nav>
-<div class="gl"><div class="w"><a href="/virtual-dj-dmx.html">Virtual DJ</a><a href="/spotify-dmx-lights.html" class="nu">Spotify</a><a href="/sound-to-light-dmx-software.html">Sound to light</a><a href="/usb-dmx-interface-art-net.html">USB-DMX &amp; Art-Net</a><a href="/moving-heads-lasers-dmx.html">Moving heads &amp; lasers</a><a href="/dj-party-light-show-software.html">For DJs &amp; parties</a></div></div>
+<div class="gl" role="navigation" aria-label="Guides"><div class="w"><a href="/virtual-dj-dmx.html">Virtual DJ</a><a href="/spotify-dmx-lights.html" class="nu">Spotify</a><a href="/sound-to-light-dmx-software.html">Sound to light</a><a href="/usb-dmx-interface-art-net.html">USB-DMX &amp; Art-Net</a><a href="/moving-heads-lasers-dmx.html">Moving heads &amp; lasers</a><a href="/dj-party-light-show-software.html">For DJs &amp; parties</a></div></div>
 <main class="w">
 <header>
   <span class="label">Spotify</span>
@@ -78,7 +80,7 @@ footer a{color:var(--zacht)}footer .links{display:flex;flex-wrap:wrap;gap:6px 16
 <p>Software that only listens can react to a drop – after it happened. LumiBeat plays the music a few seconds later than it hears it (the "look-ahead", adjustable). The light man therefore knows in advance where the beats, the melody and the drops fall: the build-up blinks faster and whiter, it goes dark just before the drop, and the white flash lands exactly on the first kick.</p>
 <h2>Three ways to connect Spotify</h2>
 <h3>1. Spotify on this computer (Windows and Mac, recommended)</h3>
-<p>Play music in the Spotify app on your laptop. Under <b>Sound → Spotify → Music via</b>, choose <b>Spotify on this computer</b>. LumiBeat turns Spotify down to inaudible, hears the music first and plays it a few seconds later. Works with <b>any Spotify account</b>, with no extra software and no loss in quality. New Windows installs use this by default. On a Mac you need LumiBeat 2.5.0 and macOS 14.2 or newer; macOS asks for permission once. It's still new on the Mac, so let us know if something isn't right.</p>
+<p>Play music in the Spotify app on your laptop. Under <b>Sound → Spotify → Music via</b>, choose <b>Spotify on this computer</b>. LumiBeat turns Spotify down to inaudible, hears the music first and plays it a few seconds later. Works with <b>any Spotify account</b>, with no extra software. New Windows installs use this by default. On a Mac you need LumiBeat 2.5.0 and macOS 14.2 or newer; macOS asks for permission once. It's still new on the Mac, so let us know if something isn't right.</p>
 <h3>2. LumiBeat as a Spotify speaker (Spotify Connect)</h3>
 <p>LumiBeat shows up in Spotify as a speaker, like a Sonos. Tap the devices icon in Spotify on your phone and pick <b>LumiBeat</b>. Spotify <b>Premium</b> is required, as for every Spotify Connect speaker.</p>
 <p><b>Note:</b> Spotify currently doesn't allow newer Spotify accounts on external speakers like LumiBeat's. LumiBeat connects but skips every track. That is on Spotify's side; use option 1 instead.</p>
@@ -92,7 +94,7 @@ footer a{color:var(--zacht)}footer .links{display:flex;flex-wrap:wrap;gap:6px 16
 <p>Know better when it kicks off? Press <b>BUILD-UP</b> when the build-up starts and <b>DROP</b> when it drops. With the Spotify speaker LumiBeat remembers per track where you pressed them – the next time that song plays, it does it there by itself.</p>
 
 <h2>FAQ</h2>
-<details><summary>Do I need Spotify Premium?</summary><p>Only for the Spotify speaker (Spotify Connect). 'Spotify on this computer' and listening through the sound card work with any account.</p></details><details><summary>The Spotify speaker skips every track. What now?</summary><p>That is Spotify blocking newer accounts on external speakers. On Windows and Mac choose Sound → Spotify → Music via: Spotify on this computer. On Linux, listen through the sound card.</p></details><details><summary>Does it work with other music apps?</summary><p>Yes, through the sound card: LumiBeat listens to your computer's own sound, a microphone or line-in. See <a href='/sound-to-light-dmx-software.html'>sound to light</a>.</p></details><details><summary>Can I use Virtual DJ instead?</summary><p>Yes – Virtual DJ sends every beat straight to LumiBeat via OS2L. See <a href='/virtual-dj-dmx.html'>Virtual DJ</a>.</p></details>
+<details><summary>Do I need Spotify Premium?</summary><p>Only for the Spotify speaker (Spotify Connect). 'Spotify on this computer' and listening through the sound card work with any account.</p></details><details><summary>The Spotify speaker skips every track. What now?</summary><p>That is Spotify blocking newer accounts on external speakers. On Windows and Mac choose Sound → Spotify → Music via: Spotify on this computer. On Linux, listen through the sound card.</p></details><details><summary>Can I use Spotify in a bar or at a public party?</summary><p>Spotify's terms only allow personal use, so for a business or a public event you need a business music service or your own music, and usually a licence from the music rights organisations in your country. LumiBeat works with any music through the sound card.</p></details><details><summary>Does it work with other music apps?</summary><p>Yes, through the sound card: LumiBeat listens to your computer's own sound, a microphone or line-in. See <a href='/sound-to-light-dmx-software.html'>sound to light</a>.</p></details><details><summary>Can I use Virtual DJ instead?</summary><p>Yes – Virtual DJ sends every beat straight to LumiBeat via OS2L. See <a href='/virtual-dj-dmx.html'>Virtual DJ</a>.</p></details>
 <div class="blok cta">
   <a class="knop" href="/#download">Download LumiBeat – free</a>
   <p>Windows, Mac &amp; Linux · no account, no ads</p>
@@ -100,8 +102,8 @@ footer a{color:var(--zacht)}footer .links{display:flex;flex-wrap:wrap;gap:6px 16
 </main>
 <footer><div class="w">
   <div class="links"><a href="/">LumiBeat home</a> <a href="/virtual-dj-dmx.html">Virtual DJ</a> <a href="/spotify-dmx-lights.html">Spotify</a> <a href="/sound-to-light-dmx-software.html">Sound to light</a> <a href="/usb-dmx-interface-art-net.html">USB-DMX &amp; Art-Net</a> <a href="/moving-heads-lasers-dmx.html">Moving heads &amp; lasers</a> <a href="/dj-party-light-show-software.html">For DJs &amp; parties</a></div>
-  <span>© 2026 LumiBeat · <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a> · <a href="/privacy.html">Privacy</a> · <a href="/license.html">Licence</a></span>
+  <span>© 2026 LumiBeat · <a href="mailto:info@lumibeat.nl">info@lumibeat.nl</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/license.html">Licence</a><br><span class="kleinelet">Spotify, Virtual DJ, Ableton, Traktor, Serato, rekordbox, Enttec and other names are trademarks of their owners. LumiBeat is not affiliated with or endorsed by them.</span></span>
 </div></footer>
-<script data-goatcounter="https://lumibeat.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://lumibeat.goatcounter.com/count" async src="/count.js"></script>
 </body>
 </html>
