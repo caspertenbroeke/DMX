@@ -21,7 +21,7 @@
 <style>
 .kopstuk .knop{margin-top:30px}
 .doos{padding:100px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 90px;align-items:start}
-.doos h2,.lijst h2{font-size:clamp(42px,5.6vw,80px)}
+.doos h2,.lijst h2{font-size:clamp(34px,4.2vw,60px)}
 .doos ul{list-style:none;margin:0;padding:0;font-size:clamp(24px,2.6vw,34px);line-height:1.25;font-weight:600}
 .doos li{padding:20px 0;border-top:2px solid var(--lijn)}
 .doos li small{display:block;font-size:18px;line-height:1.5;font-weight:400;color:var(--zacht);margin-top:4px}
@@ -31,19 +31,19 @@
 .lijst .sub{color:inherit}
 form{display:grid;gap:22px}
 label.veld{display:grid;gap:8px;font-weight:600}
-input[type=email]{width:100%;font:500 19px Archivo,sans-serif;color:var(--zwart);background:#fff;border:3px solid var(--zwart);border-radius:6px;padding:15px 16px}
+input[type=email]{width:100%;font:500 19px var(--kop);color:var(--zwart);background:#fff;border:3px solid var(--zwart);border-radius:3px;padding:15px 16px}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;margin-bottom:10px;padding:0}
 .keuzes{display:flex;flex-wrap:wrap;gap:10px}.keuzes label{cursor:pointer}
 .keuzes input{position:absolute;opacity:0;pointer-events:none}
-.keuzes span{display:inline-block;padding:11px 16px;border-radius:6px;border:3px solid var(--zwart);font-weight:600}
-.keuzes input:checked+span{background:var(--zwart);color:var(--geel)}
+.keuzes span{display:inline-block;padding:11px 16px;border-radius:3px;border:3px solid var(--zwart);font-weight:600}
+.keuzes input:checked+span{background:var(--zwart);color:var(--oranje)}
 .keuzes input:focus-visible+span{outline:3px solid var(--zwart);outline-offset:3px}
 .akkoord{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.45}
 .akkoord input{margin-top:2px;accent-color:#0b0b0d;width:20px;height:20px;flex:none}
 .akkoord input:focus-visible,input[type=email]:focus-visible{outline-color:var(--zwart)}
 .honing{position:absolute;left:-5000px}
 .melding{margin:0;min-height:1.2em;font-weight:600}.melding.fout{color:#9b0014}
-.klaar .groot{font:800 44px/1 var(--kop);margin:0 0 8px}.klaar p{margin:0}
+.klaar .groot{font:700 38px/1.1 var(--kop);margin:0 0 8px}.klaar p{margin:0}
 @media (max-width:860px){.doos,.lijst .w{grid-template-columns:minmax(0,1fr)}.doos{padding:70px 0}.lijst{padding:64px 0 70px}}
 </style>
 </head>
@@ -55,7 +55,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;margin-bottom:10px;p
   <div class="taal"><button data-taal="nl" lang="nl" aria-label="Nederlands">NL</button><button data-taal="en" lang="en" aria-label="English">EN</button></div>
 </div></nav>
 <main id="inhoud">
-<header class="kopstuk geel"><div class="w">
+<header class="kopstuk oranje"><div class="w">
   <h1 data-en>Four lights and the cable to run them.</h1><h1 data-nl>Vier lampen en de kabel om ze aan te sturen.</h1>
   <p data-en>The LumiBeat Starter Kit isn’t for sale yet. Leave your email and you’ll hear when it is.</p><p data-nl>De LumiBeat Starter Kit is nog niet te koop. Laat je e-mailadres achter, dan hoor je het zodra hij er is.</p>
   <a class="knop" href="#aanmelden"><span data-en>Join the waitlist</span><span data-nl>Zet me op de wachtlijst</span></a>
@@ -69,7 +69,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;margin-bottom:10px;p
     <li><span data-en>The DMX cables between them</span><span data-nl>De DMX-kabels ertussen</span></li>
   </ul>
 </div></section>
-<section class="lijst geel" id="aanmelden"><div class="w">
+<section class="lijst oranje" id="aanmelden"><div class="w">
   <div><h2 data-en>Hear it first</h2><h2 data-nl>Hoor het als eerste</h2>
   <p class="sub" data-en>You’re not ordering anything. Already have lights? Then <a href="/#download">download LumiBeat for free</a>.</p><p class="sub" data-nl>Je bestelt nog niets. Heb je al lampen? <a href="/#download">Download LumiBeat dan gratis</a>.</p></div>
   <div id="formulierVak">
