@@ -2,7 +2,7 @@
 // bundels in de rook, het publiek als schaduw en een gloed eroverheen. Eén canvas achter de hele bovenkant van de pagina; scrollen stuurt de camera.
 import * as T from './three.module.min.js';
 
-const RAD = Math.PI / 180, V = (x, y, z) => new T.Vector3(x, y, z);
+const RAD = Math.PI / 180, KOPSNEL = 150, V = (x, y, z) => new T.Vector3(x, y, z);
 const kans = i => { const q = Math.sin(i * 127.1 + 11.7) * 43758.5453; return q - Math.floor(q); };
 const meng = (a, b, t) => a + (b - a) * t;
 
@@ -59,7 +59,7 @@ export class Toneel {
     this.gl.outputColorSpace = T.LinearSRGBColorSpace; this.gl.autoClear = false;
     this.scene = new T.Scene(); this.camera = new T.PerspectiveCamera(50, 1, .05, 120);
     this.vlek = vlek(); this.schaal = 1; this.duur = [];
-    this.kleur = null; this.donker = 0; this.doelDonker = 0; this.rookExtra = 0; this.tel = null; this.kleurMate = 0;
+    this.kleur = null; this.donker = 0; this.doelDonker = 0; this.rookExtra = 0; this.tel = null; this.sprong = 0; this.kleurMate = 0;
     this.gloed = new T.Color(0, 0, 0); this.kracht = 0;
     this.stap = 2; for (const l of plan.lampen) { l.op = this.stap; this.stap += l.s === 'rook' ? 1 : l.n * 3 + (l.s === 'moving' ? 4 : 0); }
     this.n = Math.floor(bytes.length / this.stap);
@@ -199,7 +199,7 @@ export class Toneel {
   /** t = plek in de muziek (s), klok = gewone tijd (s), dt = sinds het vorige beeld. */
   teken(t, klok, dt) {
     const D = this.data, f = (t * this.plan.fps % this.n + this.n) % this.n, i0 = Math.floor(f), a = i0 * this.stap, b = (i0 + 1) % this.n * this.stap, m = f - i0;
-    const naar = V(0, 0, 0), k = new T.Color(), som = [0, 0, 0], z = V(0, 0, 1), omlaag = V(0, -1, 0), oog = this.camera.position, zacht = 1 - Math.exp(-dt * 7), na = 1 - Math.exp(-dt * 15);
+    const naar = V(0, 0, 0), k = new T.Color(), som = [0, 0, 0], z = V(0, 0, 1), omlaag = V(0, -1, 0), oog = this.camera.position, zacht = 1 - Math.exp(-dt * 7), na = 1 - Math.exp(-dt * (15 - 10 * this.sprong)); this.sprong = Math.max(0, this.sprong - dt / .9);
     this.donker += (this.doelDonker - this.donker) * (1 - Math.exp(-dt * 18));
     this.kleurMate += ((this.kleur ? 1 : 0) - this.kleurMate) * zacht; if (this.kleur) this.kleurNu = this.kleur;
     const helder = 1 - this.donker, nr = {};
@@ -210,7 +210,8 @@ export class Toneel {
       if (lp.s === 'moving') {
         const lees = (p, w) => (D[p + w] | D[p + w + 1] << 8) / 65535, w = q + lp.n * 3, pan = lp.yaw * RAD + (meng(lees(a, w), lees(b, w), m) - .5) * 540 * RAD, tilt = (meng(lees(a, w + 2), lees(b, w + 2), m) - .5) * 270 * RAD;
         naar.set(Math.sin(pan) * Math.sin(tilt), (o.hangt ? -1 : 1) * Math.cos(tilt), Math.cos(pan) * Math.sin(tilt));
-        if (o.naar) naar.copy(o.naar.lerp(naar, 1 - Math.exp(-dt * 16)).normalize()); else o.naar = naar.clone();      // bij een sprong in het nummer draait de kop erheen
+        // een kop draait nooit sneller dan een echte (KOPSNEL graden per seconde), ook niet bij een sprong in het nummer
+        if (o.naar) { const hoek = o.naar.angleTo(naar), stap = Math.min(1 - Math.exp(-dt * 16), dt * KOPSNEL * RAD * (1 - .45 * this.sprong) / Math.max(hoek, 1e-4)); if (hoek > 3) naar.x += .05; naar.copy(o.naar.lerp(naar, stap).normalize()); } else o.naar = naar.clone();
       }
       if (o.kop) { o.kop.quaternion.setFromUnitVectors(z, naar); o.g.scale.setScalar(1); }
       o.delen.forEach((x, j) => {

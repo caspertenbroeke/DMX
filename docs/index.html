@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="versie" content="b5954f2a">
+<meta name="versie" content="61d57de8">
 <script>
 // Een telefoon bewaart de pagina soms tien minuten. Is er intussen een nieuwe, dan halen we die (één keer) meteen op.
 (function () {
@@ -105,7 +105,8 @@
 .schermen .tabs button{background:none;border:0;padding:10px 0;color:var(--zacht);font:700 clamp(22px,2.4vw,34px)/1.1 var(--kop);cursor:pointer}
 .schermen .tabs button:hover{color:#fff}
 .schermen .tabs button[aria-selected=true]{color:var(--oranje)}
-.schermen figure{margin:0;display:grid}
+.schermen figure{margin:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.schermen .kader{min-width:0;grid-template-columns:minmax(0,1fr)}
 .schermen figure img{grid-area:1/1;width:100%;border-radius:4px;opacity:0;transform:translateY(18px);transition:opacity .35s,transform .5s;pointer-events:none}
 .schermen figure img.aan{opacity:1;transform:none}
 .schermen figcaption{color:var(--zacht);margin-top:18px;font-size:19px;min-height:3em;max-width:40em}
@@ -181,7 +182,7 @@
   .verder{padding:0;font-size:16px;gap:4px;margin-left:auto}
   .speler #pauze{width:40px}
   .schermen .tabs{gap:0 22px;margin-top:28px}
-  .schermen .kader{margin-right:-18px;overflow-x:auto}
+  .schermen .kader{margin-right:-18px;overflow:hidden;overflow:clip}
   .schermen .kader img{width:760px;max-width:none}
   .sluit dl>div{grid-template-columns:minmax(0,1fr)}
   .os a{grid-template-columns:1fr auto;gap:2px 12px}.os .eis{grid-column:1;grid-row:2}
@@ -364,7 +365,7 @@
 </div></footer>
 
 <script src="aanmelden.js?v=e32bbd53"></script>
-<script src="voorpagina.js?v=04d6c956" type="module"></script>
+<script src="voorpagina.js?v=58813371" type="module"></script>
 <script>
 // Donatielink (Ko-fi, Tikkie, PayPal). Leeg = blok verborgen.
 const DONEER = 'https://ko-fi.com/caspertenbroeke';
