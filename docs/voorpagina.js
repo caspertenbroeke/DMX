@@ -5,12 +5,12 @@ const klem = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), glad = x => x * x
 const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------------------------------------------------------------- koppen lichten op terwijl je erlangs scrolt
-if (!rustig) for (const h of $$('.oplicht')) h.innerHTML = h.textContent.trim().split(/\s+/).map(w => `<span class="wrd">${w}</span>`).join(' ');
+if (!rustig && innerWidth > 760) for (const h of $$('.oplicht')) h.innerHTML = h.textContent.trim().split(/\s+/).map(w => `<span class="wrd">${w}</span>`).join(' ');
 function koppen() {
   const H = innerHeight;
   for (const h of $$('.oplicht')) {
-    const r = h.getBoundingClientRect(); if (!r.height || r.top > H * 1.1 || r.bottom < 0) continue;
-    const p = klem((H * .95 - r.top) / (H * .5)), w = h.children; for (let i = 0; i < w.length; i++) w[i].style.setProperty('--o', (.16 + .84 * klem(p * (w.length + 1.5) - i)).toFixed(2));
+    const r = h.getBoundingClientRect(); if (!r.height || !h.firstElementChild || r.top > H * 1.1 || r.bottom < 0) continue;
+    const p = klem((H - r.top) / (H * .3)), w = h.children; for (let i = 0; i < w.length; i++) w[i].style.setProperty('--o', (.16 + .84 * klem(p * (w.length + 1.5) - i)).toFixed(2));
   }
 }
 
@@ -34,7 +34,7 @@ tabs.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d
 // ---------------------------------------------------------------- staat jouw lamp erbij?
 const veld = $('#lampzoek'), uitslag = $('#lampen'); let namen = null, haalt = null;
 const plat = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, ' ').trim();
-const haal = () => haalt ||= fetch('show/lampen.json').then(r => r.json()).then(d => { namen = Object.entries(d).flatMap(([m, l]) => l.map(n => [m, n, plat(m + ' ' + n)])); zoek(); }).catch(() => { haalt = null; });
+const haal = () => haalt ||= fetch('show/lampen.json?v=fbe70117').then(r => r.json()).then(d => { namen = Object.entries(d).flatMap(([m, l]) => l.map(n => [m, n, plat(m + ' ' + n)])); zoek(); }).catch(() => { haalt = null; });
 const regel = (b, s) => { const li = document.createElement('li'), x = document.createElement('b'), y = document.createElement('span'); x.textContent = b; y.textContent = s; li.append(x, y); return li; };
 let bezig = 0;
 function zoek(q = plat(veld.value)) {
@@ -70,7 +70,7 @@ const klok = {
   },
   pauze(stil) { const s = this.nu(); this.loopt = !stil; this.naar(s); },
   async geluid(aan) {
-    if (aan && !this.buf) { this.ac = new (window.AudioContext || window.webkitAudioContext)(); await this.ac.resume(); this.buf = await this.ac.decodeAudioData(await (await fetch('show/muziek.mp3')).arrayBuffer()); }
+    if (aan && !this.buf) { this.ac = new (window.AudioContext || window.webkitAudioContext)(); await this.ac.resume(); this.buf = await this.ac.decodeAudioData(await (await fetch('show/muziek.mp3?v=6d4496ab')).arrayBuffer()); }
     if (aan) await this.ac.resume(); const s = this.nu(); this.aan = aan; if (aan) this.loopt = true; this.naar(s);
   },
 };
@@ -135,7 +135,7 @@ const spring = () => {                                                    // bij
 };
 
 let vorig = 0, raf = 0, zichtbaar = true, laatste = -1;
-const teksten = $$('.toneel > section > .w, .hero > .w'), meter = $('#opbouw'), knal = $('.meter'), planVak = $('#ophangen'); let opgehangen = null;
+const meter = $('#opbouw'), knal = $('.meter'), planVak = $('#ophangen'); let opgehangen = null;
 const tellers = Object.fromEntries($$('[data-tel]').map(x => [x.dataset.tel, x])), aantal = {};
 function beeld(ms) {
   raf = requestAnimationFrame(beeld); const dt = Math.min(.1, (ms - vorig) / 1000 || .016); vorig = ms; spring();
@@ -144,22 +144,21 @@ function beeld(ms) {
   const [s, op] = toneel.sectie(nu), heet = s === 'drop' || s === 'extreem', tel = nu * plan.bpm / 60 % 1, stoot = heet && !rustig ? Math.exp(-tel * 5) : 0;
   heetNu = heet; toneel.zetCamera([p[0] + muisZ[0] * 1.1 + Math.sin(adem * .17) * .22, p[1] - muisZ[1] * .5 + Math.sin(adem * .23) * .08, p[2]], k, h - stoot * .5);
   // bij 'ophangen' komen de lampen er één voor één bij, vanzelf: daar hoef je niet voor te scrollen
-  const pr = planVak.getBoundingClientRect(), inPlan = pr.top < innerHeight * .5 && pr.bottom > innerHeight * .3; opgehangen = inPlan ? (opgehangen ?? 0) + dt / 4 : null; toneel.bouw = !inPlan || rustig ? 1 : Math.min(1.01, .04 + opgehangen);
+  const pr = planVak.getBoundingClientRect(), inPlan = pr.top < innerHeight * .75 && pr.bottom > 0; if (inPlan) opgehangen = Math.min(1.01, (opgehangen ?? 0) + dt / 2.5); else if (pr.top > innerHeight) opgehangen = null; toneel.bouw = !inPlan || rustig ? 1 : opgehangen;
   toneel.teken(nu, ms / 1000, dt);
   if (!toneel.tempo(ms - (beeld.v || ms))) return stopTent(); beeld.v = ms;
   // de teksten die meelopen
   const pct = Math.round(op * 100), naam = NAAM[s] || NAAM.druk, tekst = naam[nl() ? 1 : 0] + (s === 'opbouw' ? ` ${pct}%` : ''); if (nuTekst.textContent !== tekst) nuTekst.textContent = tekst; nuTekst.classList.toggle('heet', heet);
   const groot = s === 'opbouw' ? pct + '%' : 'DROP'; if (meter.textContent !== groot) { meter.textContent = groot; knal.classList.toggle('knal', groot === 'DROP'); } knal.style.setProperty('--knal', (1 + stoot * .045).toFixed(3));
   for (const [k2, el] of Object.entries(tellers)) { let n = 0; toneel.lampen.forEach((o, i) => { if (o.lp.s === k2 && i < toneel.bouw * toneel.lampen.length) n++; }); if (aantal[k2] !== n) { aantal[k2] = n; el.textContent = n; } }
-  for (const w of teksten) { const o = klem((w.getBoundingClientRect().bottom - innerHeight * .3) / (innerHeight * .4)).toFixed(2); if (w.dataset.o !== o) { w.dataset.o = o; w.style.opacity = o; } }      // weg voor hij onder het menu komt
   if (Math.abs(nu - laatste) > .1) { laatste = nu; tekenGolf(nu); if (document.activeElement !== schuif) schuif.value = nu; }
 }
 const loop = () => { cancelAnimationFrame(raf); raf = 0; beeld.v = 0; if (toneel && zichtbaar && !document.hidden) raf = requestAnimationFrame(beeld); };
-function stopTent() { cancelAnimationFrame(raf); toneel = null; $('#decor').classList.remove('speelt'); speler.hidden = true; if (klok.aan) klok.geluid(false); }
+function stopTent() { cancelAnimationFrame(raf); toneel = null; $('#decor').classList.remove('speelt'); speler.hidden = true; meter.textContent = 'DROP'; knal.classList.add('knal'); for (const [k, el] of Object.entries(tellers)) el.textContent = { moving: 14, par: 10, bar: 6 }[k]; if (klok.aan) klok.geluid(false); }
 
 async function tent() {
-  const { Toneel, T } = await import('./show/toneel.js');
-  const [p, b] = await Promise.all([fetch('show/plan.json').then(r => r.json()), fetch('show/show.bin').then(r => r.arrayBuffer())]);
+  const { Toneel, T } = await import('./show/toneel.js?v=01730cdb');
+  const [p, b] = await Promise.all([fetch('show/plan.json?v=a679514f').then(r => r.json()), fetch('show/show.bin?v=71a3d624').then(r => r.arrayBuffer())]);
   plan = p; klok.duur = p.duur; schuif.max = p.duur; toneel = new Toneel($('#decor canvas'), p, new Uint8Array(b)); toneel.Kleur = T.Color;
   secties = p.golf.map((_, i) => toneel.sectie((i + .5) * p.duur / p.golf.length)[0]);
   new ResizeObserver(() => toneel?.maat()).observe($('#decor')); new IntersectionObserver(([e]) => { zichtbaar = e.isIntersecting; if (!zichtbaar && klok.aan) klok.geluid(false).then(knoppen); loop(); }).observe($('#toneel'));
@@ -167,7 +166,7 @@ async function tent() {
   stand = doelStand(); speler.hidden = false; knoppen(); loop(); requestAnimationFrame(() => requestAnimationFrame(() => $('#decor').classList.add('speelt')));
 }
 
-const nav = $('nav.over'), scrol = () => { koppen(); nav.classList.toggle('vast', $('#toneel').getBoundingClientRect().bottom < 80); };
+const nav = $('nav.over'), scrol = () => { koppen(); nav.classList.toggle('vast', scrollY > 40); /* zodra je scrolt een dichte balk: er schuift tekst onderdoor */ };
 addEventListener('scroll', scrol, { passive: true }); addEventListener('resize', scrol); scrol();
 document.addEventListener('taal', () => { schermen(); zoek(); knoppen(); scrol(); laatste = -1; }); schermen(); knoppen(); zoek();
 const kan = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } };

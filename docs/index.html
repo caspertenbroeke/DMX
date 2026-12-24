@@ -18,13 +18,13 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/lumi.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/stijl.css">
+<link rel="stylesheet" href="/fonts/fonts.css?v=fe11f544">
+<link rel="stylesheet" href="/stijl.css?v=c44793df">
 <style>
 /* de tent: één beeld dat blijft staan terwijl je langs de show scrolt */
 .toneel{position:relative;margin-top:-64px}
 .achter{position:absolute;inset:0}
-.decor{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#050505}
+.decor{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#050505}
 .decor img,.decor canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 .decor canvas{opacity:0;transition:opacity 1s}
 .decor.speelt canvas{opacity:1}
@@ -70,7 +70,7 @@
 .lijst dd{margin:0;color:#d8d4d0}
 
 /* de speler: het nummer van de tent, met de opbouw en de drop erin */
-.speler{position:sticky;bottom:0;z-index:4;background:rgba(8,8,8,.97);height:84px}
+.speler{position:sticky;bottom:0;z-index:4;background:rgba(8,8,8,.996);height:84px}
 .speler .w{display:flex;align-items:center;gap:18px;height:100%}
 .speler button{flex:none;height:52px;border:0;border-radius:3px;background:var(--oranje);color:var(--op-oranje);font:700 18px/1 var(--kop);padding:0 20px;cursor:pointer;display:flex;align-items:center;gap:10px;white-space:nowrap}
 .speler button:hover{background:#ff9142}
@@ -353,8 +353,8 @@
   <div class="kleinelet">© 2026 Casper ten Broeke. <span data-en>Spotify, Virtual DJ, Ableton, Traktor, Serato, rekordbox, Enttec, Philips Hue, Nanoleaf and other names are trademarks of their owners. LumiBeat is not affiliated with or endorsed by them.</span><span data-nl>Spotify, Virtual DJ, Ableton, Traktor, Serato, rekordbox, Enttec, Philips Hue, Nanoleaf en andere namen zijn merken van hun eigenaars. LumiBeat hoort daar niet bij.</span></div>
 </div></footer>
 
-<script src="aanmelden.js"></script>
-<script src="voorpagina.js" type="module"></script>
+<script src="aanmelden.js?v=e32bbd53"></script>
+<script src="voorpagina.js?v=70fdd97a" type="module"></script>
 <script>
 // Donatielink (Ko-fi, Tikkie, PayPal). Leeg = blok verborgen.
 const DONEER = 'https://ko-fi.com/caspertenbroeke';
