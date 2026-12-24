@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="versie" content="b5954f2a">
+<script>
+// Een telefoon bewaart de pagina soms tien minuten. Is er intussen een nieuwe, dan halen we die (één keer) meteen op.
+(function () {
+  var v = document.querySelector('meta[name=versie]').content; if (v === 'ontwikkel' || !window.fetch) return;
+  fetch('/versie.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : v; }).then(function (n) {
+    n = n.trim(); if (!n || n === v || sessionStorage.getItem('lumibeat-versie') === n) return;
+    sessionStorage.setItem('lumibeat-versie', n); fetch(location.pathname, { cache: 'reload' }).then(function () { location.reload(); });
+  }).catch(function () {});
+})();
+</script>
 <title>LumiBeat – Free DMX Software: Automatic Light Show to Music</title>
 <meta name="description" content="Free DMX lighting software for Windows, Mac &amp; Linux. Your pars, moving heads and lasers follow the music automatically – via Spotify, Virtual DJ or a microphone.">
 <link rel="canonical" href="https://lumibeat.nl/">
@@ -19,7 +30,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/lumi.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=fe11f544">
-<link rel="stylesheet" href="/stijl.css?v=c44793df">
+<link rel="stylesheet" href="/stijl.css?v=280ed5d3">
 <style>
 /* de tent: één beeld dat blijft staan terwijl je langs de show scrolt */
 .toneel{position:relative;margin-top:-64px}
@@ -70,7 +81,7 @@
 .lijst dd{margin:0;color:#d8d4d0}
 
 /* de speler: het nummer van de tent, met de opbouw en de drop erin */
-.speler{position:sticky;bottom:0;z-index:4;background:rgba(8,8,8,.996);height:84px}
+.speler{position:sticky;bottom:0;z-index:4;background:linear-gradient(rgba(8,8,8,.99),rgba(8,8,8,.99)),linear-gradient(rgba(8,8,8,.99),rgba(8,8,8,.99));height:84px}
 .speler .w{display:flex;align-items:center;gap:18px;height:100%}
 .speler button{flex:none;height:52px;border:0;border-radius:3px;background:var(--oranje);color:var(--op-oranje);font:700 18px/1 var(--kop);padding:0 20px;cursor:pointer;display:flex;align-items:center;gap:10px;white-space:nowrap}
 .speler button:hover{background:#ff9142}
@@ -204,7 +215,7 @@
   </div>
 </div></header>
 
-<section class="stap" id="functies" data-spring="16.9"><div class="w">
+<section class="stap" id="functies"><div class="w">
   <h2 data-en>It knows when the drop is coming.</h2><h2 data-nl>Hij weet wanneer de drop komt.</h2>
   <p class="uitleg" data-en>Play Spotify on your laptop and LumiBeat hears it eight seconds before your guests do. Or drop in your own tracks before the party: every build-up and drop gets marked.</p><p class="uitleg" data-nl>Speel Spotify op je laptop en LumiBeat hoort de muziek acht seconden eerder dan je gasten. Of sleep je eigen nummers er vooraf in: elke opbouw en drop wordt gemarkeerd.</p>
 </div></section>
@@ -353,7 +364,7 @@
 </div></footer>
 
 <script src="aanmelden.js?v=e32bbd53"></script>
-<script src="voorpagina.js?v=287461ea" type="module"></script>
+<script src="voorpagina.js?v=04d6c956" type="module"></script>
 <script>
 // Donatielink (Ko-fi, Tikkie, PayPal). Leeg = blok verborgen.
 const DONEER = 'https://ko-fi.com/caspertenbroeke';

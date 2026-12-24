@@ -210,6 +210,7 @@ export class Toneel {
       if (lp.s === 'moving') {
         const lees = (p, w) => (D[p + w] | D[p + w + 1] << 8) / 65535, w = q + lp.n * 3, pan = lp.yaw * RAD + (meng(lees(a, w), lees(b, w), m) - .5) * 540 * RAD, tilt = (meng(lees(a, w + 2), lees(b, w + 2), m) - .5) * 270 * RAD;
         naar.set(Math.sin(pan) * Math.sin(tilt), (o.hangt ? -1 : 1) * Math.cos(tilt), Math.cos(pan) * Math.sin(tilt));
+        if (o.naar) naar.copy(o.naar.lerp(naar, 1 - Math.exp(-dt * 16)).normalize()); else o.naar = naar.clone();      // bij een sprong in het nummer draait de kop erheen
       }
       if (o.kop) { o.kop.quaternion.setFromUnitVectors(z, naar); o.g.scale.setScalar(1); }
       o.delen.forEach((x, j) => {

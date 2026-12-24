@@ -54,8 +54,9 @@ new IntersectionObserver(([e]) => { if (e.isIntersecting) haal(); if (!rustig &&
 
 // ---------------------------------------------------------------- de muziek is de klok: het licht loopt altijd gelijk met wat je hoort
 const klok = {
-  duur: 60, basis: 31, sinds: performance.now(), loopt: !rustig, ac: null, buf: null, bron: null, aan: false,
+  duur: 60, basis: 31, sinds: performance.now(), loopt: !rustig, ac: null, buf: null, bron: null, aan: false, vast: null,          // vast: het scrollen bepaalt waar we zijn (null = het nummer loopt gewoon door)
   nu() {
+    if (this.vast !== null) return this.vast;
     if (!this.loopt) return this.basis;
     const s = this.bron ? this.ac.currentTime - this.start - (this.ac.outputLatency || 0) : (performance.now() - this.sinds) / 1000;
     return ((this.basis + Math.max(0, s)) % this.duur + this.duur) % this.duur;
@@ -68,10 +69,11 @@ const klok = {
       this.start = this.ac.currentTime + .02; g.gain.setValueAtTime(0, this.start); g.gain.linearRampToValueAtTime(.8, this.start + .04); b.connect(g).connect(this.ac.destination); b.start(this.start, this.basis); this.bron = b;
     }
   },
-  pauze(stil) { const s = this.nu(); this.loopt = !stil; this.naar(s); },
+  vrij() { if (this.vast === null) return; const s = this.vast; this.vast = null; this.naar(s); },
+  pauze(stil) { const s = this.nu(); this.vast = null; this.loopt = !stil; this.naar(s); },
   async geluid(aan) {
     if (aan && !this.buf) { this.ac = new (window.AudioContext || window.webkitAudioContext)(); await this.ac.resume(); this.buf = await this.ac.decodeAudioData(await (await fetch('show/muziek.mp3?v=6d4496ab')).arrayBuffer()); }
-    if (aan) await this.ac.resume(); const s = this.nu(); this.aan = aan; if (aan) this.loopt = true; this.naar(s);
+    if (aan) await this.ac.resume(); const s = this.nu(); this.vast = null; this.aan = aan; if (aan) this.loopt = true; this.naar(s);
   },
 };
 
@@ -87,7 +89,7 @@ function knoppen() {
 }
 kGeluid.onclick = async () => { kGeluid.disabled = true; try { await klok.geluid(!klok.aan); } catch (e) { console.warn(e); } kGeluid.disabled = false; knoppen(); };
 kPauze.onclick = () => { klok.pauze(klok.loopt); knoppen(); };
-schuif.oninput = () => klok.naar(Number(schuif.value));
+schuif.oninput = () => { losVanaf(); klok.naar(Number(schuif.value)); };
 
 function tekenGolf(nu) {
   const d = Math.min(2, devicePixelRatio || 1), W = golf.clientWidth, H = golf.clientHeight; if (!W) return;
@@ -111,7 +113,7 @@ vakK.onclick = e => {
 const zwart = $('[data-doe=blackout]');
 const blackout = aan => { zwart.classList.toggle('aan', aan); zwart.setAttribute('aria-pressed', aan); if (toneel) toneel.doelDonker = aan ? 1 : 0; };
 zwart.onclick = () => blackout(!zwart.classList.contains('aan'));
-$('[data-doe=drop]').onclick = () => { blackout(false); if (!klok.loopt) klok.pauze(false); klok.naar(29.9); knoppen(); };
+$('[data-doe=drop]').onclick = () => { blackout(false); if (!klok.loopt) klok.pauze(false); losVanaf(); klok.naar(29.9); knoppen(); };
 $('[data-doe=rook]').onclick = () => { if (toneel) toneel.rookExtra = Math.min(2.2, toneel.rookExtra + 1.3); };
 
 // ---------------------------------------------------------------- de camera loopt mee met het scrollen
@@ -128,31 +130,41 @@ function doelStand() {
   for (let i = 1; i < delen.length; i++) { const top = delen[i][0].getBoundingClientRect().top; if (top < H) s = mengStand(s, i === 2 && heetNu ? STAND.drop : delen[i][1], glad(klem((H - top) / H))); }
   const q = klem(-delen[4][0].getBoundingClientRect().top / H); return q > 0 ? mengStand(s, STAND.plan2, glad(q)) : s;
 }
-let bij = null;
-const spring = () => {                                                    // bij 'Hij weet wanneer' springt het nummer naar het stuk voor de opbouw
-  let nu = null; for (const s of $$('[data-spring]')) if (s.getBoundingClientRect().top < innerHeight * .45 && s.getBoundingClientRect().bottom > innerHeight * .45) nu = s;
-  if (nu !== bij) { bij = nu; if (nu && klok.loopt) klok.naar(Number(nu.dataset.spring)); }
-};
+// ---------------------------------------------------------------- het scrollen is de spoelknop: omlaag vooruit, omhoog achteruit
+// Bij elke plek op de pagina hoort één moment in het nummer. Zo loopt alles gelijk: het licht, de tellers, de camera en de balk onderin.
+const midden = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 + scrollY; };
+function moment() {
+  const H = innerHeight, y = scrollY, A = [[0, 13], [midden($('#functies h2')) - H * .5, 18.5], [midden(meter) - H * ONDER, 23.25], [midden(meter) - H * EIND, 29.95],
+    [midden($('#toestel')) - H * .5, 37], [midden($('.lijst')) - H * ONDER, 43], [midden($('.lijst')) - H * EIND, 50], [$('#toneel').offsetHeight, 59]];
+  for (let i = 1; i < A.length; i++) { const [y0, t0] = A[i - 1], [y1, t1] = A[i]; if (y < y1 || i === A.length - 1) return meng(t0, t1, klem((y - y0) / Math.max(1, y1 - y0))); }
+}
+const meng = (a, b, q) => a + (b - a) * q;
+let losY = null, vorigeY = scrollY, rust = 0, laatsteGeluid = 0, boven = true;
+const losVanaf = () => { klok.vast = null; losY = scrollY; };                // op een knop gedrukt: laat maar lopen, tot er weer gescrold wordt
+function spoel(ms, dt) {
+  const y = scrollY, bewoog = Math.abs(y - vorigeY) > .5; vorigeY = y; if (bewoog) rust = ms; if (rustig) return;
+  if (losY !== null) { if (Math.abs(y - losY) < 24) return; losY = null; }
+  if (y < innerHeight * .04) { if (!boven) { boven = true; if (klok.loopt && !klok.aan) { klok.vast = null; klok.naar(31); } } return; }      // helemaal bovenaan speelt de show gewoon
+  const net = boven; boven = false; const doel = moment();
+  if (klok.aan) { if (bewoog && ms - laatsteGeluid > 110) { laatsteGeluid = ms; klok.naar(doel); } return; }                              // met geluid: het nummer spoelt mee, en speelt verder als je stopt
+  const tel = $('#toestel').getBoundingClientRect();
+  if (klok.loopt && ms - rust > 900 && tel.top < innerHeight * .8 && tel.bottom > innerHeight * .25) return klok.vrij();                  // bij de telefoon mag de show lopen: daar druk je op knoppen
+  const leeft = klok.loopt ? Math.sin(ms / 800) * .22 * klem((ms - rust - 200) / 900) : 0, wil = klem(doel + leeft, 0, klok.duur - .05);     // stilstaan is niet dood: de bundels zwaaien een klein beetje
+  klok.vast = net || klok.vast === null ? wil : meng(klok.vast, wil, 1 - Math.exp(-dt * 14));
+}
 
 let vorig = 0, raf = 0, zichtbaar = true, laatste = -1;
 // De tellers zitten vast aan het scrollen: omlaag telt op, omhoog telt af, en net boven het midden van het scherm staan ze op hun eindstand.
 const meter = $('#opbouw'), knal = $('.meter'), aantal = {}, TELLERS = $$('[data-tel]').map(el => ({ el, soort: el.dataset.tel, eind: Number(el.textContent) }));
 const ONDER = .94, EIND = .46;
 const hoever = el => { if (rustig) return 1; const r = el.getBoundingClientRect(), H = innerHeight; return klem((H * ONDER - (r.top + r.height / 2)) / (H * (ONDER - EIND))); };
-let opbouwP = 0, voorbij = null;
 function tellers() {
   const p = hoever($('.lijst')); for (const c of TELLERS) { const n = Math.round(p * c.eind); aantal[c.soort] = p > 0 ? n : c.eind; if (c.staat !== n) { c.staat = n; c.el.textContent = n; } }
-  opbouwP = hoever(meter); const drop = opbouwP >= 1, tekst = drop ? 'DROP' : Math.round(klem(opbouwP / .93) * 100) + '%';
+  const opbouwP = hoever(meter), drop = opbouwP >= 1, tekst = drop ? 'DROP' : Math.round(klem(opbouwP / .93) * 100) + '%';
   if (meter.textContent !== tekst) { meter.textContent = tekst; knal.classList.toggle('knal', drop); }
-  // het licht loopt mee met het percentage, en op de drop gaat het nummer daar verder
-  if (toneel && klok.loopt) {
-    if (drop && voorbij === false) klok.naar(29.95);
-    else if (!drop && opbouwP > 0 && !klok.aan) klok.naar(23.3 + 6.4 * klem(opbouwP / .93) + Math.sin(performance.now() / 700) * .12);
-  }
-  voorbij = drop;
 }
 function beeld(ms) {
-  raf = requestAnimationFrame(beeld); const dt = Math.min(.1, (ms - vorig) / 1000 || .016); vorig = ms; spring(); tellers();
+  raf = requestAnimationFrame(beeld); const dt = Math.min(.1, (ms - vorig) / 1000 || .016); vorig = ms; spoel(ms, dt); tellers();
   const nu = klok.nu(), doel = doelStand(), z = rustig ? 1 : 1 - Math.exp(-dt * 4.5); stand = mengStand(stand, doel, z); muisZ = muisZ.map((x, i) => x + (muis[i] - x) * z);
   const adem = rustig || !klok.loopt ? 0 : ms / 1000, [p, k, h] = stand;
   const [s] = toneel.sectie(nu), heet = s === 'drop' || s === 'extreem', tel = nu * plan.bpm / 60 % 1, stoot = heet && !rustig ? Math.exp(-tel * 5) : 0;
@@ -169,7 +181,7 @@ const loop = () => { cancelAnimationFrame(raf); raf = 0; beeld.v = 0; if (toneel
 function stopTent() { cancelAnimationFrame(raf); toneel = null; $('#decor').classList.remove('speelt'); speler.hidden = true; if (klok.aan) klok.geluid(false); }
 
 async function tent() {
-  const { Toneel, T } = await import('./show/toneel.js?v=edfbd93c');
+  const { Toneel, T } = await import('./show/toneel.js?v=53f69b48');
   const [p, b] = await Promise.all([fetch('show/plan.json?v=a679514f').then(r => r.json()), fetch('show/show.bin?v=71a3d624').then(r => r.arrayBuffer())]);
   plan = p; klok.duur = p.duur; schuif.max = p.duur; toneel = new Toneel($('#decor canvas'), p, new Uint8Array(b)); toneel.Kleur = T.Color;
   secties = p.golf.map((_, i) => toneel.sectie((i + .5) * p.duur / p.golf.length)[0]);
