@@ -59,7 +59,7 @@ export class Toneel {
     this.gl.outputColorSpace = T.LinearSRGBColorSpace; this.gl.autoClear = false;
     this.scene = new T.Scene(); this.camera = new T.PerspectiveCamera(50, 1, .05, 120);
     this.vlek = vlek(); this.schaal = 1; this.duur = [];
-    this.kleur = null; this.donker = 0; this.doelDonker = 0; this.rookExtra = 0; this.bouw = 1; this.kleurMate = 0;
+    this.kleur = null; this.donker = 0; this.doelDonker = 0; this.rookExtra = 0; this.tel = null; this.kleurMate = 0;
     this.gloed = new T.Color(0, 0, 0); this.kracht = 0;
     this.stap = 2; for (const l of plan.lampen) { l.op = this.stap; this.stap += l.s === 'rook' ? 1 : l.n * 3 + (l.s === 'moving' ? 4 : 0); }
     this.n = Math.floor(bytes.length / this.stap);
@@ -202,9 +202,10 @@ export class Toneel {
     const naar = V(0, 0, 0), k = new T.Color(), som = [0, 0, 0], z = V(0, 0, 1), omlaag = V(0, -1, 0), oog = this.camera.position, zacht = 1 - Math.exp(-dt * 7), na = 1 - Math.exp(-dt * 15);
     this.donker += (this.doelDonker - this.donker) * (1 - Math.exp(-dt * 18));
     this.kleurMate += ((this.kleur ? 1 : 0) - this.kleurMate) * zacht; if (this.kleur) this.kleurNu = this.kleur;
-    const helder = 1 - this.donker, nLamp = this.lampen.length; let nr = 0;
+    const helder = 1 - this.donker, nr = {};
     for (const o of this.lampen) {
-      const { lp } = o, doel = nr++ < this.bouw * nLamp ? 1 : 0; o.aan += (doel - o.aan) * (1 - Math.exp(-dt * 9)); o.g.visible = o.aan > .01; if (!o.g.visible || lp.s === 'rook') continue;
+      const { lp } = o, doel = (nr[lp.s] = (nr[lp.s] || 0) + 1) <= (this.tel?.[lp.s] ?? 99) ? 1 : 0;      // tel: zoveel van elke soort hangen er al
+       o.aan += (doel - o.aan) * (1 - Math.exp(-dt * 9)); o.g.visible = o.aan > .01; if (!o.g.visible || lp.s === 'rook') continue;
       const q = lp.op, d = o.kop || o.delen[0]; naar.copy(o.richting);
       if (lp.s === 'moving') {
         const lees = (p, w) => (D[p + w] | D[p + w + 1] << 8) / 65535, w = q + lp.n * 3, pan = lp.yaw * RAD + (meng(lees(a, w), lees(b, w), m) - .5) * 540 * RAD, tilt = (meng(lees(a, w + 2), lees(b, w + 2), m) - .5) * 270 * RAD;
