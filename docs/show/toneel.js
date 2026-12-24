@@ -163,22 +163,22 @@ export class Toneel {
       void main(){vec3 c=texture2D(t,u).rgb;if(!(c.r+c.g+c.b<400.))c=vec3(1.);c+=texture2D(a,u).rgb*.55+texture2D(b,u).rgb*.75;c*=licht;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));
       vec2 q=u-.5;c*=1.-dot(q,q)*.7;c+=(r(gl_FragCoord.xy)-.5)*.022;gl_FragColor=vec4(c,1.);}`, { t: { value: null }, a: { value: null }, b: { value: null }, tijd: { value: 0 }, licht: { value: 1 } });
     const doek = (s = 0) => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: s, depthBuffer: s > 0 });
-    this.beeld = doek(4); this.k1 = doek(); this.k2 = doek(); this.g1 = doek(); this.g2 = doek();
+    this.beeld = doek(2); this.k1 = doek(); this.k2 = doek(); this.g1 = doek(); this.g2 = doek();
   }
 
   maat() {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight; if (!w || !h) return;
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1) * this.schaal, W = Math.round(w * dpr), H = Math.round(h * dpr);
+    const dpr = Math.min(1.25, window.devicePixelRatio || 1) * this.schaal * Math.min(1, Math.sqrt(2.2e6 / (w * h * Math.min(1.25, window.devicePixelRatio || 1) ** 2))), W = Math.round(w * dpr), H = Math.round(h * dpr);
     this.gl.setSize(W, H, false); this.beeld.setSize(W, H); const q = (d, n) => d.setSize(Math.max(2, W / n | 0), Math.max(2, H / n | 0)); q(this.k1, 4); q(this.k2, 4); q(this.g1, 16); q(this.g2, 16);
     this.W = W; this.H = H; this.verhouding = w / h; this.camera.aspect = this.verhouding;
   }
 
   /** Een trage computer krijgt een grover beeld, tot het vlot loopt. Geeft false als zelfs dat niet helpt. */
   tempo(ms) {
-    if (ms > 500) return true; this.duur.push(ms); if (this.duur.length < 30) return true;
-    const g = this.duur.sort((a, b) => a - b)[15]; this.duur = [];
-    if (g > 30 && this.schaal > .4) { this.schaal = Math.max(.4, this.schaal * .75); this.maat(); return true; }
-    return g < 90 || this.schaal > .41;
+    if (ms > 500) return true; this.duur.push(ms); if (this.duur.length < 14) return true;
+    const g = this.duur.sort((a, b) => a - b)[7]; this.duur = [];
+    if (g > 24 && this.schaal > .35) { this.schaal = Math.max(.35, this.schaal * .7); this.maat(); return true; }
+    return g < 60 || this.schaal > .36;
   }
 
   zetCamera(p, naar, hoek) {

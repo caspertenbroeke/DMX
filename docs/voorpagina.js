@@ -120,34 +120,36 @@ const STAND = {                                                           // [pl
   telefoon: [[-3.2, 3.1, 6], [2.4, 2.2, -8], 50], plan: [[8.5, 12.5, 11], [0, 0, -2.6], 44], plan2: [[-4.5, 13.5, 10], [0, 0, -2.6], 44],
 };
 const mengStand = (a, b, q) => a.map((x, i) => Array.isArray(x) ? x.map((y, j) => y + (b[i][j] - y) * q) : x + (b[i] - x) * q);
-const delen = [['.hero', 'hero'], ['#functies', 'luister'], ['#functies + .stap', 'opbouw'], ['#drop', 'drop'], ['#telefoon', 'telefoon'], ['#ophangen', 'plan']].map(([s, k]) => [$(s), STAND[k]]);
-let stand = STAND.hero, muis = [0, 0], muisZ = [0, 0];
+const delen = [['.hero', 'hero'], ['#functies', 'luister'], ['#drop', 'opbouw'], ['#telefoon', 'telefoon'], ['#ophangen', 'plan']].map(([s, k]) => [$(s), STAND[k]]);
+let heetNu = false, stand = STAND.hero, muis = [0, 0], muisZ = [0, 0];
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') muis = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
 function doelStand() {
   const H = innerHeight; let s = delen[0][1];
-  for (let i = 1; i < delen.length; i++) { const top = delen[i][0].getBoundingClientRect().top; if (top < H) s = mengStand(s, delen[i][1], glad(klem((H - top) / H))); }
-  const p = delen[5][0].getBoundingClientRect(), q = klem(-p.top / (p.height - H)); return q > 0 ? mengStand(s, STAND.plan2, glad(q)) : s;
+  for (let i = 1; i < delen.length; i++) { const top = delen[i][0].getBoundingClientRect().top; if (top < H) s = mengStand(s, i === 2 && heetNu ? STAND.drop : delen[i][1], glad(klem((H - top) / H))); }
+  const q = klem(-delen[4][0].getBoundingClientRect().top / H); return q > 0 ? mengStand(s, STAND.plan2, glad(q)) : s;
 }
 let bij = null;
-const spring = () => {                                                    // bij 'opbouw' en 'drop' springt het nummer naar dat stuk
+const spring = () => {                                                    // bij 'Hij weet wanneer' en 'Opbouw' springt het nummer naar dat stuk
   let nu = null; for (const s of $$('[data-spring]')) if (s.getBoundingClientRect().top < innerHeight * .45 && s.getBoundingClientRect().bottom > innerHeight * .45) nu = s;
   if (nu !== bij) { bij = nu; if (nu && klok.loopt) klok.naar(Number(nu.dataset.spring)); }
 };
 
 let vorig = 0, raf = 0, zichtbaar = true, laatste = -1;
-const teksten = $$('.toneel > section > .w, .hero > .w'), meter = $('#opbouw'), knal = $('.knal'), tellers = Object.fromEntries($$('[data-tel]').map(x => [x.dataset.tel, x])), aantal = {};
+const teksten = $$('.toneel > section > .w, .hero > .w'), meter = $('#opbouw'), knal = $('.meter'), planVak = $('#ophangen'); let opgehangen = null;
+const tellers = Object.fromEntries($$('[data-tel]').map(x => [x.dataset.tel, x])), aantal = {};
 function beeld(ms) {
   raf = requestAnimationFrame(beeld); const dt = Math.min(.1, (ms - vorig) / 1000 || .016); vorig = ms; spring();
   const nu = klok.nu(), doel = doelStand(), z = rustig ? 1 : 1 - Math.exp(-dt * 4.5); stand = mengStand(stand, doel, z); muisZ = muisZ.map((x, i) => x + (muis[i] - x) * z);
   const adem = rustig || !klok.loopt ? 0 : ms / 1000, [p, k, h] = stand;
   const [s, op] = toneel.sectie(nu), heet = s === 'drop' || s === 'extreem', tel = nu * plan.bpm / 60 % 1, stoot = heet && !rustig ? Math.exp(-tel * 5) : 0;
-  toneel.zetCamera([p[0] + muisZ[0] * 1.1 + Math.sin(adem * .17) * .22, p[1] - muisZ[1] * .5 + Math.sin(adem * .23) * .08, p[2]], k, h - stoot * .5);
-  const ph = $('#ophangen').getBoundingClientRect(); toneel.bouw = ph.top < innerHeight * .35 ? .04 + 1.02 * klem(-ph.top / (ph.height - innerHeight) * 1.25 + .1) : 1;
+  heetNu = heet; toneel.zetCamera([p[0] + muisZ[0] * 1.1 + Math.sin(adem * .17) * .22, p[1] - muisZ[1] * .5 + Math.sin(adem * .23) * .08, p[2]], k, h - stoot * .5);
+  // bij 'ophangen' komen de lampen er één voor één bij, vanzelf: daar hoef je niet voor te scrollen
+  const pr = planVak.getBoundingClientRect(), inPlan = pr.top < innerHeight * .5 && pr.bottom > innerHeight * .3; opgehangen = inPlan ? (opgehangen ?? 0) + dt / 4 : null; toneel.bouw = !inPlan || rustig ? 1 : Math.min(1.01, .04 + opgehangen);
   toneel.teken(nu, ms / 1000, dt);
   if (!toneel.tempo(ms - (beeld.v || ms))) return stopTent(); beeld.v = ms;
   // de teksten die meelopen
   const pct = Math.round(op * 100), naam = NAAM[s] || NAAM.druk, tekst = naam[nl() ? 1 : 0] + (s === 'opbouw' ? ` ${pct}%` : ''); if (nuTekst.textContent !== tekst) nuTekst.textContent = tekst; nuTekst.classList.toggle('heet', heet);
-  meter.textContent = s === 'opbouw' ? pct : heet ? 100 : 0; knal.style.setProperty('--knal', (heet ? 1 + stoot * .045 : .86).toFixed(3));
+  const groot = s === 'opbouw' ? pct + '%' : 'DROP'; if (meter.textContent !== groot) { meter.textContent = groot; knal.classList.toggle('knal', groot === 'DROP'); } knal.style.setProperty('--knal', (1 + stoot * .045).toFixed(3));
   for (const [k2, el] of Object.entries(tellers)) { let n = 0; toneel.lampen.forEach((o, i) => { if (o.lp.s === k2 && i < toneel.bouw * toneel.lampen.length) n++; }); if (aantal[k2] !== n) { aantal[k2] = n; el.textContent = n; } }
   for (const w of teksten) { const o = klem((w.getBoundingClientRect().bottom - innerHeight * .3) / (innerHeight * .4)).toFixed(2); if (w.dataset.o !== o) { w.dataset.o = o; w.style.opacity = o; } }      // weg voor hij onder het menu komt
   if (Math.abs(nu - laatste) > .1) { laatste = nu; tekenGolf(nu); if (document.activeElement !== schuif) schuif.value = nu; }

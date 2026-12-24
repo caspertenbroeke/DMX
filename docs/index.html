@@ -41,15 +41,14 @@
 .stap p,.bedien p,.plan p{color:#fff}
 .toestel p{text-shadow:none;color:var(--zacht)!important}
 .toneel h2{font-size:clamp(42px,min(6.6vw,13.5vh),112px);line-height:.94;letter-spacing:-.02em;font-weight:800}
-.stap{min-height:150vh}
-.stap .w{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:120px}
+.stap .w{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:120px}
 .stap h2{max-width:9em}
 .meter{align-items:center;text-align:center;justify-content:center!important}
 .meter b{font:800 clamp(150px,min(38vw,56vh),640px)/.76 var(--kop);letter-spacing:-.05em;font-variant-numeric:tabular-nums;display:block}
-.meter b i{font-style:normal;font-size:.42em;letter-spacing:0;vertical-align:.62em;margin-left:.04em}
 .meter span.wat{font-weight:700;font-size:clamp(24px,2.6vw,38px)}
 .meter .uitleg{margin-top:34px;max-width:24em}
-.knal b{color:var(--oranje);transform:scale(var(--knal,1));font-size:clamp(120px,min(41vw,62vh),760px)}
+.meter.knal b{color:var(--oranje);transform:scale(var(--knal,1))}
+.meter.knal .wat{visibility:hidden}
 .bedien .w{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px 80px;align-items:center;min-height:100vh;min-height:100svh;padding-top:96px;padding-bottom:130px}
 .toestel{justify-self:center;width:min(348px,100%);background:#000;border:9px solid #262626;border-radius:44px;padding:26px 16px 20px;box-shadow:0 40px 90px rgba(0,0,0,.7)}
 .toestel p{margin:14px 2px 8px;font-size:15px;font-weight:600;color:var(--zacht);line-height:1.2}
@@ -64,8 +63,7 @@
 .toestel .twee-br{grid-template-columns:repeat(2,1fr)}
 .toestel .hoog button{min-height:76px;font-size:18px}
 .toestel .zw.aan{background:#fff;color:#c4281c;box-shadow:none}
-.plan{min-height:260vh}
-.plan .w{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;justify-content:space-between;align-items:flex-end;gap:40px 80px;padding-bottom:120px;flex-wrap:wrap}
+.plan .w{min-height:100vh;min-height:100svh;display:flex;justify-content:space-between;align-items:flex-end;gap:40px 80px;padding-bottom:120px;flex-wrap:wrap}
 .plan h2{max-width:8em}
 .lijst{margin:0;display:grid;grid-template-columns:auto auto;gap:4px 18px;font-size:clamp(19px,1.8vw,26px);align-items:baseline}
 .lijst dt{font:800 clamp(40px,4.6vw,76px)/1 var(--kop);text-align:right;font-variant-numeric:tabular-nums;min-width:1.2em}
@@ -81,12 +79,13 @@
 .speler svg{width:20px;height:20px;fill:currentColor;flex:none}
 .golf{position:relative;flex:1;height:52px;min-width:0}
 .golf canvas{width:100%;height:100%;display:block}
-.golf input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.golf input{touch-action:pan-y;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .golf input:focus-visible+*{outline:3px solid #fff}
 .golf:focus-within{outline:3px solid #fff;outline-offset:4px;border-radius:2px}
 .golf:not(:has(input:focus-visible)){outline:0}
 .nu{flex:none;width:8.2em;font-weight:700;font-size:20px;text-align:right;font-variant-numeric:tabular-nums}
 .nu.heet{color:var(--oranje)}
+.verder{flex:none;height:52px;display:flex;align-items:center;gap:8px;padding:0 4px 0 10px;color:#fff;font-weight:700;font-size:18px;text-decoration:none}.verder:hover{color:var(--oranje)}
 
 .oplicht span.wrd{opacity:var(--o,1);transition:opacity .25s}
 .blok{padding:clamp(90px,13vw,190px) 0}
@@ -168,6 +167,9 @@
   .speler button{height:48px;padding:0 14px;font-size:16px}.speler button.stil{width:44px}
   .speler .aan .tk{display:none}
   .nu{display:none}
+  .golf{display:none}
+  .verder{padding:0;font-size:16px;gap:4px;margin-left:auto}
+  .speler #pauze{width:40px}
   .schermen .tabs{gap:0 22px;margin-top:28px}
   .schermen .kader{margin-right:-18px;overflow-x:auto}
   .schermen .kader img{width:760px;max-width:none}
@@ -207,13 +209,9 @@
   <h2 data-en>It knows when the drop is coming.</h2><h2 data-nl>Hij weet wanneer de drop komt.</h2>
   <p class="uitleg" data-en>Play Spotify on your laptop and LumiBeat hears it eight seconds before your guests do. Or drop in your own tracks before the party: every build-up and drop gets marked.</p><p class="uitleg" data-nl>Speel Spotify op je laptop en LumiBeat hoort de muziek acht seconden eerder dan je gasten. Of sleep je eigen nummers er vooraf in: elke opbouw en drop wordt gemarkeerd.</p>
 </div></section>
-<section class="stap" data-spring="23.4"><div class="w meter">
-  <span class="wat" data-en>Build-up</span><span class="wat" data-nl>Opbouw</span><b aria-hidden="true"><span id="opbouw">84</span><i>%</i></b>
-  <p class="uitleg" data-en>The lights climb along with it.</p><p class="uitleg" data-nl>Het licht klimt mee omhoog.</p>
-</div></section>
-<section class="stap" id="drop" data-spring="29.2"><div class="w meter knal">
-  <b aria-hidden="true">DROP</b>
-  <p class="uitleg" data-en>And everything opens on the first beat. You didn’t touch a button.</p><p class="uitleg" data-nl>En op de eerste tel gaat alles open. Jij hoefde geen knop aan te raken.</p>
+<section class="stap" id="drop" data-spring="24.6"><div class="w meter knal">
+  <span class="wat" id="drWat"><span data-en>Build-up</span><span data-nl>Opbouw</span></span><b aria-hidden="true" id="opbouw">DROP</b>
+  <p class="uitleg" data-en>The lights climb along with it, and everything opens on the first beat. You didn’t touch a button.</p><p class="uitleg" data-nl>Het licht klimt mee omhoog, en op de eerste tel gaat alles open. Jij hoefde geen knop aan te raken.</p>
 </div></section>
 
 <section class="bedien" id="telefoon"><div class="w">
@@ -239,10 +237,11 @@
   <button id="pauze" class="stil" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
   <div class="golf"><canvas aria-hidden="true"></canvas><input type="range" min="0" max="60" step="0.5" value="30" aria-label="Position in the track"></div>
   <span class="nu" id="nu"></span>
+  <a class="verder" href="#programma" data-goatcounter-click="tent-overslaan"><span data-en>Skip</span><span data-nl>Overslaan</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></a>
 </div></div>
 </div>
 
-<section class="blok schermen"><div class="w">
+<section class="blok schermen" id="programma"><div class="w">
   <h2 class="oplicht" data-en>One big button, or every knob.</h2><h2 class="oplicht" data-nl>Eén grote knop, of alle knoppen.</h2>
   <p class="uitleg" data-en>These screens are from the next version. In 2.6.0 they still look a little different.</p><p class="uitleg" data-nl>Deze schermen zijn van de volgende versie. In 2.6.0 zien ze er nog iets anders uit.</p>
   <div class="tabs" role="tablist"></div>
